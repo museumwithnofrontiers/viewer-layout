@@ -1,3 +1,9 @@
+## 3.80.1 (2026-12-01)
+
+### Fixed
+
+- **The DXA smoke suite** (`./dxa/testing`) proves the partner profile on an institution when the exhibition has no museum among its partners. Before, an exhibition whose partners are all institutions (publishers, archives) failed that test.
+
 ## 3.80.0 (2026-12-01)
 
 An exhibition site built from the inventory's own data (inventory-app#2727, plan step 4): its package carries no legacy key and none of the site's own choices, which the site now sets in its config. Additive: a legacy exhibition renders as before. Needs `@museumwnf/viewer-core` 2.24.0.
