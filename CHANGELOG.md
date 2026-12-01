@@ -1,3 +1,20 @@
+## 3.80.0 (2026-12-01)
+
+An exhibition site built from the inventory's own data (inventory-app#2727, plan step 4): its package carries no legacy key and none of the site's own choices, which the site now sets in its config. Additive: a legacy exhibition renders as before. Needs `@museumwnf/viewer-core` 2.24.0.
+
+### Added
+
+- **`exhibitionConfig`** takes the site's own choices, each read before the package's exhibition record: `home` and `banner` (`{ image, item }`), `popup` (`{ body }`, a locale entry, or `false`), `timeline` (`'site'`, `'country'` or `false`) and `hiddenPartners`. They are on the config as `config.exhibition`. An unknown key is reported in the console.
+- **`legacyRoutes: false`** in `exhibitionConfig` leaves out the legacy redirects.
+- README: "An exhibition's own choices".
+
+### Changed
+
+- **The theme filter** of the collection pages keys a theme with no legacy key on its own id. Before, every such theme matched an empty filter, and the results came out empty.
+- **A theme's gallery** shows the theme's own pictures when it has no sub-themes. No legacy theme has pictures without sub-themes.
+- **Related content** groups an entry by its `category`, the link type, when it has no `category_id`: further reading and catalogues under Further reading, any other link under Other content.
+- **The DXA smoke suite** (`./dxa/testing`) reads the site's own hidden partners, proves the partner map on a partner with coordinates, the theme gallery on the first theme with pictures, a chip only for a project the package places (`home_site`), and the legacy redirects only on a site that declares them and records that carry legacy keys.
+
 ## 3.79.0 (2026-11-25)
 
 A mini-site reads its exhibition's credits under the key the data packages give them since inventory-app#2795. A site upgrading needs a data package exported from that change on.

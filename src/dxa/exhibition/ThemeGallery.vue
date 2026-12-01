@@ -41,7 +41,11 @@ function shortDate(text) {
 }
 
 const rows = computed(() => {
-  const nodes = subIndex.value ? [subThemes.value[subIndex.value - 1]] : subThemes.value
+  // A theme with no sub-themes shows its own pictures (inventory-app#2727):
+  // legacy's themes always had sub-themes, a new exhibition's need not.
+  const nodes = subIndex.value
+    ? [subThemes.value[subIndex.value - 1]]
+    : (subThemes.value.length ? subThemes.value : [theme.value].filter(Boolean))
   const out = []
   const seen = new Set()
   for (const node of nodes) {

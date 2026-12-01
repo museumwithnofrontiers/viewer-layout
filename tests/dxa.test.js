@@ -150,6 +150,30 @@ describe('exhibitionConfig', () => {
     expect(groups[1].sponsors.map((sponsor) => sponsor.name)).toEqual(['C', 'B'])
   })
 
+  it("carries the site's own runtime only where it sets it, and no legacy redirects on request (inventory-app#2727)", () => {
+    expect(config.exhibition).toEqual({})
+    const own = exhibitionConfig({
+      datasetPackage: '@museumwnf/pilot-data',
+      siteName: 'Pilot',
+      origin: 'https://example.org/pilot',
+      creditsBody: 'pilot.credits.body',
+      legacyRoutes: false,
+      banner: { image: 'banner.jpg', item: 'item-1' },
+      home: { item: 'item-2' },
+      popup: false,
+      timeline: 'site',
+      hiddenPartners: ['partner-1'],
+    })
+    expect(own.legacyRoutes).toEqual([])
+    expect(own.exhibition).toEqual({
+      banner: { image: 'banner.jpg', item: 'item-1' },
+      home: { item: 'item-2' },
+      popup: false,
+      timeline: 'site',
+      hiddenPartners: ['partner-1'],
+    })
+  })
+
   it("names categories 3 and 4 as the site's locale does, else by the category's own name", () => {
     const own = { 'exhibition.sponsors.section3': 'In association with' }
     const t = (key) => own[key] ?? key

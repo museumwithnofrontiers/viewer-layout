@@ -202,16 +202,44 @@ export function galleryConfig({
   }
 }
 
+// The site's own choices an exhibition may set in its config
+// (inventory-app#2727): a legacy exhibition's package carries them on its
+// exhibition record, a package built from the inventory's own data does not.
+// Only the keys a site sets are kept, so an absent one still falls back to the
+// package.
+const EXHIBITION_RUNTIME_KEYS = ['banner', 'home', 'popup', 'timeline', 'hiddenPartners']
+
+function exhibitionRuntime(values) {
+  const runtime = {}
+  for (const [key, value] of Object.entries(values)) {
+    if (!EXHIBITION_RUNTIME_KEYS.includes(key)) {
+      // A misspelt key would otherwise fall back to the package in silence.
+      console.warn(`exhibitionConfig: unknown option "${key}"`)
+      continue
+    }
+    if (value !== undefined) runtime[key] = value
+  }
+  return runtime
+}
+
 /**
  * An exhibition's config: `galleryConfig`'s values, `creditsBody` the
  * credits page's entry. The partner-objects texts are the shared
  * `exhibition.partnerObjects.*` entries; `partnerObjects` still overrides them;
  * `chrome` is the site's own chrome files and `sponsorLogos` its own list of
  * sponsor logos (README, "Site chrome").
+ *
+ * The site's own runtime, read before the package's exhibition record
+ * (README, "An exhibition's own choices"): `banner` and `home`, each
+ * `{ image, item }` (a file under `theme/assets/` or an address, and the item
+ * whose sheet captions it); `popup`, `{ body }` (a locale entry) or false;
+ * `timeline`, 'site', 'country' or false; `hiddenPartners`, partner ids.
+ * `legacyRoutes: false` leaves out the legacy redirects, for a site that never
+ * had legacy addresses.
  */
 export function exhibitionConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, partnerObjects, chrome = {},
-  sponsorLogos,
+  sponsorLogos, legacyRoutes = true, ...runtimeValues
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
@@ -335,8 +363,9 @@ export function exhibitionConfig({
     projectColors: { ...projectChips(manifest), ...projectColors },
     noticeProjects,
     site: { origin },
+    exhibition: exhibitionRuntime(runtimeValues),
     extraViews: standardRoutes('exhibition', { creditsBody, partnerObjects, pages: true }),
-    legacyRoutes: [
+    legacyRoutes: legacyRoutes === false ? [] : [
       {
         path: '/database-item/:uid(.*)/:language',
         async resolve({ uid }) {
