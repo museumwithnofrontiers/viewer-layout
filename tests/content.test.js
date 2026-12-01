@@ -565,8 +565,10 @@ describe('PartnerPanel', () => {
     expect(wrapper.text()).toContain('Museum of Islamic Art')
   })
 
+  // Mounted in the document: whether a panel is visible is only defined there
+  // (jsdom 31 reports a detached display:none element as visible).
   it('full: the About · Contact · Logo tabs, the homepage link, the pictures, the map', () => {
-    const wrapper = mount(PartnerPanel, { props: { partner, heading: 1 }, ...globalWithI18n() })
+    const wrapper = mount(PartnerPanel, { props: { partner, heading: 1 }, attachTo: document.body, ...globalWithI18n() })
     expect(wrapper.find('h1.mwnf-partner-panel__name').text()).toBe('Museum of Islamic Art')
     expect(wrapper.find('.mwnf-partner-panel__location').text()).toBe('Cairo, Egypt')
     const tablist = wrapper.find('[role="tablist"]')
@@ -580,6 +582,7 @@ describe('PartnerPanel', () => {
     expect(about.isVisible()).toBe(true)
     expect(about.text()).toBe('A museum.')
     expect(contact.isVisible()).toBe(false)
+    wrapper.unmount()
   })
 
   it('full: the contact tab reads in legacy order, fax included, contact persons after', async () => {
