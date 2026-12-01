@@ -241,3 +241,14 @@ describe('ExhibitionItemDetail', () => {
     expect(wrapper.findComponent(LegacyItemSheet).props('words').relatedObjects).toBe('exhibition.related.objects')
   })
 })
+
+// A package built from the inventory's own data carries no legacy key
+// (inventory-app#2727): a theme is filtered by its own id.
+describe('the theme filter', () => {
+  it("keys a theme on its legacy id, else on its own id", async () => {
+    const { legacyThemeId } = await import('../../src/dxa/exhibition/themeFilter.js')
+    expect(legacyThemeId({ id: 'n-1', backward_compatibility: 'mwnf3:thg_theme:50:3' })).toBe('3')
+    expect(legacyThemeId({ id: 'n-1' })).toBe('n-1')
+    expect(legacyThemeId(null)).toBe('')
+  })
+})

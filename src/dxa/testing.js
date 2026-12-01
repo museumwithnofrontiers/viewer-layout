@@ -678,11 +678,16 @@ export function describeExhibitionSmoke({
 }) {
   const { messages, mountSite } = mounter(config, sharedTexts, ownTexts)
   const loadItems = async () => (await loadEntities(['exhibition', 'items']))[1]
+  // The site's own hidden partners when its config lists them, else the
+  // package's (inventory-app#2727).
   const visiblePartners = async () => {
     const [exhibition, partners] = await loadEntities(['exhibition', 'partners'])
-    const hidden = new Set(exhibition.hidden_partner_ids ?? [])
+    const hidden = new Set(config.exhibition?.hiddenPartners ?? exhibition.hidden_partner_ids ?? [])
     return partners.filter((p) => !hidden.has(p.id))
   }
+  // A site that never had legacy addresses leaves the redirects out
+  // (`legacyRoutes: false`).
+  const hasLegacyRoutes = (config.legacyRoutes ?? []).length > 0
   const datedItem = async () => (await loadItems()).find((i) => Number.isFinite(i.start_date) && i.country_id)
 
   describe('exhibition smoke test', () => {
@@ -750,9 +755,11 @@ export function describeExhibitionSmoke({
         expect(!!host.querySelector(`a[href="${drawnAs(project.related_database_url)}"]`)).toBe(!!project.related_database_url)
         expect(!!host.querySelector(`a[href="${drawnAs(project.artistic_introduction_url)}"]`)).toBe(!!project.artistic_introduction_url)
         expect(!!host.querySelector('.mwnf-sheet-notice')).toBe(noticeProjects.includes(item.project_id))
-        // Every project needs its chip colour, or the chip falls back to the
-        // layout's default swatch.
-        expect(config.projectColors[item.project_id]).toBeTruthy()
+        // Every project the package places needs its chip colour, or the chip
+        // falls back to the layout's default swatch. A project the package
+        // cannot place (no `home_site`, inventory-app#2727) gets one only from
+        // the site's own `projectColors`.
+        if ('home_site' in project) expect(config.projectColors[item.project_id]).toBeTruthy()
         app.unmount()
       }
     }, 120000)
@@ -784,13 +791,16 @@ export function describeExhibitionSmoke({
     }, 30000)
 
     it('renders a partner profile on the composed record view', async () => {
-      const partner = (await visiblePartners()).find((p) => p.type !== 'institution' && partnerNames[p.id]?.name)
+      const museums = (await visiblePartners()).filter((p) => p.type !== 'institution' && partnerNames[p.id]?.name)
+      // The map needs the partner's coordinates: one that has them, if any.
+      const located = (p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)
+      const partner = museums.find(located) ?? museums[0]
       const { app, host } = await mountSite(`#/partner/${partner.id}`)
       await vi.waitFor(() => expect(host.querySelector('.mwnf-record')).not.toBeNull(), WAIT)
       await vi.waitFor(() => expect(host.querySelector('.mwnf-record').textContent.trim().length).toBeGreaterThan(0), WAIT)
       // The tab strip and the map are the page's own slots.
       expect(host.querySelector('[role="tablist"], .mwnf-dxa-profile-links')).not.toBeNull()
-      expect(host.querySelector('.mwnf-partner-map')).not.toBeNull()
+      if (located(partner)) expect(host.querySelector('.mwnf-partner-map')).not.toBeNull()
       app.unmount()
     }, 30000)
 
@@ -852,8 +862,13 @@ export function describeExhibitionSmoke({
       app.unmount()
     }, 30000)
 
+    // The first theme that has pictures, its sub-themes' or (a theme with no
+    // sub-themes) its own.
     it("renders a theme's gallery on legacy's grid", async () => {
-      const { app, host } = await mountSite('#/theme-gallery/1')
+      const [themes] = await loadEntities(['themes'])
+      const pictured = (node) => (node.sub_themes?.length ? node.sub_themes : [node]).some((sub) => sub.pictures?.length)
+      const theme = themes.filter((t) => t.display_order > 1).sort((a, b) => a.display_order - b.display_order).find(pictured)
+      const { app, host } = await mountSite(`#/theme-gallery/${theme ? theme.display_order - 1 : 1}`)
       await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
       expect(host.querySelector('.mwnf-dxa-theme-gallery-page')).not.toBeNull()
       app.unmount()
@@ -952,49 +967,58 @@ export function describeExhibitionSmoke({
         'institution', 'institution-monuments', 'related', 'timeline', 'timeline-results',
         'timeline-gallery', 'credits',
       ],
-      legacyPaths: [
-        '/database-item/:uid(.*)/:language',
-        '/partner/:country/:id/:language',
-        '/partner-objects/:country/:id/:page',
-        '/institution/:country/:id/:language',
-        '/institution-monuments/:country/:id/:page',
-        '/timeline-gallery/:country/:start/:end/:page',
-      ],
+      legacyPaths: hasLegacyRoutes
+        ? [
+            '/database-item/:uid(.*)/:language',
+            '/partner/:country/:id/:language',
+            '/partner-objects/:country/:id/:page',
+            '/institution/:country/:id/:language',
+            '/institution-monuments/:country/:id/:page',
+            '/timeline-gallery/:country/:start/:end/:page',
+          ]
+        : [],
     })
 
-    it('maps a legacy address onto the canonical route', async () => {
+    it.skipIf(!hasLegacyRoutes)('maps a legacy address onto the canonical route', async () => {
       const [, items, partners] = await loadEntities(['exhibition', 'items', 'partners'])
       const [itemFor, partnerFor, objectsFor, institutionFor, monumentsFor, galleryFor] = config.legacyRoutes
 
+      // A package built from the inventory's own data carries no legacy key
+      // (inventory-app#2727): the item and partner shapes are then proven on
+      // nothing, the timeline gallery's still are.
       const item = items.find((i) => i.backward_compatibility)
-      expect(await itemFor.resolve({ uid: item.backward_compatibility.split(':').join('/') })).toEqual({
-        name: 'item',
-        params: { id: item.id },
-      })
+      if (item) {
+        expect(await itemFor.resolve({ uid: item.backward_compatibility.split(':').join('/') })).toEqual({
+          name: 'item',
+          params: { id: item.id },
+        })
+      }
       expect(await itemFor.resolve({ uid: 'mwnf3/objects/NOPE/xx/Mus00/0' })).toBeNull()
 
       const museum = partners.find((p) => p.type !== 'institution' && (p.backward_compatibility ?? '').split(':').length >= 4)
-      const [, , museumId, museumCountry] = museum.backward_compatibility.split(':')
-      expect(await partnerFor.resolve({ country: museumCountry, id: museumId })).toEqual({
-        name: 'partner',
-        params: { id: museum.id },
-      })
-      expect(await objectsFor.resolve({ country: museumCountry, id: museumId, page: '3' })).toEqual({
-        name: 'partner-objects',
-        params: { id: museum.id },
-        query: { page: '3' },
-      })
-      // An institution reaches the institution pages, the same component
-      // under another name.
-      expect(await institutionFor.resolve({ country: museumCountry, id: museumId })).toEqual({
-        name: 'institution',
-        params: { id: museum.id },
-      })
-      expect(await monumentsFor.resolve({ country: museumCountry, id: museumId, page: '1' })).toEqual({
-        name: 'institution-monuments',
-        params: { id: museum.id },
-        query: {},
-      })
+      const [, , museumId, museumCountry] = museum?.backward_compatibility.split(':') ?? []
+      if (museum) {
+        expect(await partnerFor.resolve({ country: museumCountry, id: museumId })).toEqual({
+          name: 'partner',
+          params: { id: museum.id },
+        })
+        expect(await objectsFor.resolve({ country: museumCountry, id: museumId, page: '3' })).toEqual({
+          name: 'partner-objects',
+          params: { id: museum.id },
+          query: { page: '3' },
+        })
+        // An institution reaches the institution pages, the same component
+        // under another name.
+        expect(await institutionFor.resolve({ country: museumCountry, id: museumId })).toEqual({
+          name: 'institution',
+          params: { id: museum.id },
+        })
+        expect(await monumentsFor.resolve({ country: museumCountry, id: museumId, page: '1' })).toEqual({
+          name: 'institution-monuments',
+          params: { id: museum.id },
+          query: {},
+        })
+      }
       // The page number and the period leave the path for the query; an open
       // bound stops being the literal 'any', and `start` becomes `begin`.
       expect(galleryFor.resolve({ country: 'uk', start: 'any', end: '1500', page: '2' })).toEqual({

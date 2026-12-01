@@ -671,6 +671,52 @@ One page serves both families: `PartnerDetail`, the partner page
 `galleryPartnerDetail` / `exhibitionPartnerDetail`, which `standardRoutes`
 passes as its `family` prop.
 
+### An exhibition's own choices
+
+A legacy exhibition's package carries the site's own choices on its
+exhibition record: the banner and home pictures, the welcome popup, which
+timeline the menu offers, the partners it hides. A package built from the
+inventory's own data (inventory-app#2727) carries none of them: the site sets
+them in its `dataset.config.js`, and each one it sets wins over the package.
+Since 3.80.0:
+
+```js
+const chrome = import.meta.glob('../theme/assets/**/*.{jpg,jpeg,png,gif,svg}', {
+  eager: true, query: '?url', import: 'default',
+})
+
+export default exhibitionConfig({
+  // … the values above, and:
+  chrome,
+  legacyRoutes: false,                              // a new site has no legacy addresses
+  home: { item: '<item id>', image: 'home.jpg' },   // the home page's picture and its caption's item
+  banner: { item: '<item id>', image: 'banner.jpg' }, // the other pages' banner
+  popup: { body: '<ns>.popup.body' },               // a locale entry, Markdown; false for none
+  timeline: 'site',                                 // 'site', 'country' or false
+  hiddenPartners: ['<partner id>'],
+})
+```
+
+- `home` and `banner`: `image` is a file under `theme/assets/` (through
+  `chrome`) or an address; without one, the item's own first picture. The
+  item's sheet captions the banner.
+- `popup`: the notice shown once per visit; a picture in it is a file under
+  `theme/assets/`.
+- `timeline`: `'site'` for the exhibition's own chronology (its
+  `source: 'site'` timeline), `'country'` for the worldwide one, `false` for
+  no Timeline menu entry.
+- `hiddenPartners`: partners left off the lists and profile pages; their
+  items still show.
+- `legacyRoutes: false` leaves out the legacy redirects.
+
+An unknown key is reported in the console and ignored. Such a package also
+differs in what it ships, and the family reads both shapes: a tag facet keys
+on the tag's own `id` when it has no legacy id, a theme filter on the theme's
+own `id`, a related-content entry is grouped by its `category` (the link
+type: further reading and catalogues under Further reading, the rest under
+Other content), and a theme with no sub-themes shows its own pictures in its
+gallery.
+
 An exhibition's theme pages read its three theme colours as
 `--mwnf-dxa-theme-*` tokens; a record with no project gets the
 `mwnf-chip--Explore` chip.

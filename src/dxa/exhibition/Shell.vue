@@ -3,7 +3,7 @@ import { computed, watchEffect } from 'vue'
 import { useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
 import SiteShell from '../../components/SiteShell.vue'
 import PopupLogo from '../PopupLogo.vue'
-import { chromePicture, chromeSource, withSitePictures } from '../../chrome.js'
+import { chromeAsset, chromePicture, chromeSource, withSitePictures } from '../../chrome.js'
 import {
   bannerCaption, chromeImage, defaultLang, exhibition, exhibitionHeadline, exhibitionSubtitle,
   exhibitionTitle, itemById, labelOf, md, tr,
@@ -41,24 +41,46 @@ const currentYear = new Date().getFullYear()
 // the home item's sheet; on every other page the exhibition's banner,
 // captioned with the curator's own line where there is one, and with the
 // banner item's sheet where there is not.
-const homeImage = computed(() => (isHome.value ? exhibition.value?.homepage_image_path : null))
+//
+// A site built from the inventory's own data names both pictures in its
+// config (`exhibitionConfig({ banner, home })`, inventory-app#2727): each
+// `{ image, item }`, the image a file under `theme/assets/` or an address,
+// else the item's own first picture, and the item whose sheet captions it. A
+// legacy site's package names them on the exhibition record, read when the
+// config is silent.
+const runtime = computed(() => siteConfig.exhibition ?? {})
+function ownPicture(choice) {
+  if (!choice) return null
+  return {
+    image: chromeSource(siteConfig.chrome, choice.image) ?? itemById.value.get(choice.item)?.images?.[0]?.url ?? '',
+    itemId: choice.item ?? null,
+  }
+}
+const homePicture = computed(() => (
+  runtime.value.home !== undefined
+    ? ownPicture(runtime.value.home)
+    : (exhibition.value?.homepage_image_path
+        ? { image: chromeImage(exhibition.value.homepage_image_path, 'hi_res'), itemId: exhibition.value?.homepage_item_id }
+        : null)
+))
+const bannerPicture = computed(() => (
+  runtime.value.banner !== undefined
+    ? ownPicture(runtime.value.banner)
+    : { image: chromeImage(exhibition.value?.banner_image_path, 'hi_res'), itemId: exhibition.value?.banner_item_id }
+))
+const homeImage = computed(() => (isHome.value ? homePicture.value?.image || null : null))
 
 // Legacy painted the exhibition's home image behind the whole window, on
 // every page (App.vue's `#app::before`); the stylesheet draws it from this.
 watchEffect(() => {
   if (typeof document === 'undefined') return
-  const path = exhibition.value?.homepage_image_path
-  const url = path ? chromeImage(path, 'hi_res') : ''
+  const url = homePicture.value?.image ?? ''
   if (url) document.documentElement.style.setProperty('--mwnf-dxa-exhibition-backdrop', `url("${url.replace(/"/g, '%22')}")`)
   else document.documentElement.style.removeProperty('--mwnf-dxa-exhibition-backdrop')
 })
-const bannerImage = computed(() => (
-  homeImage.value
-    ? chromeImage(homeImage.value, 'hi_res')
-    : chromeImage(exhibition.value?.banner_image_path, 'hi_res')
-))
+const bannerImage = computed(() => homeImage.value ?? bannerPicture.value?.image ?? null)
 const banner = computed(() => {
-  const itemId = homeImage.value ? exhibition.value?.homepage_item_id : exhibition.value?.banner_item_id
+  const itemId = homeImage.value ? homePicture.value?.itemId : bannerPicture.value?.itemId
   const item = itemById.value.get(itemId)
   if (!item) return homeImage.value ? '' : bannerCaption(locale.value)
   const sheet = tr('items', item.id, defaultLang)
@@ -127,12 +149,25 @@ function popupPicture(src) {
 // shows). The body is Markdown, rendered through the package's block
 // pipeline and passed as HTML: the component's inline rendering drops the
 // paragraphs a notice needs.
-const popupContent = computed(() => withSitePictures(
-  // Legacy marked no glossary term in its notice.
-  md(exhibition.value?.popup_logos?.[locale.value] ?? exhibition.value?.popup_logos?.en ?? '', { glossary: [] }),
-  popupPicture,
-))
+//
+// A site built from the inventory's own data words its notice in its own
+// locale (`exhibitionConfig({ popup: { body: '<entry>' } })`, or `false` for
+// none); a picture in it is a file under `theme/assets/`.
+const ownPopup = computed(() => runtime.value.popup)
+const popupContent = computed(() => {
+  if (ownPopup.value !== undefined) {
+    const key = ownPopup.value?.body
+    const body = key ? t(key) : ''
+    return withSitePictures(md(body && body !== key ? body : '', { glossary: [] }), (src) => chromeAsset(siteConfig.chrome, src))
+  }
+  return withSitePictures(
+    // Legacy marked no glossary term in its notice.
+    md(exhibition.value?.popup_logos?.[locale.value] ?? exhibition.value?.popup_logos?.en ?? '', { glossary: [] }),
+    popupPicture,
+  )
+})
 const popupEnabled = computed(() => {
+  if (ownPopup.value !== undefined) return Boolean(ownPopup.value?.body)
   const show = exhibition.value?.popup_logo_show
   if (show === null || show === undefined) return false
   if (typeof show === 'boolean') return show

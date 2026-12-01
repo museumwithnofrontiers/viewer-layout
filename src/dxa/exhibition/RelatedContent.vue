@@ -23,6 +23,13 @@ const CATEGORY_NAMES = {
 }
 const CATEGORY_ORDER = [1, 2, 3, 4]
 
+// A package built from the inventory's own data (inventory-app#2727) ships
+// the link's type as `category` in place of a legacy category id: further
+// reading and catalogues go under Further reading, every other link under
+// Other content. The type cannot tell MWNF's own content from a partner's.
+const TYPE_CATEGORY = { further_reading: 1, catalogue: 1 }
+const categoryOf = (entry) => entry.category_id ?? (entry.category ? TYPE_CATEGORY[entry.category] ?? 4 : undefined)
+
 const { t, locale } = useI18n()
 const text = (map) => map?.[locale.value] ?? map?.en ?? ''
 
@@ -42,9 +49,10 @@ function entryView(entry) {
 const groups = computed(() => {
   const byCategory = new Map()
   for (const entry of relatedContent.value ?? []) {
-    const bucket = byCategory.get(entry.category_id)
+    const category = categoryOf(entry)
+    const bucket = byCategory.get(category)
     if (bucket) bucket.push(entry)
-    else byCategory.set(entry.category_id, [entry])
+    else byCategory.set(category, [entry])
   }
   const ids = [
     ...CATEGORY_ORDER.filter((id) => byCategory.has(id)),

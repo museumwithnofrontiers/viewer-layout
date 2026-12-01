@@ -10,9 +10,14 @@ import { themes } from './data.js'
 // sub-themes' included.
 const { aboutTheme, listedThemes, pictureById, pictureParent, romanFor, themeText, themeTree } = themes
 
-/** A theme node's legacy id: the last segment of its key (`…:theme:50:1` → `1`). */
+/**
+ * A theme node's legacy id: the last segment of its key (`…:theme:50:1` →
+ * `1`); the node's own id for a theme with no legacy key, as a package built
+ * from the inventory's own data ships them (inventory-app#2727).
+ */
 export function legacyThemeId(node) {
-  return String(node?.backward_compatibility ?? '').split(':').pop()
+  if (!node) return ''
+  return String(node.backward_compatibility ?? '').split(':').pop() || String(node.id ?? '')
 }
 
 export function useThemeFilter(locale) {
@@ -49,6 +54,7 @@ export function useThemeFilter(locale) {
 
   /** The records the chosen theme (or its chosen sub-theme) holds; null when none is chosen. */
   function scopeFor(themeValue, subValue) {
+    if (!themeValue) return null
     const theme = themeFor(themeValue)
     if (!theme) return null
     const sub = subValue ? subThemeOptions(themeValue).find((option) => option.value === String(subValue))?.node : null

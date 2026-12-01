@@ -232,4 +232,44 @@ describe('ExhibitionShell', () => {
       delete exhibition.value.homepage_image_path
     }
   })
+
+  // A site built from the inventory's own data names its pictures and its
+  // notice in its config (inventory-app#2727), over the package.
+  describe("the site's own choices, config.exhibition", () => {
+    afterEach(() => { delete siteConfig.exhibition })
+
+    it('draws the home and banner pictures from the site, a file or an item, over the package', async () => {
+      siteConfig.chrome = chrome
+      siteConfig.exhibition = { home: { image: 'dia.jpg', item: 'item-dxa-1' }, banner: { item: 'tr-mon-1' } }
+      exhibition.value.banner_image_path = 'thg/banner.jpg'
+      exhibition.value.homepage_image_path = 'thg/home_image.jpg'
+      try {
+        const home = await mountChrome(ExhibitionShell, { section: 'home' })
+        expect(home.find('.mwnf-banner__image').attributes('src')).toBe('/site/assets/dia.jpg')
+        const inner = await mountChrome(ExhibitionShell)
+        expect(inner.find('.mwnf-banner__image').attributes('src')).toBe('https://inventory.example.org/pub/medina-1.jpg')
+      } finally {
+        delete exhibition.value.banner_image_path
+        delete exhibition.value.homepage_image_path
+      }
+    })
+
+    it("words the notice in the site's locale, its pictures the site's files, and shows none when set to false", async () => {
+      siteConfig.chrome = chrome
+      siteConfig.exhibition = { popup: { body: 'missing.popup.body' } }
+      exhibition.value.popup_logos = { en: 'From the package' }
+      exhibition.value.popup_logo_show = true
+      try {
+        const unworded = await mountChrome(ExhibitionShell)
+        expect(unworded.text()).not.toContain('From the package')
+
+        siteConfig.exhibition = { popup: false }
+        const off = await mountChrome(ExhibitionShell)
+        expect(off.find('.mwnf-popup-logo').exists()).toBe(false)
+      } finally {
+        delete exhibition.value.popup_logos
+        delete exhibition.value.popup_logo_show
+      }
+    })
+  })
 })
