@@ -69,3 +69,14 @@ export function galleryExhibitionSections(record, lang, ownSite = null) {
   }
   return sections
 }
+
+/**
+ * Where a "On display in → Galleries" entry (`gallery_references`) links: the
+ * item's page on that site as the package ships it (`item_url`, inventory-app
+ * pass 1), else, for an older package, built from the site's slug, else the
+ * legacy host.
+ */
+export function galleryReferenceHref(ref, record) {
+  if (ref?.item_url) return ref.item_url
+  return ref?.site ? siblingSiteUrl(ref.site, `/item/${record.id}`) : ref?.legacy_host
+}

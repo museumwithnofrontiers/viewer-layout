@@ -1,3 +1,11 @@
+## 3.81.0 (2026-12-04)
+
+A gallery package from inventory-app's pass 1 ships each "On display in" gallery's link ready. Additive: an older package renders as before.
+
+### Changed
+
+- **"On display in → Galleries"** on a DXA item sheet links the `item_url` the package's `gallery_references` carries, the item's page on that gallery's site (not `url`, the site's home page). Without one, the link is built from the site slug, else the legacy host, as before. The rule is exported as `galleryReferenceHref` (`src/dxa/gallery/onDisplay.js`).
+
 ## 3.80.2 (2026-12-04)
 
 ### Fixed
