@@ -140,10 +140,10 @@ export function relatedLinks({ parent, exhibitionId, themeId = null, subthemeId 
   const gallery = [`exhibition=${id}`]
   if (themeId) gallery.push(`theme=${encodeURIComponent(themeId)}`)
   if (subthemeId) gallery.push(`chapter=${encodeURIComponent(subthemeId)}`)
-  const political = { key: 'politicalTimeline', href: `${parent}/#/timeline/results?collection=pc` }
+  const political = { key: 'politicalTimeline', href: `${parent}/#/timeline/results?theme=pc` }
   const thematic = {
     key: 'thematicTimeline',
-    href: `${parent}/#/timeline/results?collection=${id}`,
+    href: `${parent}/#/timeline/results?theme=${id}`,
     tipText: title.toLowerCase().replace(/(^|[\s])(\S)/g, (_, space, letter) => space + letter.toUpperCase()),
   }
   return [

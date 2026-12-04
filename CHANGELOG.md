@@ -1,3 +1,9 @@
+## 3.80.2 (2026-12-04)
+
+### Fixed
+
+- **A Sharing History mini-site's timeline links** in Related content open the main site's timeline results filtered: the political context as `?theme=pc` and the exhibition's thematic timeline as `?theme=<id>`, the parameter the main site reads. Before, they used `?collection=`, which it ignores, so both links listed every event.
+
 ## 3.80.1 (2026-12-01)
 
 ### Fixed

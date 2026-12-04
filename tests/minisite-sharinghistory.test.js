@@ -132,8 +132,8 @@ describe("Sharing History's mini-sites", () => {
   it("link Related Content to the parent site's pages and the further reading here", () => {
     const links = sharinghistoryRelatedLinks({ parent: 'https://p', exhibitionId: 'x', title: 'TRAVELLING abroad', furtherReading: { name: 'further-reading' } })
     expect(links).toEqual([
-      { key: 'politicalTimeline', href: 'https://p/#/timeline/results?collection=pc' },
-      { key: 'thematicTimeline', href: 'https://p/#/timeline/results?collection=x', tipText: 'Travelling Abroad' },
+      { key: 'politicalTimeline', href: 'https://p/#/timeline/results?theme=pc' },
+      { key: 'thematicTimeline', href: 'https://p/#/timeline/results?theme=x', tipText: 'Travelling Abroad' },
       { key: 'gallery', href: 'https://p/#/permanent-collection/results?exhibition=x', tip: 'galleryTip' },
       { key: 'furtherReading', to: { name: 'further-reading' }, tip: 'furtherReadingTip' },
     ])
