@@ -114,8 +114,12 @@ describe('galleryReferenceHref', () => {
   const record = { id: 'item-1' }
 
   it("links the item's page the package ships (inventory-app pass 1)", () => {
-    const ref = { site: 'glass', url: 'https://example.org/glass/#/item/item-1', legacy_host: 'https://glass.museumwnf.org' }
+    const ref = { site: 'glass', url: 'https://example.org/glass/#/', item_url: 'https://example.org/glass/#/item/item-1', legacy_host: 'https://glass.museumwnf.org' }
     expect(galleryReferenceHref(ref, record)).toBe('https://example.org/glass/#/item/item-1')
+  })
+
+  it("does not take the site's home page (`url`, the hub's) for the item's page", () => {
+    expect(galleryReferenceHref({ site: 'glass', url: 'https://example.org/glass/#/' }, record)).toBe(siblingSiteUrl('glass', '/item/item-1'))
   })
 
   it('builds the address from the site slug for an older package, else takes the legacy host', () => {
