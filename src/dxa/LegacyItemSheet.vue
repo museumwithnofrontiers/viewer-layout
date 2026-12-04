@@ -7,7 +7,7 @@ import {
 import BackLink from '../content/BackLink.vue'
 import RecordLanguages from '../content/RecordLanguages.vue'
 import ItemDetailView from './ItemDetailView.vue'
-import { galleryExhibitionSections } from './gallery/onDisplay.js'
+import { galleryExhibitionSections, galleryReferenceHref } from './gallery/onDisplay.js'
 import { relatedKind } from './relatedKind.js'
 
 // Legacy's DXA item sheet (dxa-client's and exhibitions-client's
@@ -111,7 +111,7 @@ const spec = computed(() => ({
       ...props.itemDetail.related?.onDisplayIn,
       exhibitionsHeading: props.words.exhibitions,
       galleriesHeading: 'core.project.galleries',
-      href: (ref, record) => (ref.site ? siblingSiteUrl(ref.site, `/item/${record.id}`) : ref.legacy_host),
+      href: galleryReferenceHref,
       // Legacy's exhibitions: the pages of our mini-sites and online
       // exhibitions that show the item, not the exhibitions it belongs to;
       // this site's own pages open here.

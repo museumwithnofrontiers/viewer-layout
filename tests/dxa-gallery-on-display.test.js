@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { siblingSiteUrl } from '@museumwnf/viewer-core'
-import { galleryExhibitionSections } from '../src/dxa/gallery/onDisplay.js'
+import { galleryExhibitionSections, galleryReferenceHref } from '../src/dxa/gallery/onDisplay.js'
 
 // A gallery item sheet's "On display in → Exhibition(s)" as legacy's
 // DatabaseItem.vue drew it (inventory-app#2423).
@@ -107,5 +107,19 @@ describe("galleryExhibitionSections on an exhibition's own sheet", () => {
     const [tableSection, qalamSection] = galleryExhibitionSections(record, 'en', 'with-brush-and-qalam')
     expect(qalamSection.links[0]).toEqual({ id: '/theme/4/1/1', label: expect.stringContaining('Islam in China'), to: '/theme/4/1/1' })
     expect(tableSection.links[0]).toMatchObject({ href: siblingSiteUrl('the-table-is-set', '/theme/1/2/1'), external: true })
+  })
+})
+
+describe('galleryReferenceHref', () => {
+  const record = { id: 'item-1' }
+
+  it("links the item's page the package ships (inventory-app pass 1)", () => {
+    const ref = { site: 'glass', url: 'https://example.org/glass/#/item/item-1', legacy_host: 'https://glass.museumwnf.org' }
+    expect(galleryReferenceHref(ref, record)).toBe('https://example.org/glass/#/item/item-1')
+  })
+
+  it('builds the address from the site slug for an older package, else takes the legacy host', () => {
+    expect(galleryReferenceHref({ site: 'glass' }, record)).toBe(siblingSiteUrl('glass', '/item/item-1'))
+    expect(galleryReferenceHref({ legacy_host: 'https://sister.example.org' }, record)).toBe('https://sister.example.org')
   })
 })
