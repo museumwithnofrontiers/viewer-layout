@@ -791,10 +791,14 @@ export function describeExhibitionSmoke({
     }, 30000)
 
     it('renders a partner profile on the composed record view', async () => {
-      const museums = (await visiblePartners()).filter((p) => p.type !== 'institution' && partnerNames[p.id]?.name)
+      const named = (await visiblePartners()).filter((p) => partnerNames[p.id]?.name)
+      // A museum when there is one; an exhibition of institutions only (publishers,
+      // archives) shows one of those.
+      const museums = named.filter((p) => p.type !== 'institution')
+      const pool = museums.length > 0 ? museums : named
       // The map needs the partner's coordinates: one that has them, if any.
       const located = (p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)
-      const partner = museums.find(located) ?? museums[0]
+      const partner = pool.find(located) ?? pool[0]
       const { app, host } = await mountSite(`#/partner/${partner.id}`)
       await vi.waitFor(() => expect(host.querySelector('.mwnf-record')).not.toBeNull(), WAIT)
       await vi.waitFor(() => expect(host.querySelector('.mwnf-record').textContent.trim().length).toBeGreaterThan(0), WAIT)

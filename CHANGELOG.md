@@ -1,3 +1,23 @@
+## 3.81.0 (2026-12-04)
+
+A gallery package from inventory-app's pass 1 ships each "On display in" gallery's link ready. Additive: an older package renders as before.
+
+### Changed
+
+- **"On display in → Galleries"** on a DXA item sheet links the `item_url` the package's `gallery_references` carries, the item's page on that gallery's site (not `url`, the site's home page). Without one, the link is built from the site slug, else the legacy host, as before. The rule is exported as `galleryReferenceHref` (`src/dxa/gallery/onDisplay.js`).
+
+## 3.80.2 (2026-12-04)
+
+### Fixed
+
+- **A Sharing History mini-site's timeline links** in Related content open the main site's timeline results filtered: the political context as `?theme=pc` and the exhibition's thematic timeline as `?theme=<id>`, the parameter the main site reads. Before, they used `?collection=`, which it ignores, so both links listed every event.
+
+## 3.80.1 (2026-12-01)
+
+### Fixed
+
+- **The DXA smoke suite** (`./dxa/testing`) proves the partner profile on an institution when the exhibition has no museum among its partners. Before, an exhibition whose partners are all institutions (publishers, archives) failed that test.
+
 ## 3.80.0 (2026-12-01)
 
 An exhibition site built from the inventory's own data (inventory-app#2727, plan step 4): its package carries no legacy key and none of the site's own choices, which the site now sets in its config. Additive: a legacy exhibition renders as before. Needs `@museumwnf/viewer-core` 2.24.0.

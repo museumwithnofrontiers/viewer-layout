@@ -1,6 +1,6 @@
 {
   "name": "@museumwnf/viewer-layout",
-  "version": "3.80.0",
+  "version": "3.81.0",
   "description": "Page structure for MWNF websites: PageShell composing seven optional, token-styled sections, the content components a page is made of, and the composed views a website names instead of writing a page.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -55,9 +55,14 @@
     "@vitejs/plugin-vue": "^6.0.10",
     "@vue/test-utils": "^2.5.1",
     "jsdom": "^31.0.1",
-    "vite": "^8.3.5",
+    "vite": "^8.4.0",
     "vitest": "^5.1.0",
-    "vue": "^3.5.44",
+    "vue": "^3.5.46",
     "vue-router": "^5.4.0"
+  },
+  "overrides": {
+    "glob": "^14.0.7",
+    "editorconfig": "^4.0.2",
+    "minimatch": "^11.0.10"
   }
 }
