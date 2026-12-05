@@ -76,6 +76,10 @@ export function exhibitionPartnerBadge(partner) {
   return {
     name: project.name,
     status: project.exhibition ? EXHIBITION_STATUS.partner : (EXHIBITION_STATUS[level] ?? null),
-    tone: project.exhibition ? 'exh' : (PROJECT_TONES[code] ?? ''),
+    // A package from inventory-app's pass 6 names the tone itself, as the
+    // galleries' do; an older one is read by the project's legacy code.
+    tone: 'tone' in project
+      ? (project.tone ?? '')
+      : (project.exhibition ? 'exh' : (PROJECT_TONES[code] ?? '')),
   }
 }

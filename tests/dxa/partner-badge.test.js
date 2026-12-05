@@ -65,4 +65,12 @@ describe('exhibitionPartnerBadge', () => {
     })
     expect(exhibitionPartnerBadge(museum(null))).toBeNull()
   })
+
+  it("takes the tone the package names when it has one (inventory-app pass 6), else the project's legacy code", () => {
+    const museum = (ownProject) => ({ type: 'museum', own_project: ownProject })
+    expect(exhibitionPartnerBadge(museum({ name: 'Discover Islamic Art', tone: 'isl', level: 'partner', exhibition: false })).tone).toBe('isl')
+    expect(exhibitionPartnerBadge(museum({ name: 'The Hijaz Railway', tone: 'exh', level: null, exhibition: true })).tone).toBe('exh')
+    expect(exhibitionPartnerBadge(museum({ name: 'Unknown', tone: null, level: null, exhibition: false })).tone).toBe('')
+    expect(exhibitionPartnerBadge(museum({ name: 'Baroque Art', backward_compatibility: 'mwnf3:projects:BAR', level: null, exhibition: false })).tone).toBe('dba')
+  })
 })

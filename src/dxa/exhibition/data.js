@@ -68,7 +68,12 @@ function compareKeys(a, b) {
 export function legacyOrder(a, b) {
   return compareText(labelOf('countries', a.country_id), labelOf('countries', b.country_id))
     || compareText(labelOf('partners', a.partner_id), labelOf('partners', b.partner_id))
-    || compareKeys(a.backward_compatibility, b.backward_compatibility)
+    // A package from inventory-app's pass 6 ships the order as each record's
+    // `sort_key` (a rank), as the galleries' do; an older one breaks the tie
+    // on the legacy key.
+    || (Number.isInteger(a.sort_key) && Number.isInteger(b.sort_key)
+      ? a.sort_key - b.sort_key
+      : compareKeys(a.backward_compatibility, b.backward_compatibility))
 }
 export const legacyPaging = {
   pageSize: 20,
