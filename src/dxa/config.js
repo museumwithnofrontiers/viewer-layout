@@ -98,6 +98,16 @@ function timelineGalleryRedirect({ country, start, end, page }) {
   return { name: 'timeline-gallery', query }
 }
 
+// A legacy address in a site's fixed list (`legacyPaths`), keyed as the
+// package's `legacy_paths.json` is: an item by its uid path, its segments
+// joined by "/", lowercase; a partner by "<country>/<legacy id>".
+export function fixedItemId(legacyPaths, uid) {
+  return legacyPaths.items?.[String(uid ?? '').split(/[/:]/).join('/').toLowerCase()] ?? null
+}
+export function fixedPartnerId(legacyPaths, country, legacyId) {
+  return legacyPaths.partners?.[`${country}/${legacyId}`] ?? null
+}
+
 /**
  * A gallery's config. `siteName` is the fallback for a package that predates
  * `manifest.site`; `projectColors` maps a project id to one of the
@@ -105,10 +115,15 @@ function timelineGalleryRedirect({ country, start, end, page }) {
  * `noticeProjects` lists the projects whose sheets
  * carry the Explore-partner notice; `creditsBody` is the credits page's entry;
  * `chrome` is the site's own chrome files and `homeLogos` the home page's
- * logo strip (README, "Site chrome").
+ * logo strip (README, "Site chrome"). `legacyPaths` is the site's own fixed
+ * list of legacy addresses (`{ items: { <legacy uid path>: id }, partners:
+ * { <country>/<legacy id>: id } }`, written once from the package's
+ * `legacy_paths.json`): given, the legacy routes look an address up there
+ * only, and an address it doesn't list is not found.
  */
 export function galleryConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, chrome = {}, homeLogos = [],
+  legacyPaths = null,
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
@@ -190,6 +205,10 @@ export function galleryConfig({
       {
         path: '/database-item/:uid(.*)/:language',
         async resolve({ uid }) {
+          if (legacyPaths) {
+            const id = fixedItemId(legacyPaths, uid)
+            return id ? { name: 'item', params: { id } } : null
+          }
           await Promise.all([loadEntities(['items']), loadLegacyPaths?.()])
           const item = itemFromUidPath(uid)
           return item ? { name: 'item', params: { id: item.id } } : null
@@ -198,6 +217,10 @@ export function galleryConfig({
       {
         path: '/partner/:country/:id/:language',
         async resolve({ country, id }) {
+          if (legacyPaths) {
+            const partnerId = fixedPartnerId(legacyPaths, country, id)
+            return partnerId ? { name: 'partner', params: { id: partnerId } } : null
+          }
           await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
           const partner = partnerFromKey(country, id)
           return partner ? { name: 'partner', params: { id: partner.id } } : null
@@ -206,10 +229,15 @@ export function galleryConfig({
       {
         path: '/partner-objects/:country/:id/:page',
         async resolve({ country, id, page }) {
+          const query = Number(page) > 1 ? { page } : {}
+          if (legacyPaths) {
+            const partnerId = fixedPartnerId(legacyPaths, country, id)
+            return partnerId ? { name: 'partner-objects', params: { id: partnerId }, query } : null
+          }
           await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
           const partner = partnerFromKey(country, id)
           if (!partner) return null
-          return { name: 'partner-objects', params: { id: partner.id }, query: Number(page) > 1 ? { page } : {} }
+          return { name: 'partner-objects', params: { id: partner.id }, query }
         },
       },
       { path: '/timeline-gallery/:country/:start/:end/:page', resolve: timelineGalleryRedirect },

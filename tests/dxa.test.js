@@ -92,6 +92,22 @@ describe('galleryConfig', () => {
       .toEqual({ name: 'timeline-gallery', query: { country: 'eg', begin: '900', page: '2' } })
   })
 
+  it("resolves legacy addresses from the site's fixed list alone when it gives one (pass 6, LP)", async () => {
+    const fixed = galleryConfig({
+      datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets',
+      legacyPaths: { items: { 'mwnf3/objects/dca/uk/mus31/19': 'item-1' }, partners: { 'uk/Mus31': 'partner-1' } },
+    })
+    const [item, partner, partnerObjects] = fixed.legacyRoutes
+    expect(await item.resolve({ uid: 'mwnf3/objects/DCA/uk/Mus31/19' })).toEqual({ name: 'item', params: { id: 'item-1' } })
+    expect(await item.resolve({ uid: 'mwnf3/objects/DCA/uk/Mus31/20' })).toBeNull()
+    expect(await partner.resolve({ country: 'uk', id: 'Mus31' })).toEqual({ name: 'partner', params: { id: 'partner-1' } })
+    expect(await partner.resolve({ country: 'uk', id: 'Mus99' })).toBeNull()
+    expect(await partnerObjects.resolve({ country: 'uk', id: 'Mus31', page: '3' }))
+      .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: { page: '3' } })
+    expect(await partnerObjects.resolve({ country: 'uk', id: 'Mus31', page: '1' }))
+      .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: {} })
+  })
+
   it("carries the site's chrome files, legacy's white mark, its menu placement and its social links", () => {
     const chrome = { '../theme/assets/logo.png': '/logo.png' }
     const homeLogos = [{ image: 'thematic_gallery/thg_logos/dga/1.jpg', href: 'https://iyog2022.org/', alt: 'glass.home.iyogLogo' }]
