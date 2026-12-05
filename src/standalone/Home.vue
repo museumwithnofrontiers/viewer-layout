@@ -4,7 +4,7 @@ import { byId, loadEntities, useDataPackage, useI18n, useSiteConfig } from '@mus
 import SmartLink from '../content/SmartLink.vue'
 import TodayHighlight from './TodayHighlight.vue'
 import TileGrid from './TileGrid.vue'
-import { legacyHomeItemKey, pickForDay, useChromePicture } from './chrome.js'
+import { highlightRecord, namesRecordsById, pickForDay, useChromePicture } from './chrome.js'
 
 // A standalone site's home page content, under the banner and the menu the
 // shell draws: legacy's two columns (`diaTemplates/leftLink.php` and
@@ -15,7 +15,7 @@ import { legacyHomeItemKey, pickForDay, useChromePicture } from './chrome.js'
 //   home: {
 //     links: [{ label: entry, to | href, external, prefix: entry, italic, title: entry, gap }],
 //     highlight: {
-//       list: ['object;ISL;uk;Mus02;6;en*1', …],   // legacy's home_items_img.txt, in order
+//       list: ['4c126e80-…', …],   // the records' inventory ids, in order (or legacy's home_items_img.txt lines)
 //       heading: entry, alsoKnownAs: entry, action: entry, route: 'item',
 //       pictures: ['random_image/DBA_new/1.jpg', …],  // chrome keys: legacy's own picture of the day, in its cycle
 //       place: (record, text, country) => line,   // the place line, where the site's legacy composed its own
@@ -51,18 +51,15 @@ if (highlight.value?.list?.length) {
     pkg.loadTranslations('countries', language)
   }, { immediate: true })
 }
-const itemsByKey = byId('items', 'backward_compatibility')
 // The day's line; a line whose record the package does not carry gives way
-// to the next one, so the page never shows an empty highlight.
-const record = computed(() => {
-  const list = highlight.value?.list ?? []
-  const start = list.indexOf(pickForDay(list))
-  for (let step = 0; start >= 0 && step < list.length; step++) {
-    const found = itemsByKey.value.get(legacyHomeItemKey(list[(start + step) % list.length]))
-    if (found) return found
-  }
-  return null
-})
+// to the next one, so the page never shows an empty highlight. A list of
+// inventory ids is read by id; the legacy-key index is built only for a list
+// still written as legacy's lines (the sites that have not moved yet).
+const itemsById = byId('items')
+const itemsByKey = namesRecordsById(highlight.value?.list) ? null : byId('items', 'backward_compatibility')
+const record = computed(() =>
+  highlightRecord(highlight.value?.list ?? [], { byId: itemsById.value, byLegacyKey: itemsByKey?.value ?? null }),
+)
 const text = computed(() => (record.value ? pkg.tr('items', record.value.id, locale.value, 'en') : {}))
 const country = computed(() => {
   const id = record.value?.country_id

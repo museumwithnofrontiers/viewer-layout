@@ -73,7 +73,7 @@ export function minisiteConfig({ exhibition = {}, ...site }) {
   // them. Its texts are the collection's, and a language can carry them where
   // none of its items has a translation.
   const languages = offeredLanguages({ entity: 'collections' })
-  const parent = parentSite(site.origin, 'islamicart')
+  const parent = packageParent() ?? parentSite(site.origin, 'islamicart')
   return {
     ...common(site, languages),
     shell: Shell,
@@ -108,7 +108,7 @@ export function minisiteConfig({ exhibition = {}, ...site }) {
  */
 export function artintroConfig({ exhibition = {}, ...site }) {
   const languages = offeredLanguages({ entity: 'collections' })
-  const parent = parentSite(site.origin, 'islamicart')
+  const parent = packageParent() ?? parentSite(site.origin, 'islamicart')
   return {
     ...common(site, languages),
     shell: Shell,

@@ -7,6 +7,7 @@
 // it a thumbnail per item. The captions are composed as Discover Islamic Art's
 // exhibition pages compose theirs (../rules.js).
 import { computed, ref, watch } from 'vue'
+import { subtitleOf } from '../texts.js'
 import { useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from '../exhibition.js'
@@ -26,7 +27,7 @@ const own = computed(() => (current.value ? text(current.value.node.id) : {}))
 const glossary = computed(() => (current.value ? glossaryFor(current.value.node.id) : []))
 const pageSlots = computed(() => (current.value ? slots(current.value.node) : []))
 const quote = computed(() => own.value.quote ?? '')
-const subtitle = computed(() => (root.value ? text(root.value.id).extra?.subtitle ?? '' : ''))
+const subtitle = computed(() => (root.value ? subtitleOf(text(root.value.id)) : ''))
 
 // The item on show and the view of it: the first of each when the page opens.
 const selected = ref({ slot: 0, variant: 0 })

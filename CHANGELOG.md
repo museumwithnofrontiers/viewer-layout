@@ -1,3 +1,13 @@
+## 3.86.0 (2026-12-05)
+
+A Discover Islamic Art package from inventory-app pass 3 (inventory-app#2880) ships the home highlights as inventory ids, the exhibition texts under their own names and the parent site's address. Additive: an older package, and every other family, renders as before.
+
+### Changed
+
+- **The standalone home's highlight** reads a `highlight.list` of inventory ids by id. A list still written as legacy's `home_items_img.txt` lines is found by legacy key, as before; the legacy-key index is built only for such a list. The rule is exported as `highlightRecord` and `namesRecordsById` (`standalone/chrome.js`).
+- **A Discover Islamic Art mini-site's introduction and subtitle** (exhibitions and the Artistic Introduction) are read under their inventory names first (`introduction`, `subtitle` on the collection's text), else from `intro_text`, `extra.intro_text` and `extra.subtitle` as before: `introductionOf`, `subtitleOf` (`minisite/texts.js`).
+- **The parent site's address** of a Discover Islamic Art mini-site and of the Artistic Introduction is the package's `manifest.site.parent.url` (`packageParent()`, now also exported from `./minisite`), else worked out from the mini-site's own address as before.
+
 ## 3.85.0 (2026-12-05)
 
 Additive: a package without the new fields reads as before.
