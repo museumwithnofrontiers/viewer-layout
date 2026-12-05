@@ -5,7 +5,7 @@ import { itemFromUidPath as itemFromUidList, partnerFromKey as partnerFromLists 
 import { romanFor } from '@museumwnf/viewer-core/dxa'
 import GalleryShell from './gallery/Shell.vue'
 import ExhibitionShell from './exhibition/Shell.vue'
-import { itemFromUidPath, partnerFromKey } from './gallery/data.js'
+import { itemFromUidPath, loadLegacyPaths, partnerFromKey } from './gallery/data.js'
 import { countries, hasTimeline, items, visiblePartners } from './exhibition/data.js'
 import { standardRoutes } from './routes.js'
 import { mwnfSocialLinks } from '../sections/socialLinks.js'
@@ -47,17 +47,33 @@ const PRODUCT_CHIPS = {
   carpets: 'mwnf-chip--DCA',
   glass: 'mwnf-chip--DGA',
 }
+// A package from inventory-app's pass 3 names each project's colour itself
+// (`manifest.projects[id].tone`): the chip for each token.
+const TONE_CHIPS = {
+  galleries: 'mwnf-chip--Galleries',
+  isl: 'mwnf-chip--ISLandEPM',
+  dba: 'mwnf-chip--DBA',
+  awe: 'mwnf-chip--AWE',
+  dca: 'mwnf-chip--DCA',
+  dga: 'mwnf-chip--DGA',
+  exh: 'mwnf-chip--EXH',
+}
 const EXHIBITION_SITES = new Set(LEGACY_SITES.filter((site) => site.family === 'exhibition').map((site) => site.slug))
 
 /**
  * The source chip of every project the package names, from the site each one
  * belongs to (`manifest.projects[id].home_site`). A project the package gives
  * no `home_site` field (one exported before its exporter wrote it) gets no chip
- * here: the site's own `projectColors` names it. Exported for its test.
+ * here: the site's own `projectColors` names it. A project carrying `tone`
+ * (pass 3) wears that token's chip. Exported for its test.
  */
 export function projectChips(manifest) {
   const chips = {}
   for (const [id, project] of Object.entries(manifest?.projects ?? {})) {
+    if (project && 'tone' in project) {
+      if (TONE_CHIPS[project.tone]) chips[id] = TONE_CHIPS[project.tone]
+      continue
+    }
     if (!project || !('home_site' in project)) continue
     const site = project.home_site
     const chip = site === null ? 'mwnf-chip--Galleries' : PRODUCT_CHIPS[site] ?? (EXHIBITION_SITES.has(site) ? 'mwnf-chip--EXH' : null)
@@ -174,7 +190,7 @@ export function galleryConfig({
       {
         path: '/database-item/:uid(.*)/:language',
         async resolve({ uid }) {
-          await loadEntities(['items'])
+          await Promise.all([loadEntities(['items']), loadLegacyPaths?.()])
           const item = itemFromUidPath(uid)
           return item ? { name: 'item', params: { id: item.id } } : null
         },
@@ -182,7 +198,7 @@ export function galleryConfig({
       {
         path: '/partner/:country/:id/:language',
         async resolve({ country, id }) {
-          await loadEntities(['partners'])
+          await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
           const partner = partnerFromKey(country, id)
           return partner ? { name: 'partner', params: { id: partner.id } } : null
         },
@@ -190,7 +206,7 @@ export function galleryConfig({
       {
         path: '/partner-objects/:country/:id/:page',
         async resolve({ country, id, page }) {
-          await loadEntities(['partners'])
+          await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
           const partner = partnerFromKey(country, id)
           if (!partner) return null
           return { name: 'partner-objects', params: { id: partner.id }, query: Number(page) > 1 ? { page } : {} }

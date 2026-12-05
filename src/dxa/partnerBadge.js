@@ -27,14 +27,21 @@ const GALLERY_WORDS = { partner: 'gallery.partners.statusPartner', affiliate: 'g
 export function partnerBadge(partner, words = GALLERY_WORDS) {
   const project = partner?.own_project
   if (!project?.name) return null
-  const code = String(project.backward_compatibility ?? '').split(':').pop().toUpperCase()
-  const tone = project.exhibition ? 'exh' : (PROJECT_TONES[code] ?? '')
+  // A package from inventory-app's pass 3 names the tone itself; an older one
+  // is read by the project's legacy code.
+  const tone = 'tone' in project
+    ? (project.tone ?? '')
+    : (project.exhibition ? 'exh' : (PROJECT_TONES[legacyCode(project)] ?? ''))
   const isPartner = project.level === 'partner' || Boolean(project.exhibition)
   return {
     name: project.name,
     status: isPartner ? words.partner : words.affiliate,
     tone,
   }
+}
+
+function legacyCode(project) {
+  return String(project.backward_compatibility ?? '').split(':').pop().toUpperCase()
 }
 
 // A partner's role in its project, as legacy's databases record it: the
