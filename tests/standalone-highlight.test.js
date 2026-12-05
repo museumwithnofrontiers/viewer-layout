@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { highlightRecord, namesRecordsById } from '../src/standalone/chrome.js'
-import { introductionOf, subtitleOf } from '../src/minisite/texts.js'
+import { highlightRecord, inventoryPictureForDay, namesRecordsById } from '../src/standalone/chrome.js'
+import { exhibitionCreditsOf, introductionOf, introHeaderOf, subtitleOf } from '../src/minisite/texts.js'
 
 const A = '4c126e80-2567-5abd-9191-3d40f380e81f'
 const B = '35beb34a-375b-5bd2-98d3-523a97e96b21'
@@ -40,5 +40,28 @@ describe('mini-site texts', () => {
     expect(subtitleOf({ subtitle: 'Own', extra: { subtitle: 'Legacy' } })).toBe('Own')
     expect(subtitleOf({ extra: { subtitle: 'Legacy' } })).toBe('Legacy')
     expect(subtitleOf(null)).toBe('')
+  })
+
+  it('reads the intro header and the exhibition credits under their own names first', () => {
+    expect(introHeaderOf({ intro_header: 'Own', extra: { intro_header: 'Legacy' } })).toBe('Own')
+    expect(introHeaderOf({ extra: { intro_header: 'Legacy' } })).toBe('Legacy')
+    expect(exhibitionCreditsOf({ exhibition_credits: 'Own', extra: { exhibition_credits: 'Legacy' } })).toBe('Own')
+    expect(exhibitionCreditsOf({ extra: { exhibition_credits: 'Legacy' } })).toBe('Legacy')
+    expect(exhibitionCreditsOf({})).toBe('')
+  })
+})
+
+describe('inventoryPictureForDay', () => {
+  const records = new Map([
+    [B, { id: B, images: [{ url: 'b.jpg' }] }],
+    ['none', { id: 'none', images: [] }],
+    [A, { id: A, images: [{ url: 'a.jpg' }, { url: 'a2.jpg' }] }],
+  ])
+
+  it('picks, by the day of the year, the first picture of the records that carry one, in id order', () => {
+    expect(inventoryPictureForDay(records, new Date(2026, 0, 1))).toBe('b.jpg')
+    expect(inventoryPictureForDay(records, new Date(2026, 0, 2))).toBe('a.jpg')
+    expect(inventoryPictureForDay([...records.values()], new Date(2026, 0, 2))).toBe('a.jpg')
+    expect(inventoryPictureForDay(new Map())).toBe('')
   })
 })

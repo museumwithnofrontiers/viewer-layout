@@ -1,3 +1,16 @@
+## 3.87.0 (2026-12-05)
+
+Discover Islamic Art pass 6: a site names its own rules, the package's own records give the picture of the day, and the exhibition credits are read under their own name. Additive: an older package, a site without the new settings and every other family render as before.
+
+### Added
+
+- **Picture of the day from the package**: a standalone home's `highlight.pictures: 'inventory'` shows, by the day of the year, the first picture of one of the package's own records (those that carry a picture, in id order) in place of legacy's own picture files: `inventoryPictureForDay` (`standalone/chrome.js`).
+- **No-country list by inventory id**: a Discover Islamic Art mini-site's `noCountry` may list items by id (`{ partners: [id], items: [id] }`); a listed item's place line names no country. `ISLAMICART_NO_COUNTRY` stays the fallback for a site that names none.
+
+### Changed
+
+- **A Discover Islamic Art mini-site's intro header and exhibition credits** (exhibitions and the Artistic Introduction) are read under their own names first (`intro_header`, `exhibition_credits` on the collection's text), else from `extra` as before: `introHeaderOf`, `exhibitionCreditsOf` (`minisite/texts.js`).
+
 ## 3.86.0 (2026-12-05)
 
 A Discover Islamic Art package from inventory-app pass 3 (inventory-app#2880) ships the home highlights as inventory ids, the exhibition texts under their own names and the parent site's address. Additive: an older package, and every other family, renders as before.

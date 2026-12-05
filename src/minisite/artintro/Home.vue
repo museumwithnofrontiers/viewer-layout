@@ -5,7 +5,7 @@
 // `minisite.menuSecondColumnFrom` on — and, in its corner, legacy's links to
 // MWNF's social media (`minisite.social`).
 import { computed, watch } from 'vue'
-import { subtitleOf } from '../texts.js'
+import { exhibitionCreditsOf, subtitleOf } from '../texts.js'
 import { useExhibition } from '../exhibition.js'
 
 const { label, lang, data, root, themes, text, title, settings, picture, glossaryFor } = useExhibition()
@@ -35,7 +35,7 @@ watch([title, lang], () => {
     <div class="mwnf-artintro-home__title" v-html="data.mdInline(title)" />
     <div class="mwnf-artintro-home__subtitle" v-html="data.mdInline(subtitleOf(own))" />
     <div class="mwnf-artintro-home__description" v-html="description" />
-    <div class="mwnf-artintro-home__credits" v-html="data.mdInline(own.extra?.exhibition_credits ?? '')" />
+    <div class="mwnf-artintro-home__credits" v-html="data.mdInline(exhibitionCreditsOf(own))" />
     <!-- eslint-enable vue/no-v-html -->
     <div class="mwnf-artintro-home__menu">
       <div v-for="{ theme, number } in firstColumn" :key="theme.id">

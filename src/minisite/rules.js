@@ -28,7 +28,9 @@ export const PLACEHOLDER_TITLE = /^(Artintro )?(Theme|Page) \d+$/
  * Legacy names no country after a place in Jerusalem
  * (class.exhibition.inc.php, "JERUSALEM - DIPLOMATIC CODE"): the objects of the
  * Islamic Museum at Al-Aqsa Mosque, and these monuments, by working number.
- * Discover Islamic Art's exhibitions name it in `minisite.noCountry`.
+ * Discover Islamic Art's exhibitions name it in `minisite.noCountry`, by
+ * inventory id (`{ partners: [id], items: [id] }`); this constant is the
+ * fallback for a site that does not, and goes once every site names its own.
  */
 export const ISLAMICART_NO_COUNTRY = {
   partners: ['325b7505-1527-5442-99ea-6a40f8c43d3f'],
@@ -87,10 +89,12 @@ export function slotsOf(node) {
 
 /**
  * The country printed after an item's place: none for the records legacy's
- * rule names (`noCountry`), the country's name otherwise.
+ * rule names (`noCountry`: its items by id, the objects of its partners), the
+ * country's name otherwise.
  */
 function countryAfter(item, countryName, noCountry) {
   if (!item) return ''
+  if (noCountry?.items?.includes(item.id)) return ''
   if (item.type === 'object' && noCountry?.partners?.includes(item.partner_id)) return ''
   if (item.type === 'monument' && noCountry?.monuments?.includes(item.mwnf_reference)) return ''
   return countryName(item)

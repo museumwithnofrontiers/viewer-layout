@@ -4,7 +4,7 @@
 // it, the map (`minisite.map`) and the pictures the exhibition opens with,
 // each captioned.
 import { computed, watch } from 'vue'
-import { introductionOf } from './texts.js'
+import { introHeaderOf, introductionOf } from './texts.js'
 import { useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from './exhibition.js'
@@ -16,7 +16,7 @@ const { label, lang, data, root, text, title, settings, picture, href, introCapt
 const own = computed(() => (root.value ? text(root.value.id) : {}))
 const glossary = computed(() => (root.value ? glossaryFor(root.value.id) : []))
 const intro = computed(() => data.md(introductionOf(own.value), { glossary: glossary.value }))
-const header = computed(() => data.mdInline(own.value.extra?.intro_header ?? ''))
+const header = computed(() => data.mdInline(introHeaderOf(own.value)))
 
 // The pictures placed on the exhibition itself, in their order.
 const pictures = computed(() =>
@@ -31,7 +31,7 @@ function word() {
   introductionDocument({
     documentTitle: settings.documentTitle,
     title: title.value,
-    header: own.value.extra?.intro_header ?? '',
+    header: introHeaderOf(own.value),
     text: introductionOf(own.value),
     captions: pictures.value.map((p) => p.lines),
   })
