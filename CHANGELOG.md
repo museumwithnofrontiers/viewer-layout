@@ -1,3 +1,13 @@
+## 3.92.0 (2026-12-05)
+
+Global search pass 6: one database search for every site that searches (inventory-app ADR 005, point 12). Additive: nothing existing changes; a site switches by routing its Database page to the new component.
+
+### Added
+
+- **`StandaloneGlobalDatabaseSearch`** (`@museumwnf/viewer-layout/standalone`): legacy's Database form over the global search at search.metanull.eu. Three rows of a text and a field (keyword, name, location, provenance, dynasty, patron, artist, material, other) joined left to right by AND or OR; a year range with legacy's rule; a search language; filters by country, dynasty, partner (type-ahead) and tag (a category, then a type-ahead over its list); the site's scope (`scope: { site, subset, options }`: Islamic Art's project by default, the Exhibition Partner Museums a widening the visitor ticks) and the "Search Overall MWNF Database" switch; results in the display language (else English, else the first language that has the record), linked to this site by route and to every other site that shows the item. The search lives in the address, so a result list can be shared. Every request is the edge's one search route.
+- **The query, filter and result functions without Vue**, from the package root: `parseDatabaseQuery`, `toDatabaseQuery`, `databaseFilter`, `searchDatabase`, `fieldAttributes`, `resultTexts`, `resultLinks`, `sitesBySlug`, `labelOf`, `suggest`, `foldText`, `searchDataFile`, `tagListFile`, and the constants `DATABASE_FIELDS`, `DATABASE_FIELD_LABELS`, `TAG_CATEGORIES`, `SEARCH_TYPES`, `GLOBAL_SEARCH_API`, `GLOBAL_SEARCH_DATA_URL` (`src/search/globalDatabase.js`). The filter labels, `sites.json` and `manifest.json` are read from the search site's `data/` folder (`@museumwnf/search-data` 2.0.0), never from a site's own package.
+- Texts: the `catalogue` namespace of `@museumwnf/viewer-i18n` 7.1.0.
+
 ## 3.91.0 (2026-12-05)
 
 Exhibition pass 6: the exhibition sites read the fields inventory-app pass 6 ships. Additive: a package without the new fields reads as before.

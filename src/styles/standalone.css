@@ -3549,3 +3549,29 @@
   .mwnf-standalone-tlr__date { margin: 0 15px 0 20px; }
   .mwnf-standalone-tlr__content { padding: 0 20px 0 16px; }
 }
+
+/* The global database search (StandaloneGlobalDatabaseSearch, search pass 6):
+   the rows, the filters and the scope as a wrapping grid, mirrored right to
+   left by the logical properties; the results as a plain list. */
+.mwnf-gdb__form { display: grid; gap: 12px; }
+.mwnf-gdb__form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.mwnf-gdb__rows { flex-direction: column; align-items: stretch; }
+.mwnf-gdb__row { display: flex; gap: 8px; align-items: center; }
+.mwnf-gdb__row:first-child { padding-inline-start: calc(4.5em + 8px); }
+.mwnf-gdb__op { width: 4.5em; }
+.mwnf-gdb__q { flex: 1 1 14em; min-width: 0; }
+.mwnf-gdb__filters legend { font-weight: bold; margin-block-end: 4px; }
+.mwnf-gdb__filters label { display: flex; flex-direction: column; gap: 2px; }
+.mwnf-gdb__since input, .mwnf-gdb__until input { width: 6em; }
+.mwnf-gdb__partner, .mwnf-gdb__tags { position: relative; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: end; }
+.mwnf-gdb__suggestions { position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: 5; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #ccc; max-height: 16em; overflow-y: auto; min-width: 16em; }
+.mwnf-gdb__suggestions button { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 4px 8px; cursor: pointer; }
+.mwnf-gdb__suggestions button:hover, .mwnf-gdb__suggestions button:focus { background: #eee; }
+.mwnf-gdb__chosen { display: inline-flex; gap: 4px; align-items: center; margin: 0; padding: 2px 6px; background: #eee; border-radius: 3px; }
+.mwnf-gdb__chosen button { border: 0; background: none; cursor: pointer; padding: 0 2px; }
+.mwnf-gdb__scope label { display: inline-flex; gap: 4px; align-items: center; }
+.mwnf-gdb__actions { display: flex; gap: 8px; margin: 0; }
+.mwnf-gdb__results { list-style: none; margin: 0; padding: 0; }
+.mwnf-gdb__result { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; border-block-end: 1px solid #ddd; }
+.mwnf-gdb__name { font-weight: bold; flex-basis: 100%; }
+.mwnf-gdb__links a { margin-inline-start: 6px; }
