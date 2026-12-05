@@ -6,7 +6,7 @@
 // mini-site reads them (../exhibition.js).
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { removeEndingPoint, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '../../chrome.js'
 import { exhibitionData } from '../exhibition.js'
 
@@ -57,36 +57,13 @@ export function pageWithNext(pages, theme, page) {
 }
 
 /**
- * The slots of a theme or subtheme page: the pictures its image table placed,
- * by position (`display_order`), each with its views in their order
- * (`variant_order`, legacy's rel_sort_order). The first view is the
- * thumbnail; the item panel shows the others as "Related". A placement with
- * no picture of its own is a relation only (the rel_* tables): legacy's pages
- * never drew it. Legacy drew a view only when the curator had approved its
- * relation (curator_status 'Y'), and a position only when its main view was.
- * Legacy's image table gives two records the same position now and then; it
- * drew a thumbnail for each main view, so each is a slot of its own, with the
- * position's other views as its related ones.
+ * The slots of a theme or subtheme page, as the package lists them (`slots`,
+ * sharinghistory-data pass 3): each position with its views in their order,
+ * indexes into the page's placements. The first view is the thumbnail; the
+ * item panel shows the others as "Related".
  */
 export function slotsOf(node) {
-  // The package's own slots (sharinghistory-data, pass 3): indexes into the page's placements.
-  if (Array.isArray(node?.slots)) {
-    return node.slots.map((slot) => ({ n: slot.position, variants: slot.variants.map((i) => node.items[i]).filter(Boolean) }))
-  }
-  const byPosition = new Map()
-  for (const entry of node?.items ?? []) {
-    if (!entry.image_url || entry.curator_status !== 'Y') continue
-    const n = entry.display_order ?? 0
-    if (!byPosition.has(n)) byPosition.set(n, [])
-    byPosition.get(n).push(entry)
-  }
-  const isMain = (entry) => (entry.variant_order ?? 1) === 1
-  return [...byPosition.entries()]
-    .sort(([a], [b]) => a - b)
-    .flatMap(([n, entries]) => {
-      const related = entries.filter((entry) => !isMain(entry)).sort((a, b) => a.variant_order - b.variant_order)
-      return entries.filter(isMain).map((main) => ({ n, variants: [main, ...related] }))
-    })
+  return (node?.slots ?? []).map((slot) => ({ n: slot.position, variants: slot.variants.map((i) => node.items[i]).filter(Boolean) }))
 }
 
 /**
@@ -96,13 +73,10 @@ export function slotsOf(node) {
  * place line (city, present-day country, country) then the architects; and
  * the curator's justification, when the relation's curator status is "Y".
  */
-export function placementCaption({ item, own, entry, lang, countryName }) {
+export function placementCaption({ item, own, entry, lang }) {
   const isObject = item?.type !== 'monument'
-  // The package's own place line (`caption_place`, sharinghistory-data pass 3), else composed here.
-  const place = own.caption_place ?? [isObject ? own.holder : '', own.location, countryName(own.country_id_present_days), countryName(item?.country_id)]
-    .map((part) => (part ?? '').trim())
-    .filter(Boolean)
-    .join(', ')
+  // The package's place line (`caption_place`, sharinghistory-data pass 3).
+  const place = own.caption_place ?? ''
   const curator = entry?.curator_status === 'Y' ? (entry.justifications?.[lang]?.curator ?? '').trim() : ''
   return {
     name: own.name ?? '',
@@ -188,7 +162,6 @@ export function useSharingHistoryExhibition() {
   /** The languages this website offers, and a language's name, as the data package's site lists them. */
   const offered = (pkg.manifest.site?.languages ?? []).map((l) => l.code)
   const languageName = (code) => pkg.manifest.site?.languages?.find((l) => l.code === code)?.label ?? code
-  const countryName = (id) => (id ? removeEndingPoint(data.tr('countries', id, lang.value).name ?? '') : '')
 
   function caption(entry) {
     return placementCaption({
@@ -196,7 +169,6 @@ export function useSharingHistoryExhibition() {
       own: data.tr('items', entry.id, lang.value),
       entry,
       lang: lang.value,
-      countryName,
     })
   }
 

@@ -871,8 +871,7 @@ export default minisiteConfig({
 ```
 
 The factory reads `minisite.json` (`menuSecondColumnFrom`, `curators`, `maps`,
-and for the other families `social`, `design`, `banner`, `profiles`, `logos`,
-`partnerLinks`), points the frame's links at the parent product next to the
+and for the other families `social`, `design`, `banner`, `logos`), points the frame's links at the parent product next to the
 site's own address (`parentSite(origin, 'islamicart')`), and gives the
 family's no-country rule (`ISLAMICART_NO_COUNTRY`, `BAROQUEART_NO_COUNTRY`) and
 Word document title unless `minisite.json` sets `noCountry` or
@@ -988,8 +987,8 @@ const parent = 'https://museumwithnofrontiers.github.io/sharinghistory'
 export default {
   // …datasetPackage, siteName, site, features, languages, chrome…
   shell: SharingHistoryShell,
-  navigation: sharinghistoryNavigation({ languages: languageLabels(languages), parent, profiles }),
-  minisite: sharinghistorySettings({ parent, partnerLinks }),
+  navigation: sharinghistoryNavigation({ languages: languageLabels(languages), parent, profiles: parentProfiles(manifest.site?.parent?.profiles, parent) }),
+  minisite: sharinghistorySettings({ parent, logos }),
   views: { home: SharingHistoryHome },
   extraViews: sharinghistoryRoutes(sectionMeta()),
 }
@@ -1001,21 +1000,20 @@ export default {
   theme's overview, then its subthemes (`sharinghistoryReadingOrder`); a theme or
   subtheme with no title is not a page, as legacy listed only titled ones
   (`sharinghistoryListedThemes`, `sharinghistoryListedSubthemes`).
-- **Legacy's rules**: a page shows a view only when the curator approved its
-  relation, and a position only with its main view
-  (`sharinghistorySlotsOf`); the item panel's "Related" lists the other views
-  at that position; the caption is `showItem()`'s
-  (`sharinghistoryCaption`), the curator's justification only when
-  its status is "Y". The introduction shows the exhibition's own pictures,
+- **Legacy's rules, from the package**: a page's pictures are the package's
+  `slots` (`sharinghistorySlotsOf`); the item panel's "Related" lists the other views
+  of a slot; the caption is `showItem()`'s (`sharinghistoryCaption`), its
+  place line the package's `caption_place`, the curator's justification only
+  when its status is "Y". The introduction shows the exhibition's own pictures,
   the first five. Related Content leads to the parent's timelines and its
   gallery, narrowed to the page's theme and subtheme
   (`sharinghistoryRelatedLinks`).
-- **The site's own values**: `profiles`, the parent's country profiles its
-  footer menu lists, `logos`, the partners' logos on the home page's band
-  (`{ image, link, tip }`: the file under theme/assets/, legacy's link and
-  tooltip; without it the band draws the package's logo images), and
-  `partnerLinks`, where each partner logo leads on the parent site, all
-  written by inventory-app's `scripts/minisites/sharinghistory-minisite.mjs`.
+- **The site's own values**: `logos`, the partners' logos on the home page's band
+  (`{ image, link, tip }`: the file under theme/assets/, the page it leads to
+  and its tooltip; without it the band draws the package's logo images). The
+  footer menu's Historical Profiles are the package's
+  (`manifest.site.parent.profiles`, `parentProfiles`); a site's own
+  `profiles` list is read only while its package has none.
 - **The theme**: `minisite-sharinghistory.css` reads `--sh-*` tokens, the
   exhibition's `sh_exhibitions_styles`; its pictures are the site's chrome
   files under the names legacy gave them (`legacy/home_bg.jpg`,

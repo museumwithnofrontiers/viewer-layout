@@ -1,3 +1,17 @@
+## 3.90.0 (2026-12-05)
+
+Sharing History pass 6: a mini-site's menu lists the parent's Historical Profiles the package names, and the Sharing History pages read only the package's ready-made fields. Every other family renders as before.
+
+### Added
+
+- **`parentProfiles(profiles, parent, own)`** (`./minisite`): the footer menu's Historical Profiles from `manifest.site.parent.profiles` (sharinghistory-data pass 6), each named by its country and leading to its first page, by name. `sharinghistoryMinisiteConfig` uses it; a site's own `profiles` list is read only while its package has none.
+
+### Changed
+
+- **A partner logo leads to its own `link`**: `partnerLinks` (legacy address → parent page) is no longer read; a site's `minisite.json` names each logo's page itself.
+- **No legacy fallbacks on the Sharing History pages** (packages from sharinghistory-data pass 3 on): the slots are the package's `slots` only, the caption's place line its `caption_place` only, the home quote the text's `subtitle`, the windows' texts `curated_by` and `cover_caption`; nothing is read from `extra` or composed.
+- **The mini-site smoke test** (`describeMinisiteSmoke`) no longer asks a Sharing History site for its own `profiles`.
+
 ## 3.89.0 (2026-12-05)
 
 Thematic galleries pass 6: a gallery's legacy redirects read the site's own fixed list of old addresses. Additive: a site without the list redirects as before.

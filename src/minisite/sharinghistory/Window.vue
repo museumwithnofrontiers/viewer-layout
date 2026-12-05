@@ -1,7 +1,7 @@
 <script setup>
 // Legacy's two windows over an exhibition: its curators (credits.php) and its
 // cover image (coverImage.php), each the exhibition's title, a heading and
-// the exhibition's own text (`curated_by`, `cover_images`).
+// the exhibition's own text (`curated_by`, `cover_caption`).
 import { computed } from 'vue'
 import { useSharingHistoryExhibition } from './exhibition.js'
 
@@ -11,14 +11,11 @@ const props = defineProps({
 })
 
 const { data, label, root, text, title } = useSharingHistoryExhibition()
-// Each text under its own name (sharinghistory-data pass 3: the `curated_by`
-// credit, the `cover_caption` column), else under its key in `extra`.
-const FIELDS = { curators: ['curated_by', 'curated_by'], coverImage: ['cover_caption', 'cover_images'] }
+// Each text under its own name: the `curated_by` credit, the `cover_caption` column.
+const FIELDS = { curators: 'curated_by', coverImage: 'cover_caption' }
 const body = computed(() => {
   if (!root.value) return ''
-  const own = text(root.value.id)
-  const [field, legacy] = FIELDS[props.kind]
-  return data.md(own[field] ?? own.extra?.[legacy] ?? '')
+  return data.md(text(root.value.id)[FIELDS[props.kind]] ?? '')
 })
 </script>
 

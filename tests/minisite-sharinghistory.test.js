@@ -41,52 +41,24 @@ describe("Sharing History's mini-sites", () => {
     expect(sharinghistoryListedSubthemes([{ id: 's1' }], titleIn, 'ar')).toEqual([])
   })
 
-  it("draw a page's pictures by position, each with its views in order, and never a relation alone", () => {
+  it("draw a page's pictures as the package's slots list them, each with its views in order", () => {
     const node = {
-      items: [
-        { id: 'b', display_order: 1, variant_order: 2, image_url: 'b.jpg', curator_status: 'Y' },
-        { id: 'a', display_order: 1, variant_order: 1, image_url: 'a.jpg', curator_status: 'Y' },
-        { id: 'c', display_order: 2, variant_order: null, image_url: 'c.jpg', curator_status: 'Y' },
-        { id: 'related-only', display_order: 3, variant_order: null, curator_status: 'Y' },
+      items: [{ id: 'b' }, { id: 'a' }, { id: 'c' }, { id: 'related-only' }],
+      slots: [
+        { position: 1, variants: [1, 0] },
+        { position: 2, variants: [2] },
+        { position: 2, variants: [9] },
       ],
     }
     expect(sharinghistorySlotsOf(node).map((s) => [s.n, s.variants.map((v) => v.id)])).toEqual([
       [1, ['a', 'b']],
       [2, ['c']],
+      [2, []],
     ])
-  })
-
-  it('draw only the views whose relation the curator approved, and a position only with its main view', () => {
-    const node = {
-      items: [
-        { id: 'a', display_order: 1, variant_order: 1, image_url: 'a.jpg', curator_status: 'Y' },
-        { id: 'b', display_order: 1, variant_order: 2, image_url: 'b.jpg', curator_status: 'N' },
-        { id: 'c', display_order: 2, variant_order: 1, image_url: 'c.jpg', curator_status: 'N' },
-        { id: 'd', display_order: 2, variant_order: 2, image_url: 'd.jpg', curator_status: 'Y' },
-        { id: 'e', display_order: 3, variant_order: 1, image_url: 'e.jpg' },
-      ],
-    }
-    expect(sharinghistorySlotsOf(node).map((s) => [s.n, s.variants.map((v) => v.id)])).toEqual([[1, ['a']]])
-  })
-
-  it('draw a thumbnail for each main view when two records share a position, as legacy did', () => {
-    const node = {
-      items: [
-        { id: 'a', display_order: 2, variant_order: 1, image_url: 'a.jpg', curator_status: 'Y' },
-        { id: 'b', display_order: 2, variant_order: 1, image_url: 'b.jpg', curator_status: 'Y' },
-        { id: 'c', display_order: 2, variant_order: 2, image_url: 'c.jpg', curator_status: 'Y' },
-        { id: 'd', display_order: 3, variant_order: 1, image_url: 'd.jpg', curator_status: 'Y' },
-      ],
-    }
-    expect(sharinghistorySlotsOf(node).map((s) => [s.n, s.variants.map((v) => v.id)])).toEqual([
-      [2, ['a', 'c']],
-      [2, ['b', 'c']],
-      [3, ['d']],
-    ])
+    expect(sharinghistorySlotsOf({ items: [{ id: 'a', image_url: 'a.jpg', curator_status: 'Y' }] })).toEqual([])
   })
 
   it("print an object's caption as showItem() did, the curator's text only when its status is Y", () => {
-    const countryName = (id) => ({ are: 'United Arab Emirates (Sharjah)' })[id] ?? ''
     const own = {
       name: '*Interview*',
       dates: 'Published 1849',
@@ -94,9 +66,10 @@ describe("Sharing History's mini-sites", () => {
       location: 'Sharjah',
       artist: 'David Roberts',
       materials: 'Lithograph',
+      caption_place: 'Sharjah Art Museum, Sharjah, United Arab Emirates (Sharjah)',
     }
     const entry = { curator_status: 'Y', justifications: { en: { curator: 'The scene  is', partner: null } } }
-    expect(sharinghistoryCaption({ item: { type: 'object', country_id: 'are' }, own, entry, lang: 'en', countryName })).toEqual({
+    expect(sharinghistoryCaption({ item: { type: 'object', country_id: 'are' }, own, entry, lang: 'en' })).toEqual({
       name: '*Interview*',
       date: 'Published 1849',
       place: 'Sharjah Art Museum, Sharjah, United Arab Emirates (Sharjah)',
@@ -106,11 +79,13 @@ describe("Sharing History's mini-sites", () => {
       justification: 'The scene is',
     })
     expect(
-      sharinghistoryCaption({ item: { type: 'object' }, own, entry: { ...entry, curator_status: 'N' }, lang: 'en', countryName }).justification,
+      sharinghistoryCaption({ item: { type: 'object' }, own, entry: { ...entry, curator_status: 'N' }, lang: 'en' }).justification,
     ).toBe('')
     expect(
-      sharinghistoryCaption({ item: { type: 'monument' }, own: { ...own, architects: 'Sinan' }, entry: {}, lang: 'en', countryName }),
+      sharinghistoryCaption({ item: { type: 'monument' }, own: { ...own, caption_place: 'Sharjah', architects: 'Sinan' }, entry: {}, lang: 'en' }),
     ).toMatchObject({ place: 'Sharjah', artist: '', material: '', architects: 'Sinan' })
+    // No place line in the package: none is composed.
+    expect(sharinghistoryCaption({ item: { type: 'object' }, own: { holder: 'Museum' }, entry: {}, lang: 'en' }).place).toBe('')
   })
 
   it("read the package's own slots and caption place line when it ships them", () => {
@@ -119,9 +94,8 @@ describe("Sharing History's mini-sites", () => {
       slots: [{ position: 1, variants: [2, 0] }, { position: 4, variants: [1, 9] }],
     }
     expect(sharinghistorySlotsOf(node).map((s) => [s.n, s.variants.map((v) => v.id)])).toEqual([[1, ['c', 'a']], [4, ['b']]])
-    const countryName = () => 'ignored'
     expect(
-      sharinghistoryCaption({ item: { type: 'object' }, own: { caption_place: 'Ready, made' }, entry: {}, lang: 'en', countryName }).place,
+      sharinghistoryCaption({ item: { type: 'object' }, own: { caption_place: 'Ready, made' }, entry: {}, lang: 'en' }).place,
     ).toBe('Ready, made')
   })
 

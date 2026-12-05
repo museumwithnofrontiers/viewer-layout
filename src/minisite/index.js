@@ -39,6 +39,6 @@ export {
   quoteHasItalics, readingOrder, sheetItemId, slotsOf, viewPicture, withFirstView,
 } from './rules.js'
 // A whole mini-site's declaration, one factory per family (./config.js).
-export { artintroConfig, baroqueartMinisiteConfig, minisiteConfig, packageParent, parentSite, sharinghistoryMinisiteConfig } from './config.js'
+export { artintroConfig, baroqueartMinisiteConfig, minisiteConfig, packageParent, parentProfiles, parentSite, sharinghistoryMinisiteConfig } from './config.js'
 // A mini-site collection's own texts, inventory names first (./texts.js).
 export { introductionOf, subtitleOf } from './texts.js'
