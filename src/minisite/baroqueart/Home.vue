@@ -37,7 +37,12 @@ const curatorName = (curator) =>
   })
 const curatorHref = (curator) => curatorLink(curator, settings.partnerHref)
 
-const credits = computed(() => (root.value ? text(root.value.id).extra?.exhibition_credits ?? '' : ''))
+// The exhibition's credits: the package's named field, else (an older
+// package) the text's `extra`.
+const credits = computed(() => {
+  const own = root.value ? text(root.value.id) : {}
+  return own.exhibition_credits ?? own.extra?.exhibition_credits ?? ''
+})
 const design = computed(() => settings.design ?? null)
 const banner = computed(() => picture(settings.banner))
 

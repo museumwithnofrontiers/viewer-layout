@@ -37,6 +37,16 @@ export function parentSite(origin, product) {
   return `${base.slice(0, base.lastIndexOf('/'))}/${product}`
 }
 
+/**
+ * The parent site's address as the package names it (`manifest.site.parent.url`,
+ * `https://<host>/<product>/#/`), without its `/#/`; null when the package
+ * names none, so the address is worked out from the mini-site's own.
+ */
+export function packageParent() {
+  const url = useDataPackage().manifest.site?.parent?.url
+  return typeof url === 'string' && url ? url.replace(/\/?#\/?$/, '').replace(/\/+$/, '') : null
+}
+
 /** What every family's config shares: the package, the name, the address, the chrome. */
 function common({ datasetPackage, origin, siteName, chrome = {} }, languages) {
   const { manifest } = useDataPackage()
@@ -121,7 +131,7 @@ export function artintroConfig({ exhibition = {}, ...site }) {
  */
 export function baroqueartMinisiteConfig({ exhibition = {}, ...site }) {
   const languages = offeredLanguages()
-  const parent = parentSite(site.origin, 'baroqueart')
+  const parent = packageParent() ?? parentSite(site.origin, 'baroqueart')
   return {
     ...common(site, languages),
     shell: BaroqueartShell,

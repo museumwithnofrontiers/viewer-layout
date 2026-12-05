@@ -88,6 +88,15 @@ describe("Discover Baroque Art's caption rules", () => {
   it("keeps legacy's own copy of the Jerusalem rule", () => {
     expect(BAROQUEART_NO_COUNTRY).toEqual(ISLAMICART_NO_COUNTRY)
   })
+
+  it('prints the country as the package says (show_country), before the rule of an older package', () => {
+    const own = { name: 'Portrait', location: 'Brno' }
+    const place = (item) => baroqueartCaption({ item, own, countryName: czech, noCountry: BAROQUEART_NO_COUNTRY }).details
+    expect(place({ ...painting, show_country: false })).toEqual(['Brno'])
+    expect(place({ ...painting, show_country: true, partner_id: BAROQUEART_NO_COUNTRY.partners[0] })).toEqual(['Brno, Czech Republic'])
+    expect(place({ ...painting, partner_id: BAROQUEART_NO_COUNTRY.partners[0] })).toEqual(['Brno'])
+    expect(place(painting)).toEqual(['Brno, Czech Republic'])
+  })
 })
 
 describe("Discover Baroque Art's site declaration", () => {

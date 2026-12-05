@@ -50,11 +50,13 @@ export function slotsOf(node) {
 }
 
 /**
- * The country printed after an item's place: none for the records legacy's
+ * The country printed after an item's place: as the package says
+ * (`show_country`), else (an older package) none for the records legacy's
  * rule names (`noCountry`), the country's name otherwise.
  */
 function countryAfter(item, countryName, noCountry) {
   if (!item) return ''
+  if (typeof item.show_country === 'boolean') return item.show_country ? countryName(item) : ''
   if (item.type === 'object' && noCountry?.partners?.includes(item.partner_id)) return ''
   if (item.type === 'monument' && noCountry?.monuments?.includes(item.mwnf_reference)) return ''
   return countryName(item)

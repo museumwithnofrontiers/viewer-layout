@@ -1,3 +1,15 @@
+## 3.83.0 (2026-12-05)
+
+A Discover Baroque Art mini-site package from inventory-app pass 3 (inventory-app#2882) ships what the mini-site's pages worked out: the parent site's address, each record's `show_country`, the exhibition texts under their own names and a flag on the importer's placeholder titles. Additive: an older package, and every other family, renders as before.
+
+### Changed
+
+- **The parent site's address** of a Discover Baroque Art mini-site (its header, menu, record sheets and curators' pages) is the package's `manifest.site.parent.url`, exported as `packageParent()` (`src/minisite/config.js`). Without one it is worked out from the mini-site's own address, as before.
+- **A caption's country** on a Discover Baroque Art exhibition page follows the record's `show_country` when the package ships it; legacy's Jerusalem rule (`noCountry`) applies only without it.
+- **The introduction and the home page's credits** of a Discover Baroque Art mini-site read the collection text's `intro_text`, `intro_header` and `exhibition_credits`, else the text's `extra`.
+- **Placeholder titles**: a collection text with `title_placeholder` shows no title; without the flag, the importer's "Theme 5" pattern is still recognised.
+- **The mini-site smoke suite** (`./minisite/testing`) takes the family from the site's config when minisite.json names none, and checks legacy's address only where minisite.json keeps it. A mini-site's minisite.json can drop `family` and `legacy`.
+
 ## 3.82.0 (2026-12-05)
 
 A gallery or hub package from inventory-app pass 3 ships each "On display in" exhibition reference with its page address and its place in the list. Additive: an older package renders as before.
