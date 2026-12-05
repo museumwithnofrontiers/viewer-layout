@@ -6,6 +6,7 @@ import {
 import DynastyList from '../content/DynastyList.vue'
 import GlossaryTool from '../content/GlossaryTool.vue'
 import OnDisplayIn from '../content/OnDisplayIn.vue'
+import { placeHref as defaultPlaceHref } from './placeHref.js'
 import PartnerPanel from '../content/PartnerPanel.vue'
 import RelatedMedia from '../content/RelatedMedia.vue'
 import RelatedRecords from '../content/RelatedRecords.vue'
@@ -226,10 +227,10 @@ function relatedInfo(record, ctx) {
     name: ref.project_id ? projects.label(ref.project_id) : null,
     chipClass: s.outsideChip ? s.outsideChip(ref, ctx) : null,
   }))
-  // A place with a legacy host links out to it — or wherever the spec's
-  // `onDisplayIn.href(ref, record)` says; one without is named, with the
-  // spec's "link pending" note (OnDisplayIn's pendingLabel).
-  const placeHref = (ref) => (s.onDisplayIn?.href ? s.onDisplayIn.href(ref, record) : ref.legacy_host) || ''
+  // A place links out to the address the package ships (`placeHref`), or
+  // wherever the spec's `onDisplayIn.href(ref, record)` says; one without is
+  // named, with the spec's "link pending" note (OnDisplayIn's pendingLabel).
+  const placeHref = (ref) => (s.onDisplayIn?.href ? s.onDisplayIn.href(ref, record) : defaultPlaceHref(ref)) || ''
   const place = (ref) => ({
     id: ref.id, label: mdInline(ref.name ?? ''), href: placeHref(ref), external: Boolean(placeHref(ref)),
   })

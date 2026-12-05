@@ -31,7 +31,9 @@ const TYPE_CATEGORY = { further_reading: 1, catalogue: 1 }
 const categoryOf = (entry) => entry.category_id ?? (entry.category ? TYPE_CATEGORY[entry.category] ?? 4 : undefined)
 
 const { t, locale } = useI18n()
-const text = (map) => map?.[locale.value] ?? map?.en ?? ''
+// A text in the page's language, else English, else a link's text that has
+// no language (`und`, a package from inventory-app's pass 6).
+const text = (map) => map?.[locale.value] ?? map?.en ?? map?.und ?? ''
 
 function entryView(entry) {
   const document = entry.document_path ? chromeImage(entry.document_path, 'hi_res') : ''
