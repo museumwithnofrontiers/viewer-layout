@@ -1,6 +1,6 @@
-## Unreleased
+## 3.91.0 (2026-12-05)
 
-Additive: a package without the new fields reads as before.
+Exhibition pass 6: the exhibition sites read the fields inventory-app pass 6 ships. Additive: a package without the new fields reads as before.
 
 ### Added
 
