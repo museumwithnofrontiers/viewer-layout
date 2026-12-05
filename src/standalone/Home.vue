@@ -4,7 +4,7 @@ import { byId, loadEntities, useDataPackage, useI18n, useSiteConfig } from '@mus
 import SmartLink from '../content/SmartLink.vue'
 import TodayHighlight from './TodayHighlight.vue'
 import TileGrid from './TileGrid.vue'
-import { highlightRecord, namesRecordsById, pickForDay, useChromePicture } from './chrome.js'
+import { highlightRecord, inventoryPictureForDay, namesRecordsById, pickForDay, useChromePicture } from './chrome.js'
 
 // A standalone site's home page content, under the banner and the menu the
 // shell draws: legacy's two columns (`diaTemplates/leftLink.php` and
@@ -17,7 +17,8 @@ import { highlightRecord, namesRecordsById, pickForDay, useChromePicture } from 
 //     highlight: {
 //       list: ['4c126e80-…', …],   // the records' inventory ids, in order (or legacy's home_items_img.txt lines)
 //       heading: entry, alsoKnownAs: entry, action: entry, route: 'item',
-//       pictures: ['random_image/DBA_new/1.jpg', …],  // chrome keys: legacy's own picture of the day, in its cycle
+//       pictures: ['random_image/DBA_new/1.jpg', …],  // chrome keys: legacy's own picture of the day, in its cycle,
+//                                                     // or 'inventory': a picture of the package's own records, by the day
 //       place: (record, text, country) => line,   // the place line, where the site's legacy composed its own
 //     },
 //     tiles: { caption: entry, items: [{ image, label: entry | text, to | href }] | () => […] },
@@ -72,6 +73,7 @@ const to = computed(() => (record.value ? { name: highlight.value.route ?? 'item
 const chromePicture = useChromePicture()
 const picture = computed(() => {
   const pictures = highlight.value?.pictures ?? []
+  if (pictures === 'inventory') return inventoryPictureForDay(itemsById.value)
   return pictures.length ? (chromePicture(pickForDay(pictures)) ?? '') : ''
 })
 // The tiles: a list, or a function of the loaded data returning one.

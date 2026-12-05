@@ -38,6 +38,18 @@ export function pickForDay(list, date = new Date()) {
 }
 
 /**
+ * The picture of the day taken from the package itself: of the records that
+ * carry a picture (`records`, a Map or a list), in id order, the day's one, as
+ * its first picture's address. '' when none carries a picture.
+ */
+export function inventoryPictureForDay(records, date = new Date()) {
+  const list = [...(records?.values?.() ?? records ?? [])]
+    .filter((record) => record?.images?.[0]?.url)
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return pickForDay(list, date)?.images[0].url ?? ''
+}
+
+/**
  * A line of legacy's `home_items_img.txt` ("object;ISL;uk;Mus02;6;en*1": the
  * item's type, project, country, partner and number, a language, a picture
  * number) as the record's `backward_compatibility`

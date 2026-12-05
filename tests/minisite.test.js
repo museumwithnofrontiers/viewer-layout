@@ -55,6 +55,13 @@ describe('placementCaption', () => {
     expect(fields.details).toEqual(['Jerusalem'])
   })
 
+  it('names no country for the items a site lists by inventory id', () => {
+    const dome = { id: 'dome-id', type: 'monument', country_id: 'pse', mwnf_reference: 'PA 04' }
+    const own = { name: 'Dome of the Rock.', location: 'Jerusalem' }
+    expect(placementCaption({ item: dome, own, countryName, noCountry: { items: ['dome-id'] } }).details).toEqual(['Jerusalem'])
+    expect(placementCaption({ item: dome, own, countryName, noCountry: { items: [] } }).details).not.toEqual(['Jerusalem'])
+  })
+
   it('takes each field of a later view from the first view where its own is empty', () => {
     const first = placementCaption({ item: coin, own, countryName })
     const second = placementCaption({ item: coin, own: {}, caption: { justification: 'The reverse.' }, countryName })

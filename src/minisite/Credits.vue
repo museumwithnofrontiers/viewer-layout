@@ -3,9 +3,10 @@
 // exhibition's title and its credits, as the exhibition's record holds them.
 import { computed } from 'vue'
 import { useExhibition } from './exhibition.js'
+import { exhibitionCreditsOf } from './texts.js'
 
 const { data, root, text, title } = useExhibition()
-const credits = computed(() => (root.value ? data.md(text(root.value.id).extra?.exhibition_credits) : ''))
+const credits = computed(() => (root.value ? data.md(exhibitionCreditsOf(text(root.value.id))) : ''))
 </script>
 
 <template>
