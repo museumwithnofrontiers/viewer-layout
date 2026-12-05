@@ -2,13 +2,14 @@
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import {
-  mdInline, mdStrip, mwnfLinks, siblingSiteUrl, sourceUrl, useCatalogue, useDataPackage, useI18n, useProjects, useSiteConfig,
+  mdInline, mdStrip, mwnfLinks, sourceUrl, useCatalogue, useDataPackage, useI18n, useProjects, useSiteConfig,
 } from '@museumwnf/viewer-core'
 import BackLink from '../content/BackLink.vue'
 import RecordLanguages from '../content/RecordLanguages.vue'
 import ItemDetailView from './ItemDetailView.vue'
 import { galleryExhibitionSections, galleryReferenceHref } from './gallery/onDisplay.js'
 import { relatedKind } from './relatedKind.js'
+import { recordHomeUrl, relatedHomeHref } from './homeLinks.js'
 
 // Legacy's DXA item sheet (dxa-client's and exhibitions-client's
 // DatabaseItem.vue, the same template; inventory-app#2423, #2379):
@@ -80,7 +81,7 @@ function objectTiles({ record, inPackage, references, ctx }) {
       name: named(mdInline(inLanguage(ref.names, language))),
       country: catalogue.countryLabel(ref.country_id),
       justification: justification(ref.id),
-      href: home ? siblingSiteUrl(home, `/item/${ref.id}`) : '',
+      href: relatedHomeHref(ref, home),
     }
   })
   const order = (record.related_items ?? []).map((ref) => ref.id)
@@ -121,9 +122,8 @@ const spec = computed(() => ({
 }))
 
 function homeUrl(record) {
-  const home = projects.links(record?.project_id)?.homeSite
-  const url = home && home !== pkg.manifest?.site?.key ? siblingSiteUrl(home, `/item/${record.id}`) : null
-  return url ?? sourceUrl(route)
+  const homeSite = projects.links(record?.project_id)?.homeSite
+  return recordHomeUrl(record, { homeSite, siteKey: pkg.manifest?.site?.key }) ?? sourceUrl(route)
 }
 
 // Legacy named the home by its host ("islamicart.museumwnf.org"); our sites
