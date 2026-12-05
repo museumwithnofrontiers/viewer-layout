@@ -1,3 +1,11 @@
+## 3.82.0 (2026-12-05)
+
+A gallery or hub package from inventory-app pass 3 ships each "On display in" exhibition reference with its page address and its place in the list. Additive: an older package renders as before.
+
+### Changed
+
+- **"On display in → Exhibition(s)"** on a DXA item sheet links the `url` each `exhibition_references` entry carries, else builds the address from the site slug as before. Online exhibitions of one title keep the order the package ships (`order`, from the collections' Display order) instead of legacy's item id (`legacy_order`), which only an older package without `order` still uses (`src/dxa/gallery/onDisplay.js`).
+
 ## 3.81.0 (2026-12-04)
 
 A gallery package from inventory-app's pass 1 ships each "On display in" gallery's link ready. Additive: an older package renders as before.

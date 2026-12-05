@@ -14,7 +14,12 @@ import { renderInline, siblingSiteUrl } from '@museumwnf/viewer-core'
 //   order leaving out "a", "an" and "the", as legacy sorted them.
 //
 // Each line links to the page of our site that shows the item: on that
-// site itself (`ownSite`, an exhibition's own pages), a route of its own.
+// site itself (`ownSite`, an exhibition's own pages), a route of its own;
+// elsewhere the page's address as the package ships it (`url`,
+// inventory-app pass 3), else built from the site's slug. The exporter ships
+// the references in their order (`order`, from the collections' Display
+// order), which breaks ties between online exhibitions of one title; an
+// older package's `legacy_order` does, where it has no `order`.
 
 const ITALIC = 'mwnf-on-display__theme'
 
@@ -24,8 +29,11 @@ const italic = (html) => `<span class="${ITALIC}">${html}</span>`
 
 function link(ref, label, ownSite) {
   if (ownSite && ref.site === ownSite) return { id: ref.path, label, to: ref.path }
-  return { id: `${ref.site}${ref.path}`, label, href: siblingSiteUrl(ref.site, ref.path), external: true }
+  return { id: `${ref.site}${ref.path}`, label, href: ref.url ?? siblingSiteUrl(ref.site, ref.path), external: true }
 }
+
+/** A reference's tiebreak: the package's `order`, else an older package's `legacy_order`. */
+const tiebreak = (ref) => ref.order ?? ref.legacy_order?.[0] ?? 0
 
 /** Legacy's `sortAlphabetical` key: lower case, without the words "a", "an" and "the". */
 function sortKey(title) {
@@ -58,7 +66,7 @@ export function galleryExhibitionSections(record, lang, ownSite = null) {
   const title = (titled) => titled?.titles?.[shown.lang] ?? titled?.titles?.en ?? ''
   const ordered = [...shown.refs].sort((a, b) => (
     sortKey(title(a.exhibition)).localeCompare(sortKey(title(b.exhibition)), 'en', { sensitivity: 'base' })
-    || (a.legacy_order?.[0] ?? 0) - (b.legacy_order?.[0] ?? 0)
+    || tiebreak(a) - tiebreak(b)
   ))
   for (const ref of ordered) {
     const caption = inline(title(ref.exhibition))
