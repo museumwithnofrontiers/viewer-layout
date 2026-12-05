@@ -5,7 +5,7 @@ import { loadEntities, partnerView, useDataPackage, useSiteConfig } from '@museu
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import {
   RelatedContent, StandaloneHome, StandaloneItemSheet, StandalonePartnerPage, StandaloneShell, StandaloneSponsors, StandaloneSubNav,
-  StandalonePagination, StandaloneResultsGrid, StandaloneTextPage, StandaloneTileGrid, TodayHighlight, byLanguage, dayOfYear, legacyHomeItemKey, pickForDay,
+  StandalonePagination, StandaloneResultsGrid, StandaloneTextPage, StandaloneTileGrid, TodayHighlight, byLanguage, dayOfYear, pickForDay,
   StandaloneGlossarySpelling, StandalonePartnerList, StandaloneRefine, StandaloneResultsList, StandaloneSponsorList, StandaloneWindow,
   StandaloneDatabaseForm, StandaloneTimelineEntrance, StandaloneTimelineResults, StandaloneHistoricalCrossRef, StandalonePartnersEntrance,
 } from '../src/standalone/index.js'
@@ -159,12 +159,6 @@ describe('the chrome helpers', () => {
     expect(pickForDay(['a', 'b', 'c'], new Date(2026, 0, 2))).toBe('b')
     expect(pickForDay(['a', 'b', 'c'], new Date(2026, 0, 4))).toBe('a')
     expect(pickForDay([], new Date())).toBeNull()
-  })
-
-  it("reads a line of legacy's home item list as the record's legacy key", () => {
-    expect(legacyHomeItemKey('object;ISL;uk;Mus02;6;en*1')).toBe('mwnf3:objects:ISL:uk:Mus02:6')
-    expect(legacyHomeItemKey('monument;ISL;sy;Mon01;38;en*1\n')).toBe('mwnf3:monuments:ISL:sy:Mon01:38')
-    expect(legacyHomeItemKey('')).toBe('')
   })
 })
 

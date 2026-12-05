@@ -819,12 +819,12 @@ the banners may each be given once or per language (`{ en, ar }`).
 | --- | --- |
 | `StandaloneShell` | `SiteShell` with legacy's chrome: the logo per language, the inner pages' centred heading and "Portal \| Home" links, the home page's picture banner, the inner pages' titled band (`navigation.sectionTitles`), the menu above or below the banner, the band above the footer on the home page, the copyright line with the year, a print-only logo. The page gets `.mwnf-standalone`, the scope of the family stylesheet |
 | `StandaloneHome` | the home page's content: the side links and the record of the day, or a tile grid |
-| `TodayHighlight` | legacy's "Today's highlight": the record for the day of the year from the site's list (`highlight.list`: the records' inventory ids, or, for a site not moved yet, legacy's `home_items_img.txt` lines, found by legacy key), its picture and legacy's lines (`highlightRecord` in `standalone/chrome.js`) |
+| `TodayHighlight` | legacy's "Today's highlight": the record for the day of the year from the site's list (`highlight.list`: the records' inventory ids, or `'random'`: one of the package's records with a picture of its own, the same all day, `recordWithPictureForDay`), its picture and legacy's lines (`highlightRecord` in `standalone/chrome.js`) |
 | `StandaloneItemSheet` | `RecordView` in legacy's three columns: the way back and the pictures; the sheet with its short-description toggle; the coloured Related Content column (`RelatedContent`), which takes the site's own blocks in its `sidebar` slot, then legacy's "See also" from the record's `travel_book` (Islamic Art's "Related MWNF Travel Book") and `exhibition_trails` (Baroque Art's trails), linked in the page's language (`related.seeAlso: false` leaves it out) |
 | `StandaloneTextPage` | a text page in legacy's centred column: a Markdown entry, an optional drop cap, a "→" link and Print |
 | `StandaloneSponsors` | the band above the footer, in columns of text, logos and links |
 | `StandaloneSubNav`, `StandaloneTileGrid`, `StandaloneSlider` | Sharing History's tab strip, picture tiles and slider |
-| `byLanguage`, `dayOfYear`, `pickForDay`, `legacyHomeItemKey` | the plain functions the chrome reads with |
+| `byLanguage`, `dayOfYear`, `pickForDay`, `recordWithPictureForDay` | the plain functions the chrome reads with |
 
 Every rule of the family's stylesheet is scoped to `.mwnf-standalone`, and
 every value is a `--mwnf-standalone-*` token with a neutral fallback
@@ -873,9 +873,10 @@ export default minisiteConfig({
 The factory reads `minisite.json` (`menuSecondColumnFrom`, `curators`, `maps`,
 and for the other families `social`, `design`, `banner`, `logos`), points the frame's links at the parent product next to the
 site's own address (`parentSite(origin, 'islamicart')`), and gives the
-family's no-country rule (`ISLAMICART_NO_COUNTRY`, `BAROQUEART_NO_COUNTRY`) and
-Word document title unless `minisite.json` sets `noCountry` or
-`documentTitle` itself. The pieces it assembles — `MinisiteShell`,
+family's Word document title, and Discover Islamic Art's no-country rule
+(`ISLAMICART_NO_COUNTRY`), unless `minisite.json` sets `noCountry` or
+`documentTitle` itself. A Discover Baroque Art mini-site prints the country as
+its package says (`show_country`). The pieces it assembles — `MinisiteShell`,
 `minisiteNavigation`, `minisiteSettings`, `minisiteRoutes`, `MinisiteHome` and
 each family's own — stay exported for a site that needs to assemble them
 differently.
@@ -925,7 +926,7 @@ and their sites are created from `baroqueart-minisite-template`.
 
 ```js
 import {
-  BAROQUEART_NO_COUNTRY, BaroqueartHome, baroqueartNavigation, baroqueartRoutes, baroqueartSettings, BaroqueartShell,
+  BaroqueartHome, baroqueartNavigation, baroqueartRoutes, baroqueartSettings, BaroqueartShell,
 } from '@museumwnf/viewer-layout/minisite'
 
 const parent = 'https://museumwithnofrontiers.github.io/baroqueart'
@@ -940,7 +941,6 @@ export default {
     curators: [{ partner: '<uuid>', place: 'Brno', country: 'cze', logo: 'legacy/CZ-46.png', space: 35 }],
     design: { name: 'Yasar University Izmir, Turkey', logo: 'legacy/yasar.png', href: 'http://www.yasar.edu.tr/en/' },
     banner: 'legacy/banner.png',
-    noCountry: BAROQUEART_NO_COUNTRY,
     documentTitle: 'MWNF DISCOVER BAROQUE ART - Exhibition',
   }),
   views: { home: BaroqueartHome },

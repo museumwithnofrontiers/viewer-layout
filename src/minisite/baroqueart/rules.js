@@ -9,18 +9,6 @@ import { removeEndingPoint } from '@museumwnf/viewer-core'
 import { cleanText } from '../rules.js'
 
 /**
- * Legacy names no country after a place in Jerusalem
- * (class.exhibition.inc.php, "JERUSALEM - DIPLOMATIC CODE"), a rule Discover
- * Baroque Art's pages kept from Discover Islamic Art's: the objects of the
- * Islamic Museum at Al-Aqsa Mosque, and these monuments, by working number.
- */
-export const BAROQUEART_NO_COUNTRY = {
-  partners: ['325b7505-1527-5442-99ea-6a40f8c43d3f'],
-  monuments: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '14', '18', '19', '20', '21',
-    '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35'].map((n) => `PA ${n}`),
-}
-
-/**
  * The slots of a page: its placements by position, each with its views
  * (legacy's `n` and `n2`). A view shows the picture its placement links, or
  * the page's own picture at that position. A placement that carries detail
@@ -50,30 +38,27 @@ export function slotsOf(node) {
 }
 
 /**
- * The country printed after an item's place: as the package says
- * (`show_country`), else (an older package) none for the records legacy's
- * rule names (`noCountry`), the country's name otherwise.
+ * The country printed after an item's place, as the package says
+ * (`show_country`, legacy's Jerusalem rule applied by the exporter): the
+ * country's name unless the package says not to.
  */
-function countryAfter(item, countryName, noCountry) {
+function countryAfter(item, countryName) {
   if (!item) return ''
-  if (typeof item.show_country === 'boolean') return item.show_country ? countryName(item) : ''
-  if (item.type === 'object' && noCountry?.partners?.includes(item.partner_id)) return ''
-  if (item.type === 'monument' && noCountry?.monuments?.includes(item.mwnf_reference)) return ''
-  return countryName(item)
+  return item.show_country === false ? '' : countryName(item)
 }
 
 /** An item's own place: location, province and country. */
-function ownPlace(item, own, countryName, noCountry) {
-  return [removeEndingPoint(own.location ?? ''), removeEndingPoint(own.province ?? ''), countryAfter(item, countryName, noCountry)]
+function ownPlace(item, own, countryName) {
+  return [removeEndingPoint(own.location ?? ''), removeEndingPoint(own.province ?? ''), countryAfter(item, countryName)]
     .filter(Boolean)
     .join(', ')
 }
 
 /** The place printed under a placement: the page's own place and the record's country, or the record's own place. */
-function placementPlace({ item, own, caption = {}, countryName, noCountry }) {
+function placementPlace({ item, own, caption = {}, countryName }) {
   return caption.location
     ? [caption.location, item ? countryName(item) : ''].filter(Boolean).join(', ')
-    : ownPlace(item, own, countryName, noCountry)
+    : ownPlace(item, own, countryName)
 }
 
 /**
@@ -83,9 +68,9 @@ function placementPlace({ item, own, caption = {}, countryName, noCountry }) {
  * whatever the record, as legacy wrote it; and under the place the artist —
  * an object's artist, a monument's architects — and the materials.
  */
-export function placementCaption({ item, own, caption = {}, countryName, noCountry }) {
+export function placementCaption({ item, own, caption = {}, countryName }) {
   const museum = item?.type === 'object' ? caption.museum || removeEndingPoint(own.holder ?? '') : ''
-  const place = placementPlace({ item, own, caption, countryName, noCountry })
+  const place = placementPlace({ item, own, caption, countryName })
   const record = item?.type === 'object' ? own.artist : own.architects
   const materials = [].concat(own.materials ?? []).filter(Boolean).join(', ')
   return {
@@ -145,14 +130,14 @@ export function withFirstView(mine, first) {
  * where it has one. Legacy cleaned the exhibition's texts and the item's
  * dynasty, nothing else.
  */
-export function introCaption({ item, own, caption = {}, countryName, noCountry }) {
+export function introCaption({ item, own, caption = {}, countryName }) {
   const pick = (override, value) => (override ? cleanText(removeEndingPoint(override)) : value)
   return [
     pick(caption.name, removeEndingPoint(own.name ?? '')),
     pick(caption.date, removeEndingPoint(own.dates ?? '')),
     pick(caption.dynasty, cleanText(removeEndingPoint(own.dynasty ?? ''))),
     item?.type === 'object' ? pick(caption.museum, removeEndingPoint(own.holder ?? '')) : '',
-    pick(caption.location, ownPlace(item, own, countryName, noCountry)),
+    pick(caption.location, ownPlace(item, own, countryName)),
   ]
 }
 

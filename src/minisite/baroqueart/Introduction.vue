@@ -15,10 +15,9 @@ const { label, lang, data, root, text, title, settings, picture, href, introCapt
 
 const own = computed(() => (root.value ? text(root.value.id) : {}))
 const glossary = computed(() => (root.value ? glossaryFor(root.value.id) : []))
-// The introduction's texts: the package's named fields, else (an older
-// package) the text's `extra`.
-const introText = computed(() => own.value.intro_text ?? own.value.extra?.intro_text ?? '')
-const introHeader = computed(() => own.value.intro_header ?? own.value.extra?.intro_header ?? '')
+// The introduction's texts: the package's named fields.
+const introText = computed(() => own.value.intro_text ?? '')
+const introHeader = computed(() => own.value.intro_header ?? '')
 const intro = computed(() => data.md(introText.value, { glossary: glossary.value }))
 const header = computed(() => data.mdInline(introHeader.value))
 

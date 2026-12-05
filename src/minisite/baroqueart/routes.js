@@ -106,7 +106,6 @@ export function baroqueartNavigation({ languages, parent, texts = BAROQUEART_LAB
  *   chrome path) and `href`;
  * - `banner` — the home picture (a chrome path), drawn in the frame's footer
  *   where the exhibition's stylesheet placed it;
- * - `noCountry` — the records legacy names no country for (BAROQUEART_NO_COUNTRY);
  * - `documentTitle` — the Word document's title, legacy's own;
  * - `texts` — the label set, Discover Baroque Art's unless given.
  */

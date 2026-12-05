@@ -1,3 +1,16 @@
+## 3.93.0 (2026-12-05)
+
+Discover Baroque Art pass 6: a random record of the day, and its mini-sites read only what their packages name. Every other family renders as before. A Discover Baroque Art mini-site upgrading needs its data package exported from inventory-app#2911 on (named texts, `show_country` on every item, `title_placeholder`).
+
+### Added
+
+- **A random record of the day**: a standalone home's `highlight.list: 'random'` shows one of the package's records that carry a picture of their own, the same for the whole day (in id order, by the day of the year): `recordWithPictureForDay` (`standalone/chrome.js`). The inventory names no featured records, so a site shows any of its own.
+
+### Removed
+
+- **Highlight lists in legacy's lines**: `highlight.list` reads inventory ids only; `legacyHomeItemKey` and `namesRecordsById` are gone, and the home builds no index on `backward_compatibility`. A list none of whose records the package carries (legacy's lines among them) gives way to the random record of the day, so the home never shows an empty highlight. Only Discover Baroque Art kept its list as `home_items_img.txt` lines; it moves to `'random'`.
+- **Discover Baroque Art mini-sites' legacy fallbacks**: the place line prints the country unless the item's `show_country` is false (`BAROQUEART_NO_COUNTRY` is gone); a title is hidden only when the package flags it (`title_placeholder`), no longer by pattern; the introduction and credits are read from `intro_text`, `intro_header` and `exhibition_credits`, no longer from `extra`.
+
 ## 3.92.0 (2026-12-05)
 
 Global search pass 6: one database search for every site that searches (inventory-app ADR 005, point 12). Additive: nothing existing changes; a site switches by routing its Database page to the new component.

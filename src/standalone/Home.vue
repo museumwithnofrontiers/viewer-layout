@@ -4,7 +4,7 @@ import { byId, loadEntities, useDataPackage, useI18n, useSiteConfig } from '@mus
 import SmartLink from '../content/SmartLink.vue'
 import TodayHighlight from './TodayHighlight.vue'
 import TileGrid from './TileGrid.vue'
-import { highlightRecord, inventoryPictureForDay, namesRecordsById, pickForDay, useChromePicture } from './chrome.js'
+import { highlightRecord, inventoryPictureForDay, pickForDay, recordWithPictureForDay, useChromePicture } from './chrome.js'
 
 // A standalone site's home page content, under the banner and the menu the
 // shell draws: legacy's two columns (`diaTemplates/leftLink.php` and
@@ -15,7 +15,8 @@ import { highlightRecord, inventoryPictureForDay, namesRecordsById, pickForDay, 
 //   home: {
 //     links: [{ label: entry, to | href, external, prefix: entry, italic, title: entry, gap }],
 //     highlight: {
-//       list: ['4c126e80-…', …],   // the records' inventory ids, in order (or legacy's home_items_img.txt lines)
+//       list: ['4c126e80-…', …],   // the records' inventory ids, in order; or 'random': any record of
+//                                  // the package with a picture of its own, the same for the whole day
 //       heading: entry, alsoKnownAs: entry, action: entry, route: 'item',
 //       pictures: ['random_image/DBA_new/1.jpg', …],  // chrome keys: legacy's own picture of the day, in its cycle,
 //                                                     // or 'inventory': a picture of the package's own records, by the day
@@ -45,7 +46,8 @@ const links = computed(() => (spec.value.links ?? []).map((link) => ({
 
 const highlight = computed(() => spec.value.highlight ?? null)
 const pkg = useDataPackage()
-if (highlight.value?.list?.length) {
+const random = highlight.value?.list === 'random'
+if (random || highlight.value?.list?.length) {
   loadEntities(['items', 'countries'])
   watch(locale, (language) => {
     pkg.loadTranslations('items', language)
@@ -53,13 +55,15 @@ if (highlight.value?.list?.length) {
   }, { immediate: true })
 }
 // The day's line; a line whose record the package does not carry gives way
-// to the next one, so the page never shows an empty highlight. A list of
-// inventory ids is read by id; the legacy-key index is built only for a list
-// still written as legacy's lines (the sites that have not moved yet).
+// to the next one, so the page never shows an empty highlight; a list none of
+// whose records the package carries (a site still listing legacy's lines) gives
+// way to the random record. With `list: 'random'`, the day's record among the
+// package's records that carry a picture of their own.
 const itemsById = byId('items')
-const itemsByKey = namesRecordsById(highlight.value?.list) ? null : byId('items', 'backward_compatibility')
 const record = computed(() =>
-  highlightRecord(highlight.value?.list ?? [], { byId: itemsById.value, byLegacyKey: itemsByKey?.value ?? null }),
+  random
+    ? recordWithPictureForDay(itemsById.value)
+    : highlightRecord(highlight.value?.list ?? [], { byId: itemsById.value }) ?? recordWithPictureForDay(itemsById.value),
 )
 const text = computed(() => (record.value ? pkg.tr('items', record.value.id, locale.value, 'en') : {}))
 const country = computed(() => {
