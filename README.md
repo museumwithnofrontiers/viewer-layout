@@ -639,6 +639,7 @@ export default galleryConfig({
   origin: 'https://museumwithnofrontiers.github.io/carpets',
   projectColors: { '<project id>': 'mwnf-chip--DCA' },  // only a project projectChips() cannot tell
   noticeProjects: ['<project id>'],                      // sheets with the Explore-partner notice
+  legacyPaths,                                           // the site's fixed list of legacy addresses (src/legacyPaths.js)
   creditsBody: 'carpets.credits.body',
 })
 ```
@@ -648,6 +649,12 @@ A record's source chip comes from the project's site
 an exhibition's project in the exhibitions' colour, a project with no site in
 the galleries'. `projectColors` names only what that cannot tell (a package
 older than its exporter's `home_site`), and wins where it is given.
+
+`legacyPaths` is a gallery's own fixed list of its legacy addresses
+(`{ items: { <uid path>: id }, partners: { <country>/<legacy id>: id } }`),
+written once from the package's `legacy_paths.json`. With it, the legacy
+redirects look an address up there only; without it, they read the package's
+file, or decode the records' legacy keys for an older package.
 
 `exhibitionConfig` takes the same values (and `partnerObjects`, overrides of
 the shared `exhibition.partnerObjects.*` entries). The config carries the

@@ -1,3 +1,11 @@
+## 3.89.0 (2026-12-05)
+
+Thematic galleries pass 6: a gallery's legacy redirects read the site's own fixed list of old addresses. Additive: a site without the list redirects as before.
+
+### Added
+
+- **`galleryConfig({ legacyPaths })`**: a gallery's own fixed list of its legacy addresses (`{ items: { <uid path>: id }, partners: { <country>/<legacy id>: id } }`), written once from the package's `legacy_paths.json` (Inventory Principles: old addresses are redirected from a fixed list kept in the site). Given, the item, partner and partner-objects redirects look an address up there only, and an address it doesn't list is not found; the package's file and the records' legacy keys are not read. `fixedItemId`, `fixedPartnerId` (`dxa/config.js`).
+
 ## 3.88.0 (2026-12-05)
 
 Thematic galleries pass 6: the item sheet's "On display in" names each gallery and exhibition in the visitor's language. Additive: a package without `names` renders as before.
