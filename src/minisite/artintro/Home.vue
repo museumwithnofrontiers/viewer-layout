@@ -5,6 +5,7 @@
 // `minisite.menuSecondColumnFrom` on — and, in its corner, legacy's links to
 // MWNF's social media (`minisite.social`).
 import { computed, watch } from 'vue'
+import { subtitleOf } from '../texts.js'
 import { useExhibition } from '../exhibition.js'
 
 const { label, lang, data, root, themes, text, title, settings, picture, glossaryFor } = useExhibition()
@@ -32,7 +33,7 @@ watch([title, lang], () => {
   <div class="mwnf-artintro-home" :style="{ backgroundImage: background ? `url(${background})` : 'none' }">
     <!-- eslint-disable vue/no-v-html -- the introduction's own Markdown, rendered and escaped by viewer-core -->
     <div class="mwnf-artintro-home__title" v-html="data.mdInline(title)" />
-    <div class="mwnf-artintro-home__subtitle" v-html="data.mdInline(own.extra?.subtitle ?? '')" />
+    <div class="mwnf-artintro-home__subtitle" v-html="data.mdInline(subtitleOf(own))" />
     <div class="mwnf-artintro-home__description" v-html="description" />
     <div class="mwnf-artintro-home__credits" v-html="data.mdInline(own.extra?.exhibition_credits ?? '')" />
     <!-- eslint-enable vue/no-v-html -->

@@ -40,3 +40,5 @@ export {
 } from './rules.js'
 // A whole mini-site's declaration, one factory per family (./config.js).
 export { artintroConfig, baroqueartMinisiteConfig, minisiteConfig, parentSite, sharinghistoryMinisiteConfig } from './config.js'
+// A mini-site collection's own texts, inventory names first (./texts.js).
+export { introductionOf, subtitleOf } from './texts.js'

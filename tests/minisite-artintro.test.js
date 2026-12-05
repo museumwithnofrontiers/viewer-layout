@@ -66,7 +66,7 @@ describe("The Artistic Introduction's module stands on its own", () => {
   // Read from the package's root, where the tests run (jsdom gives import.meta.url no file scheme).
   const folder = 'src/minisite/artintro'
   const sources = readdirSync(folder).map((name) => [name, readFileSync(`${folder}/${name}`, 'utf8')])
-  const SHARED = ['../exhibition.js', '../rules.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
+  const SHARED = ['../exhibition.js', '../rules.js', '../texts.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
   const ISLAMIC_ART = ['../Zoom.vue']
 
   it("imports only what every mini-site shares, and Discover Islamic Art's own pages", () => {

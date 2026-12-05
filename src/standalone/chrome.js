@@ -48,3 +48,30 @@ export function legacyHomeItemKey(line) {
   if (!type || rest.length < 5) return ''
   return ['mwnf3', `${type}s`, ...rest.slice(0, rest.length - 1)].join(':')
 }
+
+/** An inventory id (a UUID), as a highlight list names a record in its own terms. */
+const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Whether every line of a highlight list names its record by its inventory id. */
+export function namesRecordsById(list) {
+  return (list ?? []).every((line) => RECORD_ID.test(String(line ?? '').trim()))
+}
+
+/**
+ * The record a highlight list shows on `date`: the day's line (`pickForDay`),
+ * or, when the package does not carry its record, the next line's, so the
+ * page never shows an empty highlight. A line is the record's inventory id,
+ * found in `byId`; or, in a list kept as legacy wrote it, a line of
+ * `home_items_img.txt`, found by its legacy key in `byLegacyKey`. Null when
+ * no line has a record.
+ */
+export function highlightRecord(list, { byId, byLegacyKey = null, date = new Date() } = {}) {
+  if (!list?.length) return null
+  const start = dayOfYear(date) % list.length
+  for (let step = 0; step < list.length; step++) {
+    const line = String(list[(start + step) % list.length] ?? '').trim()
+    const found = RECORD_ID.test(line) ? byId?.get(line) : byLegacyKey?.get(legacyHomeItemKey(line))
+    if (found) return found
+  }
+  return null
+}
