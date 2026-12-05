@@ -8,6 +8,7 @@ Additive: a package without the new fields reads as before.
   - `sort_key`: the exhibition's `legacyOrder` breaks a tie by it when both records carry one, else by the legacy key.
   - `own_project.tone`: `exhibitionPartnerBadge` takes the partner's project colour from it when the package names one, else from the project's legacy code.
   - `item_url` / `url`: the item sheet's "On display in" links (`ItemDetailView`, helper `placeHref`) go to the item's page the package ships, else the page's own address, else the legacy host; a spec's `onDisplayIn.href` still wins.
+  - related content with no language: the exhibition's Related content page reads a link's texts under `und` after the page's language and English.
 
 ## 3.90.0 (2026-12-05)
 
