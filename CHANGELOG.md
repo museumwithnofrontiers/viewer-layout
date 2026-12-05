@@ -1,3 +1,11 @@
+## 3.88.0 (2026-12-05)
+
+Thematic galleries pass 6: the item sheet's "On display in" names each gallery and exhibition in the visitor's language. Additive: a package without `names` renders as before.
+
+### Changed
+
+- **"On display in" titles**: a `gallery_references` entry's `names` (`{ language: title }`, inventory-app#2908) gives the title in the sheet's language, else in English, else the entry's `name` as before. The lists are sorted by the title shown (`dxa/ItemDetailView.vue`).
+
 ## 3.87.0 (2026-12-05)
 
 Discover Islamic Art pass 6: a site names its own rules, the package's own records give the picture of the day, and the exhibition credits are read under their own name. Additive: an older package, a site without the new settings and every other family render as before.

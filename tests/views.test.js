@@ -859,6 +859,10 @@ describe('ItemDetailView', () => {
     expect(rel.text()).toContain('Sister Gallery')
     const galleryLink = rel.findAll('a').find((a) => a.text().includes('Sister Gallery'))
     expect(galleryLink.attributes('href')).toBe('https://sister.example.org')
+    // The title in the sheet's language (names), not the package's one name; a
+    // place with no names (the exhibition) keeps its name.
+    expect(galleryLink.text()).toBe('↗ Sister Gallery')
+    expect(rel.text()).not.toContain('internal name')
     expect(rel.text()).toContain('Pending Exhibition')
     expect(rel.text()).toContain('link pending')
 
