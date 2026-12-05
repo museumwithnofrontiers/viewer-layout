@@ -69,6 +69,10 @@ export function pageWithNext(pages, theme, page) {
  * position's other views as its related ones.
  */
 export function slotsOf(node) {
+  // The package's own slots (sharinghistory-data, pass 3): indexes into the page's placements.
+  if (Array.isArray(node?.slots)) {
+    return node.slots.map((slot) => ({ n: slot.position, variants: slot.variants.map((i) => node.items[i]).filter(Boolean) }))
+  }
   const byPosition = new Map()
   for (const entry of node?.items ?? []) {
     if (!entry.image_url || entry.curator_status !== 'Y') continue
@@ -94,7 +98,8 @@ export function slotsOf(node) {
  */
 export function placementCaption({ item, own, entry, lang, countryName }) {
   const isObject = item?.type !== 'monument'
-  const place = [isObject ? own.holder : '', own.location, countryName(own.country_id_present_days), countryName(item?.country_id)]
+  // The package's own place line (`caption_place`, sharinghistory-data pass 3), else composed here.
+  const place = own.caption_place ?? [isObject ? own.holder : '', own.location, countryName(own.country_id_present_days), countryName(item?.country_id)]
     .map((part) => (part ?? '').trim())
     .filter(Boolean)
     .join(', ')

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  LABELS, sharinghistoryCaption, sharinghistoryHomeLogos, sharinghistoryListedSubthemes, sharinghistoryListedThemes,
+  familyOf, LABELS, labelSet, sharinghistoryCaption, sharinghistoryHomeLogos, sharinghistoryListedSubthemes, sharinghistoryListedThemes,
   sharinghistoryNavigation, sharinghistoryPageRoute, sharinghistoryPageWithNext, sharinghistoryReadingOrder,
   sharinghistoryRelatedLinks,
   sharinghistoryRoutes, sharinghistorySettings, sharinghistorySlotsOf,
@@ -13,7 +13,7 @@ const children = (id) => ({ t1: [{ id: 's11' }, { id: 's12' }], t2: [] })[id] ??
 describe("Sharing History's mini-sites", () => {
   it('read their own label set', () => {
     expect(LABELS.SH).toBe('minisiteSharingHistory')
-    expect(sharinghistorySettings({ parent: 'https://p' })).toEqual({ parent: 'https://p', texts: 'minisiteSharingHistory', family: 'SH' })
+    expect(sharinghistorySettings({ parent: 'https://p' })).toEqual({ parent: 'https://p', texts: 'minisiteSharingHistory', family: 'sharinghistory' })
   })
 
   it("walk each theme's overview, then its subthemes, as legacy's Next Page did", () => {
@@ -111,6 +111,26 @@ describe("Sharing History's mini-sites", () => {
     expect(
       sharinghistoryCaption({ item: { type: 'monument' }, own: { ...own, architects: 'Sinan' }, entry: {}, lang: 'en', countryName }),
     ).toMatchObject({ place: 'Sharjah', artist: '', material: '', architects: 'Sinan' })
+  })
+
+  it("read the package's own slots and caption place line when it ships them", () => {
+    const node = {
+      items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      slots: [{ position: 1, variants: [2, 0] }, { position: 4, variants: [1, 9] }],
+    }
+    expect(sharinghistorySlotsOf(node).map((s) => [s.n, s.variants.map((v) => v.id)])).toEqual([[1, ['c', 'a']], [4, ['b']]])
+    const countryName = () => 'ignored'
+    expect(
+      sharinghistoryCaption({ item: { type: 'object' }, own: { caption_place: 'Ready, made' }, entry: {}, lang: 'en', countryName }).place,
+    ).toBe('Ready, made')
+  })
+
+  it('name their family by its neutral name; an earlier code reads as it', () => {
+    expect(familyOf({ family: 'SH' })).toBe('sharinghistory')
+    expect(familyOf({ family: 'sharinghistory' })).toBe('sharinghistory')
+    expect(familyOf({})).toBe('islamicart')
+    expect(labelSet({ family: 'sharinghistory' })).toBe('minisiteSharingHistory')
+    expect(labelSet({ family: 'BAR' })).toBe('minisiteBaroque')
   })
 
   it("draw the partners' logos from the site's own files when it lists them, else from the package", () => {

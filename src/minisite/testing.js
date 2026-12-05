@@ -43,7 +43,9 @@ const FAMILIES = {
  * - `namespace` — its own texts' namespace (package.json `viewerI18n.namespace`).
  */
 export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownTexts, sources, namespace }) {
-  const family = exhibition.family ?? config.minisite?.family ?? 'ISL'
+  // A family's neutral name reads as its earlier code here (FAMILY_CODES).
+  const named = exhibition.family ?? config.minisite?.family ?? 'ISL'
+  const family = { islamicart: 'ISL', baroqueart: 'BAR', sharinghistory: 'SH', artintro: 'GAI' }[named] ?? named
   const marks = FAMILIES[family]
   if (!marks) throw new Error(`describeMinisiteSmoke: unknown family "${family}" in minisite.json.`)
   const messages = mergeMessages(sharedTexts, { en: ownTexts })

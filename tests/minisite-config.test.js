@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ArtIntroHome, artintroConfig, BAROQUEART_NO_COUNTRY, BaroqueartHome, baroqueartMinisiteConfig, BaroqueartShell,
-  ISLAMICART_NO_COUNTRY, MinisiteHome, minisiteConfig, MinisiteShell, parentSite, SharingHistoryHome,
+  familyOf, ISLAMICART_NO_COUNTRY, MinisiteHome, minisiteConfig, MinisiteShell, parentSite, SharingHistoryHome,
   sharinghistoryMinisiteConfig, SharingHistoryShell,
 } from '../src/minisite/index.js'
 import { projectChips } from '../src/dxa/index.js'
@@ -83,7 +83,8 @@ describe('sharinghistoryMinisiteConfig', () => {
     expect(config.views.home).toBe(SharingHistoryHome)
     expect(names(config)).toContain('further-reading')
     expect(config.minisite.parent).toBe('https://example.org/sharinghistory')
-    expect(config.minisite.family).toBe('SH')
+    expect(config.minisite.family).toBe('sharinghistory')
+    expect(familyOf(config.minisite)).toBe('sharinghistory')
   })
 })
 

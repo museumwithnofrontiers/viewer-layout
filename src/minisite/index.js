@@ -26,7 +26,7 @@ export { default as MinisitePage } from './Page.vue'
 export { default as MinisiteCredits } from './Credits.vue'
 export { default as MinisiteMap } from './Map.vue'
 export { default as MinisiteZoom } from './Zoom.vue'
-export { EXHIBITION_ENTITIES, exhibitionData, familyOf, LABELS, labelSet, useExhibition } from './exhibition.js'
+export { EXHIBITION_ENTITIES, exhibitionData, FAMILY_CODES, familyOf, LABELS, labelSet, useExhibition } from './exhibition.js'
 export { islamicartMenu, minisiteNavigation, minisiteRoutes, minisiteSettings } from './routes.js'
 // Sharing History's mini-sites: their own pages and frame (./sharinghistory/).
 export * from './sharinghistory/index.js'
