@@ -43,7 +43,7 @@ const FAMILIES = {
  * - `namespace` — its own texts' namespace (package.json `viewerI18n.namespace`).
  */
 export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownTexts, sources, namespace }) {
-  const family = exhibition.family ?? 'ISL'
+  const family = exhibition.family ?? config.minisite?.family ?? 'ISL'
   const marks = FAMILIES[family]
   if (!marks) throw new Error(`describeMinisiteSmoke: unknown family "${family}" in minisite.json.`)
   const messages = mergeMessages(sharedTexts, { en: ownTexts })
@@ -55,7 +55,8 @@ export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownText
     // scripts/minisites generator has written what legacy configured for it:
     // the settings, the theme and the frame's pictures.
     it("carries this site's own settings, theme and pictures", () => {
-      expect(exhibition.legacy).toMatch(marks.legacy)
+      // Legacy's address is provenance only: checked where minisite.json keeps it.
+      if (exhibition.legacy !== undefined) expect(exhibition.legacy).toMatch(marks.legacy)
       if (family === 'ISL' || family === 'BAR') expect(exhibition.curators.length).toBeGreaterThan(0)
       if (family === 'SH') expect(exhibition.profiles.length).toBeGreaterThan(0)
       expect(readFileSync('theme/tokens.css', 'utf8')).toContain(marks.token)

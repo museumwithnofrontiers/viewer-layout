@@ -53,7 +53,8 @@ export function useBaroqueartExhibition() {
    */
   function text(id) {
     const own = pkg.translations('collections', lang.value)[id] ?? {}
-    return PLACEHOLDER_TITLE.test(own.title ?? '') ? { ...own, title: '' } : own
+    const placeholder = own.title_placeholder ?? PLACEHOLDER_TITLE.test(own.title ?? '')
+    return placeholder ? { ...own, title: '' } : own
   }
 
   const countryName = (item) =>
