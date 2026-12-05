@@ -1,3 +1,14 @@
+## 3.84.0 (2026-12-05)
+
+A Sharing History mini-site package from inventory-app pass 3 (inventory-app#2884) ships what the mini-site's pages worked out: each page's picture slots, each caption's place line and the exhibition texts under their own names. Mini-site families also get neutral names. Additive: an older package, an older family code and every other family render as before.
+
+### Changed
+
+- **Family names**: a mini-site family is named `islamicart`, `baroqueart`, `sharinghistory` or `artintro`. The earlier codes `ISL`, `BAR`, `SH` and `GAI` still read as their family (`FAMILY_CODES`, `src/minisite/exhibition.js`). `familyOf()` returns the neutral name, and `LABELS` is keyed by both.
+- **Picture slots** on a Sharing History exhibition page come from the collection's `slots` (indexes into its `items`) when the package ships them. Otherwise they are worked out from the placements, as before.
+- **A caption's place line** on a Sharing History page is the text's `caption_place` when present. Otherwise it is composed from the holder, location and countries, as before.
+- **The home page's quote** reads the exhibition text's `subtitle`, else `extra.subtitle`. **The curators and cover windows** read `curated_by` and `cover_caption`, else the text's `extra`.
+
 ## 3.83.0 (2026-12-05)
 
 A Discover Baroque Art mini-site package from inventory-app pass 3 (inventory-app#2882) ships what the mini-site's pages worked out: the parent site's address, each record's `show_country`, the exhibition texts under their own names and a flag on the importer's placeholder titles. Additive: an older package, and every other family, renders as before.
