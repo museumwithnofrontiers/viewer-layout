@@ -651,10 +651,12 @@ the galleries'. `projectColors` names only what that cannot tell (a package
 older than its exporter's `home_site`), and wins where it is given.
 
 `legacyPaths` is a gallery's own fixed list of its legacy addresses
-(`{ items: { <uid path>: id }, partners: { <country>/<legacy id>: id } }`),
-written once from the package's `legacy_paths.json`. With it, the legacy
-redirects look an address up there only; without it, they read the package's
-file, or decode the records' legacy keys for an older package.
+(`{ items: { <uid path>: id }, partners: { <country>/<legacy id>: id },
+tags: { <legacy tag id>: id } }`), written once from the package. With it, the
+legacy redirects look an address up there only; without it, they read the
+package's file, or decode the records' legacy keys for an older package. The
+config carries it as `legacyPaths`: viewer-core's gallery facets (2.32.0) read
+`tags` to turn a legacy facet value in an old search link into the tag's id.
 
 `exhibitionConfig` takes the same values (and `partnerObjects`, overrides of
 the shared `exhibition.partnerObjects.*` entries). The config carries the
