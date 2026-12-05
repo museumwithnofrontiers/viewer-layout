@@ -30,3 +30,8 @@ export { default as SocialLinks } from './sections/SocialLinks.vue'
 // `useSiteConfig()`/`useSection()` from `@museumwnf/viewer-core` — so it is
 // exported from `@museumwnf/viewer-layout/components` instead, not from here.
 export * from './content/index.js'
+
+// The global database search's query, filters and results, without Vue (search
+// pass 6, inventory-app ADR 005 point 12): the search site and each website's
+// tests import it from here; the form is `StandaloneGlobalDatabaseSearch`.
+export * from './search/globalDatabase.js'
