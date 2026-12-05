@@ -108,6 +108,13 @@ describe('galleryConfig', () => {
       .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: {} })
   })
 
+  it("hands the site's fixed list to viewer-core, whose gallery facets read its tags (pass 6, N6)", () => {
+    const legacyPaths = { items: {}, partners: {}, tags: { material_1a53: 'tag-1' } }
+    const fixed = galleryConfig({ datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets', legacyPaths })
+    expect(fixed.legacyPaths).toBe(legacyPaths)
+    expect(config.legacyPaths).toBeNull()
+  })
+
   it("carries the site's chrome files, legacy's white mark, its menu placement and its social links", () => {
     const chrome = { '../theme/assets/logo.png': '/logo.png' }
     const homeLogos = [{ image: 'thematic_gallery/thg_logos/dga/1.jpg', href: 'https://iyog2022.org/', alt: 'glass.home.iyogLogo' }]

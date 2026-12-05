@@ -197,6 +197,10 @@ export function galleryConfig({
     // Derived from the package, a site's own projectColors winning.
     projectColors: { ...projectChips(manifest), ...projectColors },
     noticeProjects,
+    // The site's own fixed list of legacy addresses, read by the legacy
+    // routes below and by viewer-core's gallery facets (`legacyPaths.tags`,
+    // a legacy facet value in an old search link).
+    legacyPaths,
     // The address this build is deployed at, base path included, read by
     // `sourceUrl()` for the source credit.
     site: { origin },

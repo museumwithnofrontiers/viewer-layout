@@ -1,3 +1,9 @@
+## 3.94.0 (2026-12-05)
+
+### Added
+
+- **`galleryConfig` carries `legacyPaths`** (pass 6, N6): the site's fixed list is on the config (`useSiteConfig().legacyPaths`), `null` without one. viewer-core 2.32.0's gallery facets read its `tags` (legacy tag id → tag id) so an old search link (`?material=material_1a53`) still filters.
+
 ## 3.93.0 (2026-12-05)
 
 Discover Baroque Art pass 6: a random record of the day, and its mini-sites read only what their packages name. Every other family renders as before. A Discover Baroque Art mini-site upgrading needs its data package exported from inventory-app#2911 on (named texts, `show_country` on every item, `title_placeholder`).
