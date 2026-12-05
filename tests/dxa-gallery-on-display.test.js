@@ -90,6 +90,26 @@ describe('galleryExhibitionSections', () => {
     expect(galleryExhibitionSections(record, 'ar').map((s) => s.caption)).toEqual(['The Table Is Set', 'With Brush and Qalam'])
   })
 
+  it("links the page address the package ships (url), and breaks title ties by its order, not legacy's", () => {
+    const withOrder = (ref, order) => {
+      const { legacy_order: _unused, ...rest } = ref
+      return { ...rest, order, url: `https://example.test/${ref.site}/#${ref.path}` }
+    }
+    const record = {
+      exhibition_references: [
+        withOrder(virtual(), 1),
+        withOrder(online(table, titled('soc', { en: 'Social Life' }), titled('sym', { en: 'Food Symbolism' }), 2, '/theme/2/1/12'), 3),
+        withOrder(online(table, titled('rel', { en: 'Religion' }), titled('fest', { en: 'Festivals' }), 12, '/theme/3/2/2'), 2),
+      ],
+    }
+    const [placed, tableSection] = galleryExhibitionSections(record, 'en')
+    expect(placed.links[0].href).toBe('https://example.test/islamicart-muslim-west/#/exhibition/6/3')
+    expect(tableSection.links.map((link) => [link.href, link.label.split(' |')[0]])).toEqual([
+      ['https://example.test/the-table-is-set/#/theme/3/2/2', 'Religion'],
+      ['https://example.test/the-table-is-set/#/theme/2/1/12', 'Social Life'],
+    ])
+  })
+
   it('has nothing to list for a record in no exhibition', () => {
     expect(galleryExhibitionSections({}, 'en')).toEqual([])
     expect(galleryExhibitionSections({ exhibition_references: [] }, 'en')).toEqual([])
