@@ -108,5 +108,5 @@ export function sharinghistoryNavigation({ languages, parent, profiles = [], tex
  * another).
  */
 export function sharinghistorySettings({ parent, texts = SHARINGHISTORY_LABELS, ...settings }) {
-  return { parent, texts, family: 'SH', ...settings }
+  return { parent, texts, family: 'sharinghistory', ...settings }
 }

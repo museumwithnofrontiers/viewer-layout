@@ -12,20 +12,41 @@ import { chromeSource } from '../chrome.js'
 import { introCaption, pageWithNeighbours, placementCaption, PLACEHOLDER_TITLE, readingOrder, slotsOf, withFirstView } from './rules.js'
 
 /**
+ * The mini-site families by their neutral names, and the earlier codes a
+ * site's settings may still give (`ISL`, `BAR`, `SH`, `GAI`, named after
+ * legacy projects): each code reads as its family.
+ */
+export const FAMILY_CODES = Object.freeze({ ISL: 'islamicart', BAR: 'baroqueart', SH: 'sharinghistory', GAI: 'artintro' })
+
+/**
  * The label set each family's mini-sites read (viewer-i18n): Discover Islamic
  * Art's exhibitions', Discover Baroque Art's and Sharing History's, each
- * named for its own pages, and the Artistic Introduction's (`GAI`).
+ * named for its own pages, and the Artistic Introduction's. Under the
+ * family's neutral name and its earlier code alike.
  */
-export const LABELS = { ISL: 'minisite', BAR: 'minisiteBaroque', SH: 'minisiteSharingHistory', GAI: 'minisiteArtIntro' }
+export const LABELS = {
+  islamicart: 'minisite',
+  baroqueart: 'minisiteBaroque',
+  sharinghistory: 'minisiteSharingHistory',
+  artintro: 'minisiteArtIntro',
+  ISL: 'minisite',
+  BAR: 'minisiteBaroque',
+  SH: 'minisiteSharingHistory',
+  GAI: 'minisiteArtIntro',
+}
 
-/** The family a site's settings name (`minisite.family`): Discover Islamic Art's unless another. */
+/**
+ * The family a site's settings name (`minisite.family`), by its neutral name:
+ * Discover Islamic Art's unless another. An earlier code reads as its family.
+ */
 export function familyOf(settings) {
-  return settings?.family ?? 'ISL'
+  const family = settings?.family ?? 'islamicart'
+  return FAMILY_CODES[family] ?? family
 }
 
 /** The label set a site reads: its settings' own (`minisite.texts`), else its family's. */
 export function labelSet(settings) {
-  return settings?.texts ?? LABELS[familyOf(settings)] ?? LABELS.ISL
+  return settings?.texts ?? LABELS[familyOf(settings)] ?? LABELS.islamicart
 }
 
 const TRANSLATED = ['collections', 'items', 'countries', 'partners', 'glossary']

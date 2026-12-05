@@ -11,8 +11,15 @@ const props = defineProps({
 })
 
 const { data, label, root, text, title } = useSharingHistoryExhibition()
-const FIELDS = { curators: 'curated_by', coverImage: 'cover_images' }
-const body = computed(() => (root.value ? data.md(text(root.value.id).extra?.[FIELDS[props.kind]] ?? '') : ''))
+// Each text under its own name (sharinghistory-data pass 3: the `curated_by`
+// credit, the `cover_caption` column), else under its key in `extra`.
+const FIELDS = { curators: ['curated_by', 'curated_by'], coverImage: ['cover_caption', 'cover_images'] }
+const body = computed(() => {
+  if (!root.value) return ''
+  const own = text(root.value.id)
+  const [field, legacy] = FIELDS[props.kind]
+  return data.md(own[field] ?? own.extra?.[legacy] ?? '')
+})
 </script>
 
 <template>

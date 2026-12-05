@@ -15,7 +15,8 @@ const { data, imagesOf, label, picture, root, settings, subthemesOf, text, theme
 // pages (`partnerLinks`, by legacy's address).
 const logoHref = (logo) => settings.partnerLinks?.[logo.link] ?? logo.link
 
-const quote = computed(() => (root.value ? text(root.value.id).extra?.subtitle ?? '' : ''))
+// The exhibition's subtitle, under its own name (sharinghistory-data pass 3), else in `extra`.
+const quote = computed(() => (root.value ? text(root.value.id).subtitle ?? text(root.value.id).extra?.subtitle ?? '' : ''))
 // The partners' logos: the site's own (`settings.logos`), else the package's.
 const logos = computed(() => homeLogos({ own: settings.logos, images: imagesOf('logo'), picture }))
 // Legacy's accordion opened with every theme closed.
