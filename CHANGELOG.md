@@ -1,3 +1,15 @@
+## 3.85.0 (2026-12-05)
+
+Additive: a package without the new fields reads as before.
+
+### Added
+
+- **Gallery sites read pass 3 fields** (inventory-app pass 3, dxa-gallery packages): `projectChips()` wears a project's `tone` chip; `partnerBadge()` takes `own_project.tone`; the item sheet's Source link and outside related tiles use `source_url` and `related_items[].url` (`src/dxa/homeLinks.js`); the gallery legacy routes load `legacy_paths.json` through viewer-core ≥2.29's `loadLegacyPaths()`.
+
+### Fixed
+
+- **Timeline popout**: no "full search" link on a site without the route it names (the galleries hub has no `timeline-results`; it logged a vue-router error).
+
 ## 3.84.0 (2026-12-05)
 
 A Sharing History mini-site package from inventory-app pass 3 (inventory-app#2884) ships what the mini-site's pages worked out: each page's picture slots, each caption's place line and the exhibition texts under their own names. Mini-site families also get neutral names. Additive: an older package, an older family code and every other family render as before.
