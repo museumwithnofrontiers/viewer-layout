@@ -19,7 +19,6 @@ import BaroqueartHome from './baroqueart/Home.vue'
 import { baroqueartNavigation, baroqueartRoutes, baroqueartSettings } from './baroqueart/routes.js'
 import BaroqueartShell from './baroqueart/Shell.vue'
 import Home from './Home.vue'
-import { BAROQUEART_NO_COUNTRY } from './baroqueart/rules.js'
 import { minisiteNavigation, minisiteRoutes, minisiteSettings } from './routes.js'
 import { ISLAMICART_NO_COUNTRY } from './rules.js'
 import Shell from './Shell.vue'
@@ -127,7 +126,7 @@ export function artintroConfig({ exhibition = {}, ...site }) {
 /**
  * One of Discover Baroque Art's virtual exhibitions. `exhibition` is the
  * site's minisite.json: `menuSecondColumnFrom`, `curators`, `design`,
- * `banner`, and optionally `noCountry` and `documentTitle`.
+ * `banner`, and optionally `documentTitle`.
  */
 export function baroqueartMinisiteConfig({ exhibition = {}, ...site }) {
   const languages = offeredLanguages()
@@ -142,7 +141,6 @@ export function baroqueartMinisiteConfig({ exhibition = {}, ...site }) {
       curators: exhibition.curators,
       design: exhibition.design,
       banner: exhibition.banner,
-      noCountry: exhibition.noCountry ?? BAROQUEART_NO_COUNTRY,
       documentTitle: exhibition.documentTitle ?? 'MWNF DISCOVER BAROQUE ART - Exhibition',
     }),
     views: { home: BaroqueartHome },

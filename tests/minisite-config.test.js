@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ArtIntroHome, artintroConfig, BAROQUEART_NO_COUNTRY, BaroqueartHome, baroqueartMinisiteConfig, BaroqueartShell,
+  ArtIntroHome, artintroConfig, BaroqueartHome, baroqueartMinisiteConfig, BaroqueartShell,
   familyOf, ISLAMICART_NO_COUNTRY, MinisiteHome, minisiteConfig, MinisiteShell, parentProfiles, parentSite, SharingHistoryHome,
   sharinghistoryMinisiteConfig, SharingHistoryShell,
 } from '../src/minisite/index.js'
@@ -70,7 +70,7 @@ describe('baroqueartMinisiteConfig', () => {
     expect(names(config)).toEqual(['home', 'introduction', 'exhibition', 'zoom'])
     expect(config.minisite.parent).toBe('https://example.org/baroqueart')
     expect(config.minisite.design).toEqual({ name: 'D' })
-    expect(config.minisite.noCountry).toBe(BAROQUEART_NO_COUNTRY)
+    expect(config.minisite.noCountry).toBeUndefined()
     expect(config.minisite.documentTitle).toBe('MWNF DISCOVER BAROQUE ART - Exhibition')
   })
 })

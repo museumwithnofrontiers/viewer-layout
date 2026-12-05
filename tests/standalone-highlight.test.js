@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { highlightRecord, inventoryPictureForDay, namesRecordsById } from '../src/standalone/chrome.js'
+import { highlightRecord, inventoryPictureForDay, recordWithPictureForDay } from '../src/standalone/chrome.js'
 import { exhibitionCreditsOf, introductionOf, introHeaderOf, subtitleOf } from '../src/minisite/texts.js'
 
 const A = '4c126e80-2567-5abd-9191-3d40f380e81f'
@@ -11,7 +11,6 @@ describe('highlightRecord', () => {
   const jan2 = new Date(2026, 0, 2)
 
   it('reads a list of inventory ids by id, the day of the year picking the line', () => {
-    expect(namesRecordsById([A, B])).toBe(true)
     expect(highlightRecord([A, B], { byId, date: jan1 })).toEqual({ id: A })
     expect(highlightRecord([A, B], { byId, date: jan2 })).toEqual({ id: B })
   })
@@ -23,12 +22,8 @@ describe('highlightRecord', () => {
     expect(highlightRecord([], { byId })).toBeNull()
   })
 
-  it("still reads a list kept as legacy's lines, by legacy key", () => {
-    const line = 'object;ISL;uk;Mus02;6;en*1'
-    expect(namesRecordsById([line])).toBe(false)
-    const byLegacyKey = new Map([['mwnf3:objects:ISL:uk:Mus02:6', { id: 'legacy' }]])
-    expect(highlightRecord([line], { byId, byLegacyKey, date: jan1 })).toEqual({ id: 'legacy' })
-    expect(highlightRecord([line], { byId, date: jan1 })).toBeNull()
+  it("no longer reads legacy's home_items_img.txt lines", () => {
+    expect(highlightRecord(['object;ISL;uk;Mus02;6;en*1'], { byId, date: jan1 })).toBeNull()
   })
 })
 
@@ -63,5 +58,12 @@ describe('inventoryPictureForDay', () => {
     expect(inventoryPictureForDay(records, new Date(2026, 0, 2))).toBe('a.jpg')
     expect(inventoryPictureForDay([...records.values()], new Date(2026, 0, 2))).toBe('a.jpg')
     expect(inventoryPictureForDay(new Map())).toBe('')
+  })
+
+  it('gives the record itself for a random highlight (list: random), the same all day', () => {
+    expect(recordWithPictureForDay(records, new Date(2026, 0, 1))?.id).toBe(B)
+    expect(recordWithPictureForDay(records, new Date(2026, 0, 1, 23, 59))?.id).toBe(B)
+    expect(recordWithPictureForDay(records, new Date(2026, 0, 2))?.id).toBe(A)
+    expect(recordWithPictureForDay([{ id: 'none', images: [] }])).toBeNull()
   })
 })

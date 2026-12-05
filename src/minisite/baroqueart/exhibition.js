@@ -9,7 +9,7 @@ import {
 } from '@museumwnf/viewer-core'
 import { chromeSource } from '../../chrome.js'
 import { exhibitionData, LABELS } from '../exhibition.js'
-import { pageWithNeighbours, PLACEHOLDER_TITLE, readingOrder } from '../rules.js'
+import { pageWithNeighbours, readingOrder } from '../rules.js'
 import { detailViewCaption, introCaption, placementCaption, slotsOf, withFirstView } from './rules.js'
 
 /** The label set Discover Baroque Art's mini-sites read (viewer-i18n's `minisiteBaroque`). */
@@ -53,7 +53,7 @@ export function useBaroqueartExhibition() {
    */
   function text(id) {
     const own = pkg.translations('collections', lang.value)[id] ?? {}
-    const placeholder = own.title_placeholder ?? PLACEHOLDER_TITLE.test(own.title ?? '')
+    const placeholder = own.title_placeholder === true
     return placeholder ? { ...own, title: '' } : own
   }
 
@@ -66,7 +66,6 @@ export function useBaroqueartExhibition() {
       own: data.tr('items', entry.id, lang.value),
       caption: entry.caption?.[lang.value] ?? {},
       countryName,
-      noCountry: settings.noCountry,
     }
   }
 

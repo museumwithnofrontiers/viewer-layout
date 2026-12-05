@@ -15,7 +15,7 @@ export { BAROQUEART_LABELS, BAROQUEART_WINDOWS, useBaroqueartExhibition } from '
 export { baroqueartMenu, baroqueartNavigation, baroqueartRoutes, baroqueartSettings } from './routes.js'
 // Named for the family: the entry also exports Discover Islamic Art's rules.
 export {
-  BAROQUEART_NO_COUNTRY, curatorLabel as baroqueartCuratorLabel, detailViewCaption as baroqueartDetailViewCaption,
+  curatorLabel as baroqueartCuratorLabel, detailViewCaption as baroqueartDetailViewCaption,
   introCaption as baroqueartIntroCaption, placementCaption as baroqueartCaption, slotsOf as baroqueartSlotsOf,
   withFirstView as baroqueartWithFirstView,
 } from './rules.js'

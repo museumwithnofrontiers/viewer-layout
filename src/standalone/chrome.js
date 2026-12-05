@@ -43,46 +43,34 @@ export function pickForDay(list, date = new Date()) {
  * its first picture's address. '' when none carries a picture.
  */
 export function inventoryPictureForDay(records, date = new Date()) {
+  return recordWithPictureForDay(records, date)?.images[0].url ?? ''
+}
+
+/**
+ * A record of the package taken at random, the same for the whole day: of the
+ * records that carry a picture of their own (`records`, a Map or a list), in
+ * id order, the day's one. Null when none carries a picture. The highlight's
+ * `list: 'random'`: the inventory names no featured records, so a site shows
+ * any of its own.
+ */
+export function recordWithPictureForDay(records, date = new Date()) {
   const list = [...(records?.values?.() ?? records ?? [])]
     .filter((record) => record?.images?.[0]?.url)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-  return pickForDay(list, date)?.images[0].url ?? ''
+  return pickForDay(list, date)
 }
 
 /**
- * A line of legacy's `home_items_img.txt` ("object;ISL;uk;Mus02;6;en*1": the
- * item's type, project, country, partner and number, a language, a picture
- * number) as the record's `backward_compatibility`
- * ("mwnf3:objects:ISL:uk:Mus02:6").
+ * The record a highlight list of inventory ids shows on `date`: the day's
+ * line (`pickForDay`), or, when the package does not carry its record, the
+ * next line's, so the page never shows an empty highlight. Null when no line
+ * has a record.
  */
-export function legacyHomeItemKey(line) {
-  const [type, ...rest] = String(line ?? '').split('*')[0].trim().split(';')
-  if (!type || rest.length < 5) return ''
-  return ['mwnf3', `${type}s`, ...rest.slice(0, rest.length - 1)].join(':')
-}
-
-/** An inventory id (a UUID), as a highlight list names a record in its own terms. */
-const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/** Whether every line of a highlight list names its record by its inventory id. */
-export function namesRecordsById(list) {
-  return (list ?? []).every((line) => RECORD_ID.test(String(line ?? '').trim()))
-}
-
-/**
- * The record a highlight list shows on `date`: the day's line (`pickForDay`),
- * or, when the package does not carry its record, the next line's, so the
- * page never shows an empty highlight. A line is the record's inventory id,
- * found in `byId`; or, in a list kept as legacy wrote it, a line of
- * `home_items_img.txt`, found by its legacy key in `byLegacyKey`. Null when
- * no line has a record.
- */
-export function highlightRecord(list, { byId, byLegacyKey = null, date = new Date() } = {}) {
+export function highlightRecord(list, { byId, date = new Date() } = {}) {
   if (!list?.length) return null
   const start = dayOfYear(date) % list.length
   for (let step = 0; step < list.length; step++) {
-    const line = String(list[(start + step) % list.length] ?? '').trim()
-    const found = RECORD_ID.test(line) ? byId?.get(line) : byLegacyKey?.get(legacyHomeItemKey(line))
+    const found = byId?.get(String(list[(start + step) % list.length] ?? '').trim())
     if (found) return found
   }
   return null

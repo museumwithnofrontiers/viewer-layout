@@ -5,9 +5,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { mwnfLinks, useSiteConfig } from '@museumwnf/viewer-core'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import {
-  BAROQUEART_LABELS, BAROQUEART_NO_COUNTRY, baroqueartCaption, baroqueartCuratorLabel, baroqueartDetailViewCaption, BaroqueartHome,
+  BAROQUEART_LABELS, baroqueartCaption, baroqueartCuratorLabel, baroqueartDetailViewCaption, BaroqueartHome,
   BaroqueartIntroduction, baroqueartMenu, baroqueartNavigation, BaroqueartPage, baroqueartRoutes, baroqueartSettings, BaroqueartShell,
-  baroqueartSlotsOf, baroqueartWithFirstView, BaroqueartZoom, ISLAMICART_NO_COUNTRY, viewPicture,
+  baroqueartSlotsOf, baroqueartWithFirstView, BaroqueartZoom, viewPicture,
 } from '../src/minisite/index.js'
 import { settle } from './dxa/helpers.js'
 
@@ -85,16 +85,11 @@ describe("Discover Baroque Art's caption rules", () => {
     expect(baroqueartCuratorLabel({ partner: 'p' }, lookups)).toBe('Moravian Gallery, Czech Republic')
   })
 
-  it("keeps legacy's own copy of the Jerusalem rule", () => {
-    expect(BAROQUEART_NO_COUNTRY).toEqual(ISLAMICART_NO_COUNTRY)
-  })
-
-  it('prints the country as the package says (show_country), before the rule of an older package', () => {
+  it('prints the country as the package says (show_country)', () => {
     const own = { name: 'Portrait', location: 'Brno' }
-    const place = (item) => baroqueartCaption({ item, own, countryName: czech, noCountry: BAROQUEART_NO_COUNTRY }).details
+    const place = (item) => baroqueartCaption({ item, own, countryName: czech }).details
     expect(place({ ...painting, show_country: false })).toEqual(['Brno'])
-    expect(place({ ...painting, show_country: true, partner_id: BAROQUEART_NO_COUNTRY.partners[0] })).toEqual(['Brno, Czech Republic'])
-    expect(place({ ...painting, partner_id: BAROQUEART_NO_COUNTRY.partners[0] })).toEqual(['Brno'])
+    expect(place({ ...painting, show_country: true, partner_id: '325b7505-1527-5442-99ea-6a40f8c43d3f' })).toEqual(['Brno, Czech Republic'])
     expect(place(painting)).toEqual(['Brno, Czech Republic'])
   })
 })
