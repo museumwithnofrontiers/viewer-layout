@@ -107,9 +107,15 @@ const spec = computed(() => {
 })
 const projects = useProjects()
 
-const byName = (a, b) => (a.name ?? '').localeCompare(b.name ?? '')
-const galleryReferences = (record) => (record.gallery_references ?? []).filter((g) => g.kind === 'gallery').sort(byName)
-const exhibitionReferences = (record) => (record.gallery_references ?? []).filter((g) => g.kind === 'exhibition').sort(byName)
+// A place's title in the visitor's language (`names`, inventory-app#2908),
+// else in English, else its `name`, which a package before that carries alone.
+const placeName = (ref, language) => ref.names?.[language] || ref.names?.en || ref.name || ''
+const placeReferences = (record, kind, language) => (record.gallery_references ?? [])
+  .filter((g) => g.kind === kind)
+  .map((g) => ({ ...g, name: placeName(g, language) }))
+  .sort((a, b) => a.name.localeCompare(b.name))
+const galleryReferences = (record, language) => placeReferences(record, 'gallery', language)
+const exhibitionReferences = (record, language) => placeReferences(record, 'exhibition', language)
 const artisticIntroductionUrl = (record) => projects.links(record.project_id)?.artisticIntroductionUrl ?? null
 const relatedDatabaseUrl = (record) => projects.links(record.project_id)?.relatedDatabaseUrl ?? null
 
@@ -236,8 +242,8 @@ function relatedInfo(record, ctx) {
         // `sections`); without it, the exhibitions the record is a member of.
         s.onDisplayIn.exhibitions
           ? { heading: s.onDisplayIn.exhibitionsHeading ?? 'record.related.exhibitions', sections: s.onDisplayIn.exhibitions(record, ctx) }
-          : { heading: s.onDisplayIn.exhibitionsHeading ?? 'record.related.exhibitions', links: exhibitionReferences(record).map(place) },
-        { heading: s.onDisplayIn.galleriesHeading ?? 'record.related.galleries', links: galleryReferences(record).map(place) },
+          : { heading: s.onDisplayIn.exhibitionsHeading ?? 'record.related.exhibitions', links: exhibitionReferences(record, ctx.language).map(place) },
+        { heading: s.onDisplayIn.galleriesHeading ?? 'record.related.galleries', links: galleryReferences(record, ctx.language).map(place) },
       ].filter((group) => (group.sections ?? [group]).some((section) => section.links?.length)),
     }
     : null
