@@ -116,3 +116,22 @@ describe('projectChips', () => {
     expect(projectChips(undefined)).toEqual({})
   })
 })
+
+describe('packageParent (Discover Islamic Art families)', () => {
+  it("is the parent's address the package names, with or without its /#/, else null", async () => {
+    const { useDataPackage } = await import('@museumwnf/viewer-core')
+    const { packageParent } = await import('../src/minisite/index.js')
+    const manifest = useDataPackage().manifest
+    const before = manifest.site
+    try {
+      manifest.site = { ...(before ?? {}), parent: { key: 'islamicart' } }
+      expect(packageParent()).toBeNull()
+      manifest.site = { ...(before ?? {}), parent: { key: 'islamicart', url: 'https://islamicart.example.net/' } }
+      expect(packageParent()).toBe('https://islamicart.example.net')
+      manifest.site = { ...(before ?? {}), parent: { key: 'islamicart', url: 'https://islamicart.example.net/#/' } }
+      expect(packageParent()).toBe('https://islamicart.example.net')
+    } finally {
+      manifest.site = before
+    }
+  })
+})
