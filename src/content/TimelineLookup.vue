@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { md } from '@museumwnf/viewer-core'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 import SmartLink from './SmartLink.vue'
@@ -35,6 +36,15 @@ watch(
 const range = computed(() => props.info.range ?? [null, null])
 const events = computed(() => props.info.events(country.value))
 const currentLabel = computed(() => props.info.countries.find((c) => c.value === country.value)?.label ?? '')
+// The full-search link, only where this site has the route it names: the
+// galleries hub shows a gallery item sheet but has no `timeline-results` page.
+const router = useRouter()
+const searchTarget = computed(() => {
+  const target = props.info.searchTo ? props.info.searchTo(country.value, range.value) : null
+  if (!target) return null
+  if (typeof target === 'object' && target.name && router && !router.hasRoute(target.name)) return null
+  return target
+})
 const era = (year) => (props.info.era ? props.info.era(year) : String(year ?? ''))
 </script>
 
@@ -48,7 +58,7 @@ const era = (year) => (props.info.era ? props.info.era(year) : String(year ?? ''
         <select v-model="country" class="mwnf-sheet-timeline__select">
           <option v-for="c in info.countries" :key="c.value" :value="c.value">{{ c.label }}</option>
         </select>
-        <SmartLink class="mwnf-sheet-timeline__link" :to="info.searchTo(country, range)">➤ {{ t('timeline.action.beginFullSearch') }}</SmartLink>
+        <SmartLink v-if="searchTarget" class="mwnf-sheet-timeline__link" :to="searchTarget">➤ {{ t('timeline.action.beginFullSearch') }}</SmartLink>
       </div>
       <div class="mwnf-sheet-timeline__scroll">
         <p class="mwnf-sheet-timeline__subheader">{{ currentLabel }}, {{ era(range[0]) }} – {{ era(range[1]) }}</p>

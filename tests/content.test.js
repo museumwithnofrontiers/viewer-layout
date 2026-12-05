@@ -1362,15 +1362,22 @@ describe('TimelineLookup', () => {
     searchTo: (country, range) => ({ name: 'timeline-results', query: { country, begin: String(range[0]), end: String(range[1]) } }),
   }
 
-  async function mountLookup(props = {}) {
+  async function mountLookup(props = {}, routes = [{ path: '/timeline/results', name: 'timeline-results', component: { template: '<p>results</p>' } }]) {
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/timeline/results', name: 'timeline-results', component: { template: '<p>results</p>' } }],
+      routes: [{ path: '/', component: { template: '<p />' } }, ...routes],
     })
     await router.push('/')
     const { global } = globalWithI18n()
     return mount(TimelineLookup, { props: { info, ...props }, global: { ...global, plugins: [...global.plugins, router] } })
   }
+
+  it('leaves out the full-search link on a site without the route it names (the galleries hub)', async () => {
+    const wrapper = await mountLookup({}, [])
+    await wrapper.find('.mwnf-sheet-timeline__trigger').trigger('click')
+    expect(wrapper.find('.mwnf-sheet-timeline__title').text()).toBe('Timeline')
+    expect(wrapper.find('.mwnf-sheet-timeline__link').exists()).toBe(false)
+  })
 
   it('opens onto a country select, the event list for the chosen country, and the full-search link', async () => {
     const wrapper = await mountLookup()
