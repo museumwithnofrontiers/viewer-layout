@@ -151,18 +151,40 @@ export function baroqueartMinisiteConfig({ exhibition = {}, ...site }) {
 }
 
 /**
+ * The parent site's Historical Profiles for the menu, `{ text, href }`, from
+ * the package (`manifest.site.parent.profiles`, sharinghistory-data pass 6):
+ * each country's profile, named by its country (English, else the first name
+ * it has), leading to its first page, by name. A profile with no name is left
+ * out. `own`: an older site's own list, while its package has none.
+ */
+export function parentProfiles(profiles, parent, own = []) {
+  if (!Array.isArray(profiles) || profiles.length === 0) return own
+  return profiles
+    .map((profile) => {
+      const names = profile.names ?? {}
+      const text = String(names.en || Object.values(names).find(Boolean) || '').trim().replace(/\.$/, '')
+      const path = [profile.collection_id, profile.page_id].filter(Boolean).map(encodeURIComponent).join('/')
+      return { text, href: `${parent}/#/historical-profiles/${path}` }
+    })
+    .filter((link) => link.text)
+    .sort((a, b) => a.text.localeCompare(b.text, 'en'))
+}
+
+/**
  * One of Sharing History's exhibitions. `exhibition` is the site's
- * minisite.json: the country `profiles` its footer menu lists, its partners'
- * `logos` (files under theme/assets/legacy/logos/) and `partnerLinks`.
+ * minisite.json: its partners' `logos` (files under
+ * theme/assets/legacy/logos/, each with the page it leads to and its tooltip).
+ * The menu's Historical Profiles come from the package.
  */
 export function sharinghistoryMinisiteConfig({ exhibition = {}, ...site }) {
   const languages = offeredLanguages()
   const parent = parentSite(site.origin, 'sharinghistory')
+  const profiles = parentProfiles(useDataPackage().manifest.site?.parent?.profiles, parent, exhibition.profiles)
   return {
     ...common(site, languages),
     shell: SharingHistoryShell,
-    navigation: sharinghistoryNavigation({ languages: languageLabels(languages), parent, profiles: exhibition.profiles }),
-    minisite: sharinghistorySettings({ parent, logos: exhibition.logos, partnerLinks: exhibition.partnerLinks }),
+    navigation: sharinghistoryNavigation({ languages: languageLabels(languages), parent, profiles }),
+    minisite: sharinghistorySettings({ parent, logos: exhibition.logos }),
     views: { home: SharingHistoryHome },
     extraViews: sharinghistoryRoutes(sectionMeta()),
   }

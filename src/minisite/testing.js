@@ -60,7 +60,6 @@ export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownText
       // Legacy's address is provenance only: checked where minisite.json keeps it.
       if (exhibition.legacy !== undefined) expect(exhibition.legacy).toMatch(marks.legacy)
       if (family === 'ISL' || family === 'BAR') expect(exhibition.curators.length).toBeGreaterThan(0)
-      if (family === 'SH') expect(exhibition.profiles.length).toBeGreaterThan(0)
       expect(readFileSync('theme/tokens.css', 'utf8')).toContain(marks.token)
       expect(Object.keys(sources.files).length).toBeGreaterThan(0)
     })

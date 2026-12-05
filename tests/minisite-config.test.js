@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ArtIntroHome, artintroConfig, BAROQUEART_NO_COUNTRY, BaroqueartHome, baroqueartMinisiteConfig, BaroqueartShell,
-  familyOf, ISLAMICART_NO_COUNTRY, MinisiteHome, minisiteConfig, MinisiteShell, parentSite, SharingHistoryHome,
+  familyOf, ISLAMICART_NO_COUNTRY, MinisiteHome, minisiteConfig, MinisiteShell, parentProfiles, parentSite, SharingHistoryHome,
   sharinghistoryMinisiteConfig, SharingHistoryShell,
 } from '../src/minisite/index.js'
 import { projectChips } from '../src/dxa/index.js'
@@ -78,13 +78,32 @@ describe('baroqueartMinisiteConfig', () => {
 describe('sharinghistoryMinisiteConfig', () => {
   it("draws Sharing History's pages and frame, its footer listing the parent's country profiles", () => {
     const profiles = [{ text: 'Austria', href: 'https://example.org/sharinghistory/#/historical-profiles/a/b' }]
-    const config = sharinghistoryMinisiteConfig({ ...site('sharinghistory-migrations'), exhibition: { family: 'SH', profiles, logos: [], partnerLinks: {} } })
+    const config = sharinghistoryMinisiteConfig({ ...site('sharinghistory-migrations'), exhibition: { family: 'SH', profiles, logos: [] } })
     expect(config.shell).toBe(SharingHistoryShell)
     expect(config.views.home).toBe(SharingHistoryHome)
     expect(names(config)).toContain('further-reading')
     expect(config.minisite.parent).toBe('https://example.org/sharinghistory')
     expect(config.minisite.family).toBe('sharinghistory')
     expect(familyOf(config.minisite)).toBe('sharinghistory')
+  })
+
+  it("lists the parent's Historical Profiles the package names, by name, each at its first page", () => {
+    const parent = 'https://example.org/sharinghistory'
+    const profiles = [
+      { country_id: 'tur', collection_id: 'c-tr', page_id: 'p-tr', names: { en: 'Türkiye', fr: 'Turquie' } },
+      { country_id: 'aut', collection_id: 'c-at', page_id: null, names: { de: 'Österreich' } },
+      { country_id: 'xxx', collection_id: 'c-x', page_id: null, names: {} },
+    ]
+    expect(parentProfiles(profiles, parent, [{ text: 'old', href: 'x' }])).toEqual([
+      { text: 'Österreich', href: `${parent}/#/historical-profiles/c-at` },
+      { text: 'Türkiye', href: `${parent}/#/historical-profiles/c-tr/p-tr` },
+    ])
+  })
+
+  it("keeps a site's own list while its package names no profile", () => {
+    const own = [{ text: 'Austria', href: 'https://p/#/x' }]
+    expect(parentProfiles(undefined, 'https://p', own)).toBe(own)
+    expect(parentProfiles([], 'https://p')).toEqual([])
   })
 })
 

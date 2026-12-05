@@ -11,12 +11,8 @@ import { vTip } from '../tip.js'
 
 const { data, imagesOf, label, picture, root, settings, subthemesOf, text, themes, title } = useSharingHistoryExhibition()
 
-// A logo led to its partner's page on legacy; the parent site rebuilt those
-// pages (`partnerLinks`, by legacy's address).
-const logoHref = (logo) => settings.partnerLinks?.[logo.link] ?? logo.link
-
-// The exhibition's subtitle, under its own name (sharinghistory-data pass 3), else in `extra`.
-const quote = computed(() => (root.value ? text(root.value.id).subtitle ?? text(root.value.id).extra?.subtitle ?? '' : ''))
+// The exhibition's subtitle.
+const quote = computed(() => (root.value ? text(root.value.id).subtitle ?? '' : ''))
 // The partners' logos: the site's own (`settings.logos`), else the package's.
 const logos = computed(() => homeLogos({ own: settings.logos, images: imagesOf('logo'), picture }))
 // Legacy's accordion opened with every theme closed.
@@ -66,7 +62,7 @@ const open = ref(-1)
       <div class="mwnf-sh-band__logos">
         <template v-for="(logo, i) in logos" :key="logo.url">
           <span v-if="i > 0" class="mwnf-sh-band__gap" />
-          <a v-if="logo.link" v-tip="{ text: logo.tip, width: 280 }" :href="logoHref(logo)"><img :src="logo.url" alt=""></a>
+          <a v-if="logo.link" v-tip="{ text: logo.tip, width: 280 }" :href="logo.link"><img :src="logo.url" alt=""></a>
           <img v-else :src="logo.url" alt="">
         </template>
       </div>
