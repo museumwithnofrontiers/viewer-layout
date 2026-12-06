@@ -108,6 +108,13 @@ describe('galleryConfig', () => {
       .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: {} })
   })
 
+  it('resolves no legacy address without a fixed list, decoding nothing from the package (pass 10, N14)', async () => {
+    const [item, partner, partnerObjects] = config.legacyRoutes
+    expect(await item.resolve({ uid: 'mwnf3/objects/DCA/uk/Mus31/19' })).toBeNull()
+    expect(await partner.resolve({ country: 'uk', id: 'Mus31' })).toBeNull()
+    expect(await partnerObjects.resolve({ country: 'uk', id: 'Mus31', page: '2' })).toBeNull()
+  })
+
   it("hands the site's fixed list to viewer-core, whose gallery facets read its tags (pass 6, N6)", () => {
     const legacyPaths = { items: {}, partners: {}, tags: { material_1a53: 'tag-1' } }
     const fixed = galleryConfig({ datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets', legacyPaths })

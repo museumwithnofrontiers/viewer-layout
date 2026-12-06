@@ -29,10 +29,7 @@ export const {
   manifest, defaultLang, tr, md, mdInline, loadEnglish, labelOf,
   gallery, items, itemById, partners, countries, timelines,
   partnerById,
-  itemRoute, partnerRoute, partnerObjectsRoute, itemFromUidPath, partnerFromKey,
-  // viewer-core ≥2.29 (inventory-app pass 3): loads legacy_paths.json, so the
-  // two above stop reading legacy keys; undefined with an older viewer-core.
-  loadLegacyPaths,
+  itemRoute, partnerRoute, partnerObjectsRoute,
   pickSiblings, siblingUrl,
 } = data
 
