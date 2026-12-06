@@ -32,8 +32,8 @@ function link(ref, label, ownSite) {
   return { id: `${ref.site}${ref.path}`, label, href: ref.url ?? siblingSiteUrl(ref.site, ref.path), external: true }
 }
 
-/** A reference's tiebreak: the package's `order`, else an older package's `legacy_order`. */
-const tiebreak = (ref) => ref.order ?? ref.legacy_order?.[0] ?? 0
+/** A reference's tiebreak: the package's `order` (no legacy order is read, pass 8). */
+const tiebreak = (ref) => ref.order ?? 0
 
 /** Legacy's `sortAlphabetical` key: lower case, without the words "a", "an" and "the". */
 function sortKey(title) {
@@ -81,10 +81,10 @@ export function galleryExhibitionSections(record, lang, ownSite = null) {
 /**
  * Where a "On display in → Galleries" entry (`gallery_references`) links: the
  * item's page on that site as the package ships it (`item_url`, inventory-app
- * pass 1), else, for an older package, built from the site's slug, else the
- * legacy host.
+ * pass 1), else, for an older package, built from the site's slug. No legacy
+ * host is read (pass 8).
  */
 export function galleryReferenceHref(ref, record) {
   if (ref?.item_url) return ref.item_url
-  return ref?.site ? siblingSiteUrl(ref.site, `/item/${record.id}`) : ref?.legacy_host
+  return ref?.site ? siblingSiteUrl(ref.site, `/item/${record.id}`) : null
 }
