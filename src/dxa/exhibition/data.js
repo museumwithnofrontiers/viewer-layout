@@ -50,30 +50,15 @@ export const collectionResults = { ...collection.collectionResults, facets: FACE
 
 // Legacy's lists of an exhibition's records (dxa-api Items::GetSome, as the
 // galleries'): twenty tiles a page, by start date, the undated first, and
-// the records of one year by country, partner, then legacy key
-// (inventory-app#2379).
+// the records of one year by country, partner, then the record's
+// `sort_key`, the rank the package ships (inventory-app#2379, pass 6; the
+// legacy key is not read, pass 8).
 const compareText = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'en', { sensitivity: 'base' })
-function compareKeys(a, b) {
-  const left = String(a ?? '').split(':')
-  const right = String(b ?? '').split(':')
-  for (let i = 0; i < Math.max(left.length, right.length); i++) {
-    const x = left[i] ?? ''
-    const y = right[i] ?? ''
-    if (x === y) continue
-    if (/^\d+$/.test(x) && /^\d+$/.test(y)) return Number(x) - Number(y)
-    return x.localeCompare(y, 'en')
-  }
-  return 0
-}
+const rank = (item) => (Number.isInteger(item.sort_key) ? item.sort_key : Number.MAX_SAFE_INTEGER)
 export function legacyOrder(a, b) {
   return compareText(labelOf('countries', a.country_id), labelOf('countries', b.country_id))
     || compareText(labelOf('partners', a.partner_id), labelOf('partners', b.partner_id))
-    // A package from inventory-app's pass 6 ships the order as each record's
-    // `sort_key` (a rank), as the galleries' do; an older one breaks the tie
-    // on the legacy key.
-    || (Number.isInteger(a.sort_key) && Number.isInteger(b.sort_key)
-      ? a.sort_key - b.sort_key
-      : compareKeys(a.backward_compatibility, b.backward_compatibility))
+    || rank(a) - rank(b)
 }
 export const legacyPaging = {
   pageSize: 20,
