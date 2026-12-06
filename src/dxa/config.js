@@ -283,17 +283,30 @@ function exhibitionRuntime(values) {
  * whose sheet captions it); `popup`, `{ body }` (a locale entry) or false;
  * `timeline`, 'site', 'country' or false; `hiddenPartners`, partner ids.
  * `legacyRoutes: false` leaves out the legacy redirects, for a site that never
- * had legacy addresses.
+ * had legacy addresses. `legacyPaths` is the site's own fixed list of legacy
+ * addresses, as `galleryConfig`'s (`{ items: { <legacy uid path>: id },
+ * partners: { <country>/<legacy id>: id }, tags: { <legacy facet value>: id } }`,
+ * written once from the package's `legacy_paths.json`): given, the legacy
+ * routes look an address up there only, and an address it doesn't list is
+ * not found; viewer-core's exhibition facets read its `tags` for a legacy
+ * facet value in an old search link. Left out, the legacy routes read the
+ * package as before.
  */
 export function exhibitionConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, partnerObjects, chrome = {},
-  sponsorLogos, legacyRoutes = true, ...runtimeValues
+  sponsorLogos, legacyRoutes = true, legacyPaths = null, ...runtimeValues
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
   const partnerFromExhibitionKey = async (country, id) => {
     await loadEntities(['exhibition', 'partners', 'countries'])
     return partnerFromLists(visiblePartners.value, countries.value, country, id)
+  }
+  // The partner a legacy partner address names: the site's fixed list's
+  // entry when the site gives one (and only that), else the package's.
+  const legacyPartnerId = async (country, id) => {
+    if (legacyPaths) return fixedPartnerId(legacyPaths, country, id)
+    return (await partnerFromExhibitionKey(country, id))?.id ?? null
   }
   return {
     datasetPackage,
@@ -410,6 +423,10 @@ export function exhibitionConfig({
     // Derived from the package, a site's own projectColors winning.
     projectColors: { ...projectChips(manifest), ...projectColors },
     noticeProjects,
+    // The site's own fixed list of legacy addresses, read by the legacy
+    // routes below and by viewer-core's exhibition facets (`legacyPaths.tags`,
+    // a legacy facet value in an old search link).
+    legacyPaths,
     site: { origin },
     exhibition: exhibitionRuntime(runtimeValues),
     extraViews: standardRoutes('exhibition', { creditsBody, partnerObjects, pages: true }),
@@ -417,6 +434,10 @@ export function exhibitionConfig({
       {
         path: '/database-item/:uid(.*)/:language',
         async resolve({ uid }) {
+          if (legacyPaths) {
+            const id = fixedItemId(legacyPaths, uid)
+            return id ? { name: 'item', params: { id } } : null
+          }
           await loadEntities(['items'])
           const item = itemFromUidList(items.value, uid)
           return item ? { name: 'item', params: { id: item.id } } : null
@@ -425,31 +446,31 @@ export function exhibitionConfig({
       {
         path: '/partner/:country/:id/:language',
         async resolve({ country, id }) {
-          const partner = await partnerFromExhibitionKey(country, id)
-          return partner ? { name: 'partner', params: { id: partner.id } } : null
+          const partnerId = await legacyPartnerId(country, id)
+          return partnerId ? { name: 'partner', params: { id: partnerId } } : null
         },
       },
       {
         path: '/partner-objects/:country/:id/:page',
         async resolve({ country, id, page }) {
-          const partner = await partnerFromExhibitionKey(country, id)
-          if (!partner) return null
-          return { name: 'partner-objects', params: { id: partner.id }, query: Number(page) > 1 ? { page } : {} }
+          const partnerId = await legacyPartnerId(country, id)
+          if (!partnerId) return null
+          return { name: 'partner-objects', params: { id: partnerId }, query: Number(page) > 1 ? { page } : {} }
         },
       },
       {
         path: '/institution/:country/:id/:language',
         async resolve({ country, id }) {
-          const partner = await partnerFromExhibitionKey(country, id)
-          return partner ? { name: 'institution', params: { id: partner.id } } : null
+          const partnerId = await legacyPartnerId(country, id)
+          return partnerId ? { name: 'institution', params: { id: partnerId } } : null
         },
       },
       {
         path: '/institution-monuments/:country/:id/:page',
         async resolve({ country, id, page }) {
-          const partner = await partnerFromExhibitionKey(country, id)
-          if (!partner) return null
-          return { name: 'institution-monuments', params: { id: partner.id }, query: Number(page) > 1 ? { page } : {} }
+          const partnerId = await legacyPartnerId(country, id)
+          if (!partnerId) return null
+          return { name: 'institution-monuments', params: { id: partnerId }, query: Number(page) > 1 ? { page } : {} }
         },
       },
       { path: '/timeline-gallery/:country/:start/:end/:page', resolve: timelineGalleryRedirect },

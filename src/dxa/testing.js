@@ -659,7 +659,8 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
  * The smoke test every DXA exhibition runs. It finds the records it needs in
  * the exhibition's own package.
  *
- * - `config` with its `noticeProjects`, `sharedTexts` (viewer-i18n's
+ * - `config` with its `noticeProjects` (optional: an item's own boolean
+ *   `notice`, when the package ships it, decides the notice), `sharedTexts` (viewer-i18n's
  *   exhibition catalogues), `ownTexts` (locales/en.json), `manifest`,
  *   `partnerNames` and `dynastyNames` (the package's English partner and
  *   dynasty translations) and `namespace` (this exhibition's own text
@@ -673,7 +674,7 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
  *   exhibition no dynasty of which has a translated history.
  */
 export function describeExhibitionSmoke({
-  config, noticeProjects, sharedTexts, ownTexts, manifest, partnerNames, dynastyNames, namespace,
+  config, noticeProjects = [], sharedTexts, ownTexts, manifest, partnerNames, dynastyNames, namespace,
   collection, theme: themePick, relatedContent = false, dynasties = true,
 }) {
   const { messages, mountSite } = mounter(config, sharedTexts, ownTexts)
@@ -754,7 +755,7 @@ export function describeExhibitionSmoke({
         await vi.waitFor(() => expect(host.querySelector('.mwnf-sheet-related')).not.toBeNull(), WAIT)
         expect(!!host.querySelector(`a[href="${drawnAs(project.related_database_url)}"]`)).toBe(!!project.related_database_url)
         expect(!!host.querySelector(`a[href="${drawnAs(project.artistic_introduction_url)}"]`)).toBe(!!project.artistic_introduction_url)
-        expect(!!host.querySelector('.mwnf-sheet-notice')).toBe(noticeProjects.includes(item.project_id))
+        expect(!!host.querySelector('.mwnf-sheet-notice')).toBe(typeof item.notice === 'boolean' ? item.notice : (noticeProjects ?? []).includes(item.project_id))
         // Every project the package places needs its chip colour, or the chip
         // falls back to the layout's default swatch. A project the package
         // cannot place (no `home_site`, inventory-app#2727) gets one only from

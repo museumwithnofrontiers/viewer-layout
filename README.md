@@ -659,7 +659,12 @@ config carries it as `legacyPaths`: viewer-core's gallery facets (2.32.0) read
 `tags` to turn a legacy facet value in an old search link into the tag's id.
 
 `exhibitionConfig` takes the same values (and `partnerObjects`, overrides of
-the shared `exhibition.partnerObjects.*` entries). The config carries the
+the shared `exhibition.partnerObjects.*` entries), `legacyPaths` included
+(since 3.95.0): with it, the item, partner, partner-objects, institution and
+institution-monuments redirects look an address up there only, and an address
+it doesn't list is not found; without it, they read the package as before. The
+config carries it as `legacyPaths`, whose `tags` viewer-core's exhibition
+facets (2.33.0) read for a legacy facet value in an old search link. The config carries the
 family's shell (`GalleryShell` / `ExhibitionShell`), menu, banner, sponsor
 strip, legacy redirects, and every page through
 `standardRoutes(family, { pages: true, … })`:
@@ -720,7 +725,7 @@ export default exhibitionConfig({
 
 An unknown key is reported in the console and ignored. Such a package also
 differs in what it ships, and the family reads both shapes: a tag facet keys
-on the tag's own `id` when it has no legacy id, a theme filter on the theme's
+on the tag's own `id` (always, from viewer-core 2.33.0), a theme filter on the theme's
 own `id`, a related-content entry is grouped by its `category` (the link
 type: further reading and catalogues under Further reading, the rest under
 Other content), and a theme with no sub-themes shows its own pictures in its
@@ -764,7 +769,10 @@ Since 3.3.0 what every site of a family shared by copy is here once:
   A site's `tests/smoke.test.js` calls its family's with its config, its
   texts, its package and — for a gallery — the records of its own dataset the
   tests look for (the function's documentation names each), and may add
-  tests of its own after the call. The suite runs in the site's own Vitest,
+  tests of its own after the call. `describeExhibitionSmoke` checks each
+  sheet's Explore-partner notice against the item's own boolean `notice`
+  when the package ships it, else against `noticeProjects`, which a site
+  may omit (since 3.95.0). The suite runs in the site's own Vitest,
   which processes this package (viewer-core's `defineViewerConfig` inlines
   it).
 
