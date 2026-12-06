@@ -1,12 +1,11 @@
 import {
   languageLabels, LEGACY_SITES, loadEntities, mwnfLinks, offeredLanguages, useDataPackage,
 } from '@museumwnf/viewer-core'
-import { itemFromUidPath as itemFromUidList, partnerFromKey as partnerFromLists } from '@museumwnf/viewer-core/legacy'
 import { romanFor } from '@museumwnf/viewer-core/dxa'
 import GalleryShell from './gallery/Shell.vue'
 import ExhibitionShell from './exhibition/Shell.vue'
 import { itemFromUidPath, loadLegacyPaths, partnerFromKey } from './gallery/data.js'
-import { countries, hasTimeline, items, visiblePartners } from './exhibition/data.js'
+import { hasTimeline } from './exhibition/data.js'
 import { standardRoutes } from './routes.js'
 import { mwnfSocialLinks } from '../sections/socialLinks.js'
 
@@ -291,7 +290,7 @@ function exhibitionRuntime(values) {
  * address it doesn't list is not found; viewer-core's exhibition facets read
  * its `tags` for a legacy facet value in an old search link, and the
  * collection's theme filter its `themes` for an old `?theme=` link. Left out,
- * the legacy routes read the package as before.
+ * no legacy address resolves: the package's legacy keys are never read.
  */
 export function exhibitionConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, partnerObjects, chrome = {},
@@ -299,16 +298,9 @@ export function exhibitionConfig({
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
-  const partnerFromExhibitionKey = async (country, id) => {
-    await loadEntities(['exhibition', 'partners', 'countries'])
-    return partnerFromLists(visiblePartners.value, countries.value, country, id)
-  }
   // The partner a legacy partner address names: the site's fixed list's
-  // entry when the site gives one (and only that), else the package's.
-  const legacyPartnerId = async (country, id) => {
-    if (legacyPaths) return fixedPartnerId(legacyPaths, country, id)
-    return (await partnerFromExhibitionKey(country, id))?.id ?? null
-  }
+  // entry, or none.
+  const legacyPartnerId = async (country, id) => (legacyPaths ? fixedPartnerId(legacyPaths, country, id) : null)
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName,
@@ -435,13 +427,8 @@ export function exhibitionConfig({
       {
         path: '/database-item/:uid(.*)/:language',
         async resolve({ uid }) {
-          if (legacyPaths) {
-            const id = fixedItemId(legacyPaths, uid)
-            return id ? { name: 'item', params: { id } } : null
-          }
-          await loadEntities(['items'])
-          const item = itemFromUidList(items.value, uid)
-          return item ? { name: 'item', params: { id: item.id } } : null
+          const id = legacyPaths ? fixedItemId(legacyPaths, uid) : null
+          return id ? { name: 'item', params: { id } } : null
         },
       },
       {

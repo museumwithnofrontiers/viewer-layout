@@ -662,7 +662,8 @@ config carries it as `legacyPaths`: viewer-core's gallery facets (2.32.0) read
 the shared `exhibition.partnerObjects.*` entries), `legacyPaths` included
 (since 3.95.0): with it, the item, partner, partner-objects, institution and
 institution-monuments redirects look an address up there only, and an address
-it doesn't list is not found; without it, they read the package as before. The
+it doesn't list is not found; without it (since 3.99.0), no legacy address
+resolves: the package's legacy keys are never read. The
 config carries it as `legacyPaths`, whose `tags` viewer-core's exhibition
 facets (2.33.0) read for a legacy facet value in an old search link, and whose
 `themes` (`{ <legacy theme number>: theme id }`, since 3.96.0) the collection's

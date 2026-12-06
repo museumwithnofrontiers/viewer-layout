@@ -231,6 +231,13 @@ describe('exhibitionConfig', () => {
     expect(await route['institution-monuments'].resolve({ country: 'eg', id: 'Mon99', page: '2' })).toBeNull()
   })
 
+  it('resolves no legacy address without a fixed list: the package is never read for one', async () => {
+    const route = Object.fromEntries(config.legacyRoutes.map((r) => [r.path.split('/')[1], r]))
+    expect(await route['database-item'].resolve({ uid: 'mwnf3/objects/EPM/eg/Mus01/5' })).toBeNull()
+    expect(await route.partner.resolve({ country: 'eg', id: 'Mus01' })).toBeNull()
+    expect(await route.institution.resolve({ country: 'eg', id: 'Mon02' })).toBeNull()
+  })
+
   it("names categories 3 and 4 as the site's locale does, else by the category's own name", () => {
     const own = { 'exhibition.sponsors.section3': 'In association with' }
     const t = (key) => own[key] ?? key
