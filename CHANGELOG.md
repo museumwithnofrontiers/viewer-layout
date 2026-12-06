@@ -1,3 +1,11 @@
+## 3.99.0 (2026-12-06)
+
+DXA exhibitions pass 8 (E1): the exhibitions' legacy redirects read only the site's fixed list.
+
+### Changed
+
+- **`exhibitionConfig`**'s legacy item, partner, partner-objects, institution and institution-monuments redirects look an address up in the site's `legacyPaths` only. Without it, no legacy address resolves; the package's legacy keys (items' and partners' `backward_compatibility`) are no longer decoded. Every exhibition site passes `legacyPaths`.
+
 ## 3.98.0 (2026-12-06)
 
 DXA galleries pass 8: the galleries' "On display in" lists read no legacy order or legacy host.
