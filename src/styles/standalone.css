@@ -3575,3 +3575,6 @@
 .mwnf-gdb__result { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; border-block-end: 1px solid #ddd; }
 .mwnf-gdb__name { font-weight: bold; flex-basis: 100%; }
 .mwnf-gdb__links a { margin-inline-start: 6px; }
+.mwnf-gdb__back { margin: 0 0 8px; }
+.mwnf-gdb__result:has(.mwnf-gdb__picture) { position: relative; min-height: 80px; padding-inline-start: 92px; }
+.mwnf-gdb__picture { position: absolute; inset-inline-start: 0; inset-block-start: 6px; width: 80px; height: 80px; object-fit: cover; }

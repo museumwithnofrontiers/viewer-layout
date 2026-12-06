@@ -1,3 +1,17 @@
+## 3.97.0 (2026-12-06)
+
+Search pass 8: the database search component renders a name as written (S11) and carries what the search site needs, so the search site can use it (S10). Additive: a site that passes a scope sees no change but the rendered name.
+
+### Changed
+
+- **`StandaloneGlobalDatabaseSearch` renders a result's name with viewer-core's `mdInline`**: a name holds its Markdown as written (`*Washing of the Feet*`), which was shown with its asterisks.
+
+### Added
+
+- **Without a scope (the search site)**: a Type filter (object, monument, detail) and a Site filter (sites.json's `filter_sites`, each known to sites.json), each result's type, and a link back to the site named by the address's `from` (a slug of sites.json; nothing else). These read viewer-i18n's `search` texts (`search.facet.*`, `search.type.*`, `search.results.backTo`), which the search bundle carries.
+- **`pictures` prop** (default `false`): shows each result's picture, an https address only.
+- **`parseDatabaseQuery` / `toDatabaseQuery` read and write `from`**, checked against the sites given, as `site`.
+
 ## 3.96.0 (2026-12-06)
 
 DXA exhibitions pass 8: the DXA layouts no longer read a record's `backward_compatibility` (Inventory Principles: no logic reads it).
