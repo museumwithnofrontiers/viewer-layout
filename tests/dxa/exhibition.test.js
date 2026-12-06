@@ -242,13 +242,28 @@ describe('ExhibitionItemDetail', () => {
   })
 })
 
-// A package built from the inventory's own data carries no legacy key
-// (inventory-app#2727): a theme is filtered by its own id.
+// A theme is filtered by its own id; a legacy theme number in an old link is
+// read through the site's own fixed list (pass 8, X19/V8), never from the
+// theme's legacy key.
 describe('the theme filter', () => {
-  it("keys a theme on its legacy id, else on its own id", async () => {
-    const { legacyThemeId } = await import('../../src/dxa/exhibition/themeFilter.js')
-    expect(legacyThemeId({ id: 'n-1', backward_compatibility: 'mwnf3:thg_theme:50:3' })).toBe('3')
-    expect(legacyThemeId({ id: 'n-1' })).toBe('n-1')
-    expect(legacyThemeId(null)).toBe('')
+  it('keys a theme on its own id', async () => {
+    const { themeValue } = await import('../../src/dxa/exhibition/themeFilter.js')
+    expect(themeValue({ id: 'n-1', backward_compatibility: 'mwnf3:thg_theme:50:3' })).toBe('n-1')
+    expect(themeValue(null)).toBe('')
+  })
+
+  it("reads a legacy theme number through the site's legacyPaths.themes", async () => {
+    const { useSiteConfig } = await import('@museumwnf/viewer-core')
+    const { canonicalTheme } = await import('../../src/dxa/exhibition/themeFilter.js')
+    const site = useSiteConfig()
+    const before = site.legacyPaths
+    site.legacyPaths = { themes: { 3: 'n-1' } }
+    expect(canonicalTheme('3')).toBe('n-1')
+    expect(canonicalTheme('n-1')).toBe('n-1')
+    expect(canonicalTheme('99')).toBe('99')
+    expect(canonicalTheme('')).toBe('')
+    site.legacyPaths = null
+    expect(canonicalTheme('3')).toBe('3')
+    site.legacyPaths = before
   })
 })

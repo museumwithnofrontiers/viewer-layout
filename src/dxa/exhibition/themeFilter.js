@@ -1,42 +1,51 @@
 import { computed } from 'vue'
+import { useSiteConfig } from '@museumwnf/viewer-core'
 import { themes } from './data.js'
 
 // Legacy's theme filter on an exhibition's collection pages
 // (exhibitions-client CollectionSearch.vue, CollectionResults.vue,
 // inventory-app#2379): "All Themes", the About theme unnumbered, then each
 // theme with its numeral; once a theme is chosen, its sub-themes. A theme or
-// sub-theme is addressed by its legacy theme id (`?theme=1&subtheme=3`), so a
-// legacy link still resolves; it holds the records its pictures show, its
+// sub-theme is addressed by its own id (`?theme=<id>&subtheme=<id>`); a legacy
+// link's theme number (`?theme=1&subtheme=3`) is read through the site's own
+// fixed list, `legacyPaths.themes` (dxa-exhibition pass 8, X19/V8), never from
+// the theme's legacy key. It holds the records its pictures show, its
 // sub-themes' included.
 const { aboutTheme, listedThemes, pictureById, pictureParent, romanFor, themeText, themeTree } = themes
 
+/** A theme node's value in the filter and the URL: its own id. */
+export function themeValue(node) {
+  return node ? String(node.id ?? '') : ''
+}
+
 /**
- * A theme node's legacy id: the last segment of its key (`…:theme:50:1` →
- * `1`); the node's own id for a theme with no legacy key, as a package built
- * from the inventory's own data ships them (inventory-app#2727).
+ * The value a filter's theme or sub-theme stands for: itself, or, for a
+ * legacy theme number in an old link, the theme id the site's fixed list
+ * gives it (`useSiteConfig().legacyPaths.themes`). Unknown values are kept,
+ * so they select nothing.
  */
-export function legacyThemeId(node) {
-  if (!node) return ''
-  return String(node.backward_compatibility ?? '').split(':').pop() || String(node.id ?? '')
+export function canonicalTheme(value) {
+  if (value === undefined || value === null || value === '') return ''
+  return useSiteConfig().legacyPaths?.themes?.[String(value)] ?? String(value)
 }
 
 export function useThemeFilter(locale) {
   const title = (node) => themeText(node, locale.value).title ?? node?.internal_name ?? ''
 
   const themeOptions = computed(() => [
-    ...(aboutTheme.value ? [{ value: legacyThemeId(aboutTheme.value), label: title(aboutTheme.value), node: aboutTheme.value }] : []),
+    ...(aboutTheme.value ? [{ value: themeValue(aboutTheme.value), label: title(aboutTheme.value), node: aboutTheme.value }] : []),
     ...listedThemes.value.map((node) => ({
-      value: legacyThemeId(node),
+      value: themeValue(node),
       label: `${romanFor(node.display_order)}. ${title(node)}`,
       node,
     })),
   ])
 
-  const themeFor = (value) => themeOptions.value.find((option) => option.value === String(value))?.node ?? null
+  const themeFor = (value) => themeOptions.value.find((option) => option.value === canonicalTheme(value))?.node ?? null
 
-  function subThemeOptions(themeValue) {
-    return (themeFor(themeValue)?.sub_themes ?? []).map((node, index) => ({
-      value: legacyThemeId(node),
+  function subThemeOptions(themeChoice) {
+    return (themeFor(themeChoice)?.sub_themes ?? []).map((node, index) => ({
+      value: themeValue(node),
       label: `${index + 1}. ${title(node)}`,
       node,
     }))
@@ -53,13 +62,13 @@ export function useThemeFilter(locale) {
   }
 
   /** The records the chosen theme (or its chosen sub-theme) holds; null when none is chosen. */
-  function scopeFor(themeValue, subValue) {
-    if (!themeValue) return null
-    const theme = themeFor(themeValue)
+  function scopeFor(themeChoice, subValue) {
+    if (!themeChoice) return null
+    const theme = themeFor(themeChoice)
     if (!theme) return null
-    const sub = subValue ? subThemeOptions(themeValue).find((option) => option.value === String(subValue))?.node : null
+    const sub = subValue ? subThemeOptions(themeChoice).find((option) => option.value === canonicalTheme(subValue))?.node : null
     return itemIdsUnder(sub ?? theme)
   }
 
-  return { themeOptions, subThemeOptions, scopeFor, title }
+  return { themeOptions, subThemeOptions, scopeFor, title, canonicalTheme }
 }

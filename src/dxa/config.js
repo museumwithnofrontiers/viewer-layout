@@ -285,12 +285,13 @@ function exhibitionRuntime(values) {
  * `legacyRoutes: false` leaves out the legacy redirects, for a site that never
  * had legacy addresses. `legacyPaths` is the site's own fixed list of legacy
  * addresses, as `galleryConfig`'s (`{ items: { <legacy uid path>: id },
- * partners: { <country>/<legacy id>: id }, tags: { <legacy facet value>: id } }`,
- * written once from the package's `legacy_paths.json`): given, the legacy
- * routes look an address up there only, and an address it doesn't list is
- * not found; viewer-core's exhibition facets read its `tags` for a legacy
- * facet value in an old search link. Left out, the legacy routes read the
- * package as before.
+ * partners: { <country>/<legacy id>: id }, tags: { <legacy facet value>: id },
+ * themes: { <legacy theme number>: theme id } }`, written once from the
+ * package): given, the legacy routes look an address up there only, and an
+ * address it doesn't list is not found; viewer-core's exhibition facets read
+ * its `tags` for a legacy facet value in an old search link, and the
+ * collection's theme filter its `themes` for an old `?theme=` link. Left out,
+ * the legacy routes read the package as before.
  */
 export function exhibitionConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, partnerObjects, chrome = {},

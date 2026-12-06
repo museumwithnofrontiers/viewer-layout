@@ -26,7 +26,7 @@ import { useThemeFilter } from './themeFilter.js'
 // Themes" is every record again. Legacy wrote every word here in English on
 // every language's page; they are the exhibition's own entries.
 const { t, locale } = useI18n()
-const { themeOptions, subThemeOptions, scopeFor } = useThemeFilter(locale)
+const { themeOptions, subThemeOptions, scopeFor, canonicalTheme } = useThemeFilter(locale)
 
 // Below 500px legacy folded the filters behind a pen, opening them over the
 // page with a cross to close them; a new search closes them.
@@ -65,8 +65,8 @@ const spec = {
 const isFirstSearch = (filters) => spec.keys.every((k) => !filters[k])
 
 function themeLabel(filters) {
-  const theme = themeOptions.value.find((o) => o.value === String(filters.theme))?.label ?? filters.theme
-  const sub = filters.subtheme ? subThemeOptions(filters.theme).find((o) => o.value === String(filters.subtheme))?.label : ''
+  const theme = themeOptions.value.find((o) => o.value === canonicalTheme(filters.theme))?.label ?? filters.theme
+  const sub = filters.subtheme ? subThemeOptions(filters.theme).find((o) => o.value === canonicalTheme(filters.subtheme))?.label : ''
   return sub ? `${theme} ▪ ${sub}` : theme
 }
 
@@ -94,7 +94,7 @@ function chooseTheme(apply, reset, value) {
 
 function chooseSubTheme(apply, filters, value) {
   const cleared = Object.fromEntries(spec.keys.map((k) => [k, '']))
-  apply({ ...cleared, theme: filters.theme, subtheme: value })
+  apply({ ...cleared, theme: canonicalTheme(filters.theme), subtheme: value })
 }
 </script>
 
@@ -151,7 +151,7 @@ function chooseSubTheme(apply, filters, value) {
           <select
             class="mwnf-facet__select"
             :aria-label="t('exhibition.collection.selectTheme')"
-            :value="filters.theme || ''"
+            :value="canonicalTheme(filters.theme)"
             :disabled="!matching.length"
             @change="chooseTheme(apply, reset, $event.target.value)"
           >
@@ -163,7 +163,7 @@ function chooseSubTheme(apply, filters, value) {
             v-if="filters.theme && subThemeOptions(filters.theme).length"
             class="mwnf-facet__select"
             :aria-label="t('exhibition.themeGallery.select')"
-            :value="filters.subtheme || ''"
+            :value="canonicalTheme(filters.subtheme)"
             :disabled="!matching.length"
             @change="chooseSubTheme(apply, filters, $event.target.value)"
           >

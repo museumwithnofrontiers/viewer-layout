@@ -5,17 +5,10 @@
 // project as `own_project` (inventory-app#2476); a partner without one gets no
 // badge.
 
-// Legacy's `backgroundColor()`: the colour by the project's legacy code. An
-// exhibition's projects all share one; a project it doesn't name has none.
-const PROJECT_TONES = {
-  DGA: 'dga',
-  ISL: 'isl',
-  EPM: 'isl',
-  AWE: 'awe',
-  BAR: 'dba',
-  GALLERIES: 'galleries',
-  DCA: 'dca',
-}
+// Legacy's `backgroundColor()` coloured the badge by the project. The package
+// names that colour itself, `own_project.tone` (gallery packages from
+// inventory-app pass 3, exhibition packages from pass 6); a project with
+// none gets no colour. The project's legacy key is not read (pass 8, V4).
 
 const GALLERY_WORDS = { partner: 'gallery.partners.statusPartner', affiliate: 'gallery.partners.statusAffiliate' }
 
@@ -27,21 +20,13 @@ const GALLERY_WORDS = { partner: 'gallery.partners.statusPartner', affiliate: 'g
 export function partnerBadge(partner, words = GALLERY_WORDS) {
   const project = partner?.own_project
   if (!project?.name) return null
-  // A package from inventory-app's pass 3 names the tone itself; an older one
-  // is read by the project's legacy code.
-  const tone = 'tone' in project
-    ? (project.tone ?? '')
-    : (project.exhibition ? 'exh' : (PROJECT_TONES[legacyCode(project)] ?? ''))
+  const tone = project.tone ?? ''
   const isPartner = project.level === 'partner' || Boolean(project.exhibition)
   return {
     name: project.name,
     status: isPartner ? words.partner : words.affiliate,
     tone,
   }
-}
-
-function legacyCode(project) {
-  return String(project.backward_compatibility ?? '').split(':').pop().toUpperCase()
 }
 
 // A partner's role in its project, as legacy's databases record it: the
@@ -53,9 +38,6 @@ const EXHIBITION_STATUS = {
   minor_contributor: 'exhibition.partners.statusFurtherAssociated',
 }
 
-// Legacy's mwnf3 institutions table, the monuments' institutions.
-const INSTITUTIONS_TABLE = 'mwnf3:institutions:'
-
 /**
  * An exhibition's badge, as legacy's client draws it since MWNF-621
  * (exhibitions-client PartnersPage.vue, `statusLabel`): every owner comes
@@ -66,20 +48,18 @@ const INSTITUTIONS_TABLE = 'mwnf3:institutions:'
  * project; an mwnf3 institution its role in the exhibition's own project
  * (the package's `level`, which is what legacy's institutions query asked),
  * so a Discover Islamic Art institution prints the project's name alone.
+ * Which owners are institutions is the exhibition data layer's
+ * `isInstitution` (viewer-core: the partner's type and its own project's home
+ * site, never its legacy key); without it, a partner typed an institution.
  * `status` is null when there is no role to print.
  */
-export function exhibitionPartnerBadge(partner) {
+export function exhibitionPartnerBadge(partner, isInstitution = (p) => p?.type === 'institution') {
   const project = partner?.own_project
   if (!project?.name) return null
-  const code = String(project.backward_compatibility ?? '').split(':').pop().toUpperCase()
-  const level = String(partner?.backward_compatibility ?? '').startsWith(INSTITUTIONS_TABLE) ? partner.level : project.level
+  const level = isInstitution(partner) ? partner.level : project.level
   return {
     name: project.name,
     status: project.exhibition ? EXHIBITION_STATUS.partner : (EXHIBITION_STATUS[level] ?? null),
-    // A package from inventory-app's pass 6 names the tone itself, as the
-    // galleries' do; an older one is read by the project's legacy code.
-    tone: 'tone' in project
-      ? (project.tone ?? '')
-      : (project.exhibition ? 'exh' : (PROJECT_TONES[code] ?? '')),
+    tone: project.tone ?? '',
   }
 }

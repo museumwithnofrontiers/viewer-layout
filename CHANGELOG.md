@@ -1,3 +1,14 @@
+## 3.96.0 (2026-12-06)
+
+DXA exhibitions pass 8: the DXA layouts no longer read a record's `backward_compatibility` (Inventory Principles: no logic reads it).
+
+### Changed
+
+- **Exhibition collection theme filter keyed by the theme's id** (V8): `?theme=<id>&subtheme=<id>`. A legacy theme number in an old link is read through the site's own `legacyPaths.themes` (`{ <legacy theme number>: theme id }`, X19); without a list it selects nothing. `legacyThemeId` is replaced by `themeValue` and `canonicalTheme`.
+- **Partner badges take the colour the package names** (V4): `partnerBadge` and `exhibitionPartnerBadge` read `own_project.tone` only (every gallery package since inventory-app pass 3 and every exhibition package since pass 6 ships it); the project-code table is removed.
+- **`exhibitionPartnerBadge(partner, isInstitution)`** (V11): an institution's role is read by the rule the caller passes, the exhibition data layer's `isInstitution` (viewer-core 2.34.0: the partner's type and its own project's home site); without it, a partner typed an institution. The exhibition partners page passes it.
+- **Exhibition list order** breaks a tie on `sort_key` only; the legacy-key comparison is removed (every exhibition package since pass 6 ships `sort_key`).
+
 ## 3.95.0 (2026-12-06)
 
 DXA exhibitions pass 6: an exhibition's legacy redirects and facets read the site's own fixed list of old addresses, as the galleries' do (3.89.0, 3.94.0). Additive: a site without the list redirects as before.

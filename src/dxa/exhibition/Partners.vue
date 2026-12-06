@@ -3,8 +3,8 @@ import { I18nText } from '@museumwnf/viewer-core'
 import BackLink from '../../content/BackLink.vue'
 import SmartLink from '../../content/SmartLink.vue'
 import PartnerListView from '../../views/PartnerListView.vue'
-import { exhibitionPartnerBadge as badge } from '../partnerBadge.js'
-import { partnerItemsLabel, partnerObjectsRoute, partnerListSpec } from './data.js'
+import { exhibitionPartnerBadge } from '../partnerBadge.js'
+import { data, partnerItemsLabel, partnerObjectsRoute, partnerListSpec } from './data.js'
 
 // An exhibition's partners list as legacy's (exhibitions-client
 // PartnersPage.vue, inventory-app#2379): the galleries' page (Back and the
@@ -12,14 +12,15 @@ import { partnerItemsLabel, partnerObjectsRoute, partnerListSpec } from './data.
 // centred column, each partner its name and city, its project badge, Read
 // more · View Objects, View Monuments or View Items as the partner holds
 // them (MWNF-653), and its logo) in the exhibition's colours and sizes. The
-// badge is `exhibitionPartnerBadge`'s (dxa/partnerBadge.js); a record of
-// legacy's mwnf3 institutions takes the institution's pages, every other
-// owner the partner's (MWNF-621). A partner holding nothing here (MWNF-384)
+// badge is `exhibitionPartnerBadge`'s (dxa/partnerBadge.js); a monument's
+// institution (the data layer's `isInstitution`) takes the institution's
+// pages, every other owner the partner's (MWNF-621). A partner holding nothing here (MWNF-384)
 // keeps its row without View Items. The
 // grouping and the order are PartnerListView's, from `partnerListSpec`
 // (dxa/exhibition/data.js); legacy sorted a partner listed once per project
 // by the project's name. Legacy wrote the words here in English on every
 // language's page; they are the exhibition's own entries.
+const badge = (partner) => exhibitionPartnerBadge(partner, data.isInstitution)
 const spec = {
   ...partnerListSpec,
   objectsRoute: partnerObjectsRoute,

@@ -30,15 +30,15 @@ describe('projectChips with the package tone', () => {
 })
 
 describe('partnerBadge with the package tone', () => {
-  it("takes the own project's tone, and reads the legacy code only without one", () => {
+  it("takes the own project's tone, and never reads the project's legacy key (pass 8, V4)", () => {
     const withTone = { own_project: { name: 'Explore', level: 'partner', tone: 'isl', backward_compatibility: 'mwnf3:projects:BAR' } }
     expect(partnerBadge(withTone)).toEqual({ name: 'Explore', status: 'gallery.partners.statusPartner', tone: 'isl' })
     const nullTone = { own_project: { name: 'Elsewhere', level: 'affiliate', tone: null } }
     expect(partnerBadge(nullTone).tone).toBe('')
     const older = { own_project: { name: 'Baroque', level: 'partner', backward_compatibility: 'mwnf3:projects:BAR' } }
-    expect(partnerBadge(older).tone).toBe('dba')
+    expect(partnerBadge(older).tone).toBe('')
     const olderExhibition = { own_project: { name: 'Hijaz', exhibition: true, backward_compatibility: 'mwnf3:projects:EXHIJAZ' } }
-    expect(partnerBadge(olderExhibition).tone).toBe('exh')
+    expect(partnerBadge(olderExhibition).tone).toBe('')
   })
 })
 

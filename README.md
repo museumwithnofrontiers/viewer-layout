@@ -664,7 +664,10 @@ the shared `exhibition.partnerObjects.*` entries), `legacyPaths` included
 institution-monuments redirects look an address up there only, and an address
 it doesn't list is not found; without it, they read the package as before. The
 config carries it as `legacyPaths`, whose `tags` viewer-core's exhibition
-facets (2.33.0) read for a legacy facet value in an old search link. The config carries the
+facets (2.33.0) read for a legacy facet value in an old search link, and whose
+`themes` (`{ <legacy theme number>: theme id }`, since 3.96.0) the collection's
+theme filter reads for an old `?theme=…&subtheme=…` link; the filter itself
+carries the theme's id. The config carries the
 family's shell (`GalleryShell` / `ExhibitionShell`), menu, banner, sponsor
 strip, legacy redirects, and every page through
 `standardRoutes(family, { pages: true, … })`:
