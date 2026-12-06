@@ -35,6 +35,12 @@ describe('parseDatabaseQuery and toDatabaseQuery', () => {
     ])
     expect(search).toMatchObject({ since: '1200', until: '1500', searchlang: 'en', country: 'egy', partner: PARTNER, dynasty: '', tags: [TAG], all: true, options: ['epm'] })
     expect(parseDatabaseQuery({ searchlang: 'xx', country: 'EGYPT' }, { languages: ['en'] })).toMatchObject({ searchlang: '', country: '' })
+    // The way back names a site of sites.json only.
+    const sites = new Set(['islamicart'])
+    expect(parseDatabaseQuery({ from: 'islamicart' }, { sites })).toMatchObject({ from: 'islamicart' })
+    expect(parseDatabaseQuery({ from: 'elsewhere' }, { sites })).toMatchObject({ from: '' })
+    expect(parseDatabaseQuery({ from: 'https://evil.example' }, {})).toMatchObject({ from: '' })
+    expect(toDatabaseQuery(parseDatabaseQuery({ q: 'a', from: 'islamicart' }, { sites }))).toEqual({ q: 'a', from: 'islamicart' })
   })
 
   it('writes back only what is set', () => {
@@ -139,11 +145,13 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     'catalogue.field.patron': 'Patron', 'catalogue.field.artist': 'Artist', 'catalogue.field.material': 'Material', 'catalogue.field.other': 'Other',
     'catalogue.pagination.go': 'Go', 'catalogue.results.itemsFound': 'Items found', 'catalogue.results.noResultsSearch': 'No items match your search.',
     'catalogue.results.more': 'More results', 'catalogue.results.openIn': 'Open in', 'site.database.epm': 'Include <i>Explore</i>',
+    'search.facet.site': 'Site', 'search.facet.allSites': 'All sites', 'search.facet.allTypes': 'All types', 'search.type.object': 'Object',
+    'search.type.monument': 'Monument', 'search.type.detail': 'Detail', 'search.results.backTo': 'Back to',
   }
   let n = 0
   const files = {
     'manifest.json': { languages: ['en', 'ar'], language_details: [{ code: 'en', name: 'English', locale: 'eng' }, { code: 'ar', name: 'Arabic', locale: 'ara' }] },
-    'sites.json': { sites: [{ slug: 'islamicart', origin: 'https://ia.example', name: 'Discover Islamic Art' }, { slug: 'search', origin: 'https://s.example', name: 'MWNF Search' }] },
+    'sites.json': { sites: [{ slug: 'islamicart', origin: 'https://ia.example', name: 'Discover Islamic Art' }, { slug: 'search', origin: 'https://s.example', name: 'MWNF Search' }], filter_sites: ['islamicart', 'gone'] },
     'filters/entities.json': { countries: [{ id: 'egy', count: 2, labels: { en: 'Egypt' } }], partners: [{ id: PARTNER, count: 4, labels: { en: 'Museum of Islamic Art' } }], dynasties: [{ id: DYN, count: 1, labels: { en: 'Mamluk' } }] },
     'filters/tags-en-keyword.json': { tags: [{ id: TAG, label: 'Arabesque', count: 5 }] },
   }
@@ -154,21 +162,21 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     vi.stubGlobal('fetch', vi.fn(async (url, init) => {
       if (init?.method === 'POST') {
         searches.push(JSON.parse(init.body))
-        return { ok: true, json: async () => ({ hits: [{ id: 'x', languages: ['en'], texts: { en: { name: 'Bowl', dates: ['1300'] } }, sites: [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
+        return { ok: true, json: async () => ({ hits: [{ id: 'x', type: 'object', picture: 'https://img.example/x.jpg', languages: ['en'], texts: { en: { name: '*Bowl* with birds', dates: ['1300'] } }, sites: [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
       }
       const file = Object.keys(files).find((f) => url.endsWith(`/${f}`))
       return file ? { ok: true, json: async () => files[file] } : { ok: false, status: 404 }
     }))
   }
 
-  async function mountAt(query) {
+  async function mountAt(query, props = { scope: IA_SCOPE }) {
     stubFetch()
     const i18n = createI18n({ locale: 'en', messages: { en: texts } })
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/database', component: { template: '<p />' } }, { path: '/objects/:id', component: { template: '<p />' } }] })
     await router.push({ path: '/database', query })
     await router.isReady()
     const wrapper = mount(StandaloneGlobalDatabaseSearch, {
-      props: { scope: IA_SCOPE, api: 'https://edge', dataUrl: `https://data.example/${++n}/` },
+      props: { ...props, api: 'https://edge', dataUrl: `https://data.example/${++n}/` },
       global: { plugins: [i18n, router] },
     })
     await settle(() => wrapper.find('.mwnf-gdb__country option + option').exists())
@@ -205,7 +213,30 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     })
     expect(wrapper.find('.mwnf-gdb__count').text()).toBe('Items found: 1')
     expect(wrapper.find('.mwnf-gdb__name').attributes('href')).toBe('/objects/x')
+    // A name keeps its Markdown as written; the result renders it (S11).
+    expect(wrapper.find('.mwnf-gdb__name').html()).toContain('<em>Bowl</em> with birds')
     expect(wrapper.find('.mwnf-gdb__links a').attributes('href')).toBe('https://s.example/#/item/x')
+    // A site's own search shows no type, no site filter, no picture and no way back.
+    expect(wrapper.find('.mwnf-gdb__type').exists()).toBe(false)
+    expect(wrapper.find('.mwnf-gdb__picture').exists()).toBe(false)
+  })
+
+  it('on the search site (no scope): the type and site filters, the way back, the type and the picture', async () => {
+    const { wrapper, router } = await mountAt({ q: 'bowl', from: 'islamicart', site: 'islamicart' }, { scope: {}, pictures: true })
+    await settle(() => wrapper.find('.mwnf-gdb__result').exists())
+    expect(wrapper.find('.mwnf-gdb__back a').attributes('href')).toBe('https://ia.example/#/')
+    expect(wrapper.find('.mwnf-gdb__back').text()).toBe('Back to Discover Islamic Art')
+    expect(wrapper.find('.mwnf-gdb__site').findAll('option').map((o) => o.text())).toEqual(['All sites', 'Discover Islamic Art'])
+    expect(wrapper.find('.mwnf-gdb__type').findAll('option').map((o) => o.text())).toEqual(['All types', 'Object', 'Monument', 'Detail'])
+    expect(wrapper.find('.mwnf-gdb__scope').exists()).toBe(false)
+    expect(searches[0].filter).toEqual(['sites.site = "islamicart"'])
+    expect(wrapper.find('.mwnf-gdb__type-name').text()).toBe('Object')
+    expect(wrapper.find('.mwnf-gdb__picture').attributes('src')).toBe('https://img.example/x.jpg')
+    expect(wrapper.find('.mwnf-gdb__name').attributes('href')).toBe('https://ia.example/#/objects/x')
+    await wrapper.find('.mwnf-gdb__type select').setValue('monument')
+    await wrapper.find('form').trigger('submit')
+    await settle(() => router.currentRoute.value.query.type)
+    expect(router.currentRoute.value.query).toEqual({ q: 'bowl', site: 'islamicart', type: 'monument', from: 'islamicart' })
   })
 
   it('offers the partners and the tags of a category as a type-ahead', async () => {

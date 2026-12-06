@@ -79,6 +79,7 @@ const list = (value) => (Array.isArray(value) ? value : typeof value === 'string
  *   country, partner, dynasty   one id each
  *   tags             tag ids, comma-separated
  *   site, type       the search site's site and type filters
+ *   from             the site a visitor came from (the search site's way back)
  *   all              "1": search all of MWNF, not only this site
  *   opt              a site's widenings, comma-separated keys
  *
@@ -102,6 +103,7 @@ export function parseDatabaseQuery(query = {}, { languages = [], sites, options 
   const searchlang = text(query.searchlang)
   const site = text(query.site)
   const type = text(query.type)
+  const from = text(query.from)
   const country = text(query.country)
   const partner = text(query.partner)
   const dynasty = text(query.dynasty)
@@ -112,6 +114,7 @@ export function parseDatabaseQuery(query = {}, { languages = [], sites, options 
     searchlang: LANGUAGE.test(searchlang) && languages.includes(searchlang) ? searchlang : '',
     site: SLUG.test(site) && (!sites || sites.has(site)) ? site : '',
     type: SEARCH_TYPES.includes(type) ? type : '',
+    from: SLUG.test(from) && (!sites || sites.has(from)) ? from : '',
     country: COUNTRY.test(country) ? country : '',
     partner: UUID.test(partner) ? partner : '',
     dynasty: UUID.test(dynasty) ? dynasty : '',
@@ -131,7 +134,7 @@ export function toDatabaseQuery(search) {
     if (row.field !== 'keyword') out[`in${suffix}`] = row.field
     if (i > 0 && row.op === 'OR') out[`op${suffix}`] = 'OR'
   })
-  for (const key of ['since', 'until', 'searchlang', 'site', 'type', 'country', 'partner', 'dynasty']) if (search[key]) out[key] = search[key]
+  for (const key of ['since', 'until', 'searchlang', 'site', 'type', 'from', 'country', 'partner', 'dynasty']) if (search[key]) out[key] = search[key]
   if (search.tags.length) out.tags = search.tags.join(',')
   if (search.all) out.all = '1'
   if (search.options.length) out.opt = search.options.join(',')

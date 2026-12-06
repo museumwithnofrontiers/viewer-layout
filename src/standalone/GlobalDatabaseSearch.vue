@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { mdInline, useI18n } from '@museumwnf/viewer-core'
 import {
-  DATABASE_FIELDS, DATABASE_FIELD_LABELS, GLOBAL_SEARCH_API, GLOBAL_SEARCH_DATA_URL, ROW_COUNT, TAG_CATEGORIES,
+  DATABASE_FIELDS, DATABASE_FIELD_LABELS, GLOBAL_SEARCH_API, GLOBAL_SEARCH_DATA_URL, ROW_COUNT, SEARCH_TYPES, TAG_CATEGORIES,
   isDatabaseSearch, labelOf, parseDatabaseQuery, resultLinks, resultTexts, searchDataFile, searchDatabase,
   sitesBySlug, suggest, tagListFile, toDatabaseQuery,
 } from '../search/globalDatabase.js'
@@ -23,8 +23,15 @@ import {
 //   scope: { site, subset?, options?: [{ key, label (a text key of the site), filter }] }
 //          without `site` (the search site) there is no scope and no switch
 //   pageSize: results per "More results"
+//   pictures: show each result's picture (the search site)
+//
+// Without a scope (the search site) the form also offers the type and the
+// site filters (sites.json's filter_sites), each result names its type, and
+// an address's `from` (the site the visitor came from) gives a link back.
+// Those use viewer-i18n's `search` texts, which the search bundle carries.
 const props = defineProps({
   scope: { type: Object, default: () => ({}) },
+  pictures: { type: Boolean, default: false },
   api: { type: String, default: GLOBAL_SEARCH_API },
   dataUrl: { type: String, default: GLOBAL_SEARCH_DATA_URL },
   pageSize: { type: Number, default: 20 },
@@ -36,6 +43,7 @@ const router = useRouter()
 
 const manifest = ref(null)
 const sites = ref(new Map())
+const filterSites = ref([])
 const entities = ref({ countries: [], partners: [], dynasties: [] })
 const status = ref('idle')
 const hits = ref([])
@@ -47,7 +55,15 @@ const languages = computed(() => manifest.value?.languages ?? [])
 const locales = computed(() => Object.fromEntries((manifest.value?.language_details ?? []).filter((l) => l.locale).map((l) => [l.code, l.locale])))
 const languageNames = computed(() => Object.fromEntries((manifest.value?.language_details ?? []).map((l) => [l.code, l.name])))
 const options = computed(() => (props.scope.options ?? []).filter((o) => o?.key && o.label && o.filter))
-const search = computed(() => parseDatabaseQuery(route.query, { languages: languages.value, options: options.value.map((o) => o.key) }))
+const search = computed(() => parseDatabaseQuery(route.query, {
+  languages: languages.value, sites: manifest.value ? sites.value : undefined, options: options.value.map((o) => o.key),
+}))
+const unscoped = computed(() => !props.scope.site)
+const typeLabels = { object: 'search.type.object', monument: 'search.type.monument', detail: 'search.type.detail' }
+const back = computed(() => {
+  const site = unscoped.value ? sites.value.get(search.value.from) : null
+  return site ? { name: site.name, href: `${site.origin}/#/` } : null
+})
 const fieldKeys = Object.keys(DATABASE_FIELDS)
 const rowLabels = ['catalogue.search.keywordOne', 'catalogue.search.keywordTwo', 'catalogue.search.keywordThree']
 const CATEGORY_LABELS = {
@@ -56,7 +72,7 @@ const CATEGORY_LABELS = {
 }
 
 // The form's own copy, sent to the address on Go.
-const form = reactive({ rows: [], since: '', until: '', searchlang: '', country: '', partner: '', dynasty: '', tags: [], all: false, options: [] })
+const form = reactive({ rows: [], since: '', until: '', searchlang: '', site: '', type: '', from: '', country: '', partner: '', dynasty: '', tags: [], all: false, options: [] })
 const chosenTags = ref(new Map())
 function fill(s) {
   Object.assign(form, { ...s, rows: s.rows.map((row) => ({ ...row })), tags: [...s.tags], options: [...s.options] })
@@ -113,6 +129,7 @@ async function start() {
     const [m, s, e] = await Promise.all(['manifest.json', 'sites.json', 'filters/entities.json'].map((file) => searchDataFile(props.dataUrl, file)))
     manifest.value = m
     sites.value = sitesBySlug(s)
+    filterSites.value = (Array.isArray(s?.filter_sites) ? s.filter_sites : []).filter((slug) => sites.value.has(slug)).map((slug) => sites.value.get(slug))
     entities.value = { countries: e.countries ?? [], partners: e.partners ?? [], dynasties: e.dynasties ?? [] }
     loadTags()
   } catch {
@@ -156,6 +173,8 @@ function reset() {
 const results = computed(() => hits.value.map((hit) => ({
   id: hit.id,
   texts: resultTexts(hit, locale.value),
+  type: typeLabels[hit.type] ?? '',
+  picture: props.pictures && typeof hit.picture === 'string' && hit.picture.startsWith('https://') ? hit.picture : '',
   links: resultLinks(hit, sites.value, props.scope.site),
 })))
 const more = computed(() => status.value === 'done' && hits.value.length < total.value)
@@ -163,6 +182,7 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
 
 <template>
   <section class="mwnf-gdb">
+    <p v-if="back" class="mwnf-gdb__back"><a :href="back.href">{{ t('search.results.backTo') }} {{ back.name }}</a></p>
     <form class="mwnf-gdb__form" @submit.prevent="go">
       <fieldset class="mwnf-gdb__rows">
         <div v-for="(row, index) in form.rows.slice(0, ROW_COUNT)" :key="index" class="mwnf-gdb__row">
@@ -194,6 +214,22 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
             <option v-for="code in languages" :key="code" :value="code">{{ languageNames[code] ?? code }}</option>
           </select>
         </label>
+        <template v-if="unscoped">
+          <label class="mwnf-gdb__type">
+            <span>{{ t('catalogue.facet.type') }}</span>
+            <select v-model="form.type">
+              <option value="">{{ t('search.facet.allTypes') }}</option>
+              <option v-for="type in SEARCH_TYPES" :key="type" :value="type">{{ t(typeLabels[type]) }}</option>
+            </select>
+          </label>
+          <label class="mwnf-gdb__site">
+            <span>{{ t('search.facet.site') }}</span>
+            <select v-model="form.site">
+              <option value="">{{ t('search.facet.allSites') }}</option>
+              <option v-for="site in filterSites" :key="site.slug" :value="site.slug">{{ site.name }}</option>
+            </select>
+          </label>
+        </template>
         <label class="mwnf-gdb__country">
           <span>{{ t('catalogue.facet.country') }}</span>
           <select v-model="form.country">
@@ -264,11 +300,14 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
       </p>
       <ol class="mwnf-gdb__results">
         <li v-for="result in results" :key="result.id" class="mwnf-gdb__result" :lang="result.texts.language">
+          <img v-if="result.picture" class="mwnf-gdb__picture" :src="result.picture" alt="" loading="lazy" />
           <component
             :is="result.links[0]?.route ? 'RouterLink' : result.links[0] ? 'a' : 'span'"
             class="mwnf-gdb__name"
             v-bind="result.links[0]?.route ? { to: result.links[0].route } : result.links[0] ? { href: result.links[0].href } : {}"
-          >{{ result.texts.name }}</component>
+            v-html="mdInline(result.texts.name)"
+          ></component>
+          <span v-if="unscoped && result.type" class="mwnf-gdb__type-name">{{ t(result.type) }}</span>
           <span v-if="result.texts.dates" class="mwnf-gdb__dates">{{ result.texts.dates }}</span>
           <span v-if="result.texts.partner" class="mwnf-gdb__partner-name">{{ result.texts.partner }}</span>
           <span v-if="result.texts.country" class="mwnf-gdb__country-name">{{ result.texts.country }}</span>
