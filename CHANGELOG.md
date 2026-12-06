@@ -1,3 +1,15 @@
+## 3.95.0 (2026-12-06)
+
+DXA exhibitions pass 6: an exhibition's legacy redirects and facets read the site's own fixed list of old addresses, as the galleries' do (3.89.0, 3.94.0). Additive: a site without the list redirects as before.
+
+### Added
+
+- **`exhibitionConfig({ legacyPaths })`**: an exhibition's own fixed list of its legacy addresses (`{ items: { <uid path>: id }, partners: { <country>/<legacy id>: id }, tags: { <legacy tag id>: id } }`), written once from the package. Given, the `/database-item`, `/partner`, `/partner-objects`, `/institution` and `/institution-monuments` redirects look an address up there only (`fixedItemId`, `fixedPartnerId`), and an address it doesn't list is not found; the records' legacy keys are not read. It is not a runtime option (no unknown-option warning, nothing in `config.exhibition`). The config carries it as `legacyPaths` (`null` without one): viewer-core 2.33.0's exhibition facets read its `tags` so an old search link (`?type=42`) still filters.
+
+### Changed
+
+- **`describeExhibitionSmoke` reads the item's own `notice`**: the Explore-partner notice check uses the item's boolean `notice` when the package ships it, else `noticeProjects`, which now defaults to `[]` so a site may omit it.
+
 ## 3.94.0 (2026-12-05)
 
 ### Added

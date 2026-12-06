@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { exhibitionConfig, galleryConfig, standardRoutes } from '../src/dxa/index.js'
 import * as content from '../src/content/index.js'
 import * as views from '../src/views/index.js'
@@ -195,6 +195,40 @@ describe('exhibitionConfig', () => {
       timeline: 'site',
       hiddenPartners: ['partner-1'],
     })
+  })
+
+  it("resolves legacy addresses from the site's fixed list alone when it gives one, and carries it (pass 6)", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const legacyPaths = {
+      items: { 'mwnf3/objects/epm/eg/mus01/5': 'item-1' },
+      partners: { 'eg/Mus01': 'partner-1', 'eg/Mon02': 'partner-2' },
+      tags: { 42: 'tag-1' },
+    }
+    const fixed = exhibitionConfig({
+      datasetPackage: '@museumwnf/water-in-islam-data', siteName: 'Water in Islam', origin: 'https://example.org/water-in-islam',
+      legacyPaths,
+    })
+    // Not a runtime value: no unknown-option warning, nothing in `exhibition`.
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+    expect(fixed.exhibition).toEqual({})
+    expect(fixed.legacyPaths).toBe(legacyPaths)
+    expect(config.legacyPaths).toBeNull()
+    const route = Object.fromEntries(fixed.legacyRoutes.map((r) => [r.path.split('/')[1], r]))
+    expect(await route['database-item'].resolve({ uid: 'mwnf3/objects/EPM/eg/Mus01/5' })).toEqual({ name: 'item', params: { id: 'item-1' } })
+    expect(await route['database-item'].resolve({ uid: 'mwnf3/objects/EPM/eg/Mus01/6' })).toBeNull()
+    expect(await route.partner.resolve({ country: 'eg', id: 'Mus01' })).toEqual({ name: 'partner', params: { id: 'partner-1' } })
+    expect(await route.partner.resolve({ country: 'eg', id: 'Mus99' })).toBeNull()
+    expect(await route['partner-objects'].resolve({ country: 'eg', id: 'Mus01', page: '3' }))
+      .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: { page: '3' } })
+    expect(await route['partner-objects'].resolve({ country: 'eg', id: 'Mus01', page: '1' }))
+      .toEqual({ name: 'partner-objects', params: { id: 'partner-1' }, query: {} })
+    expect(await route['partner-objects'].resolve({ country: 'eg', id: 'Mus99', page: '1' })).toBeNull()
+    expect(await route.institution.resolve({ country: 'eg', id: 'Mon02' })).toEqual({ name: 'institution', params: { id: 'partner-2' } })
+    expect(await route.institution.resolve({ country: 'eg', id: 'Mon99' })).toBeNull()
+    expect(await route['institution-monuments'].resolve({ country: 'eg', id: 'Mon02', page: '2' }))
+      .toEqual({ name: 'institution-monuments', params: { id: 'partner-2' }, query: { page: '2' } })
+    expect(await route['institution-monuments'].resolve({ country: 'eg', id: 'Mon99', page: '2' })).toBeNull()
   })
 
   it("names categories 3 and 4 as the site's locale does, else by the category's own name", () => {
