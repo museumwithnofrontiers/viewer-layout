@@ -15,7 +15,7 @@ const virtual = (overrides = {}) => ({
   exhibition: titled('mw', { en: 'The Muslim West', fr: 'L’Occident musulman' }),
   theme: titled('t6', { en: 'Settlements and Domestic Life', fr: 'Habitat et vie domestique' }),
   subtheme: null,
-  legacy_order: [27],
+  order: 27,
   ...overrides,
 })
 
@@ -27,7 +27,7 @@ const online = (exhibition, theme, subtheme, itemId, path) => ({
   exhibition,
   theme,
   subtheme,
-  legacy_order: [itemId],
+  order: itemId,
 })
 
 const table = titled('tis', { en: 'The Table Is Set' })
@@ -59,7 +59,7 @@ describe('galleryExhibitionSections', () => {
     expect(section.links.every((link) => link.external)).toBe(true)
   })
 
-  it("lists the online exhibitions' sub-themes by title, leaving out the article, then by legacy's item id", () => {
+  it("lists the online exhibitions' sub-themes by title, leaving out the article, then by the package's order", () => {
     const record = {
       exhibition_references: [
         online(table, titled('soc', { en: 'Social Life' }), titled('sym', { en: 'Food Symbolism' }), 12, '/theme/2/1/12'),
@@ -142,8 +142,8 @@ describe('galleryReferenceHref', () => {
     expect(galleryReferenceHref({ site: 'glass', url: 'https://example.org/glass/#/' }, record)).toBe(siblingSiteUrl('glass', '/item/item-1'))
   })
 
-  it('builds the address from the site slug for an older package, else takes the legacy host', () => {
+  it('builds the address from the site slug for an older package, and never reads a legacy host', () => {
     expect(galleryReferenceHref({ site: 'glass' }, record)).toBe(siblingSiteUrl('glass', '/item/item-1'))
-    expect(galleryReferenceHref({ legacy_host: 'https://sister.example.org' }, record)).toBe('https://sister.example.org')
+    expect(galleryReferenceHref({ legacy_host: 'https://sister.example.org' }, record)).toBeNull()
   })
 })

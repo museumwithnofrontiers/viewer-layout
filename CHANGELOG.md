@@ -1,3 +1,12 @@
+## 3.98.0 (2026-12-06)
+
+DXA galleries pass 8: the galleries' "On display in" lists read no legacy order or legacy host.
+
+### Changed
+
+- **`galleryExhibitionSections`** breaks a tie by the reference's `order` only; an older package's `legacy_order` is no longer read.
+- **`galleryReferenceHref`** links to `item_url`, else the site slug's address; it never falls back to `legacy_host` (every gallery package ships `item_url` and `site` on every reference).
+
 ## 3.97.0 (2026-12-06)
 
 Search pass 8: the database search component renders a name as written (S11) and carries what the search site needs, so the search site can use it (S10). Additive: a site that passes a scope sees no change but the rendered name.
