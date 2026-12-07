@@ -1,3 +1,11 @@
+## 3.103.0 (2026-12-07)
+
+Pass 12 (LK/V14): works with viewer-core 3.
+
+### Changed
+
+- **Peer range** `@museumwnf/viewer-core`: `^2.24.0 || ^3.0.0`. viewer-core 3.0.0 removes `useLegacySearch` and the `legacyRecordId` export, neither of which the layout uses; `collate` is unchanged. The tests run against 3.0.0.
+
 ## 3.102.0 (2026-12-07)
 
 Pass 12: the galleries draw their banners and sibling tiles from the family's own table.
