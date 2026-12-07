@@ -298,6 +298,62 @@ export async function searchDatabase(api, search, { offset = 0, limit = 20, scop
 }
 
 /**
+ * The most values the index returns for one facet (Meilisearch's
+ * `maxValuesPerFacet`, left at its default by the items index's settings). A
+ * facet returning this many may have been cut short.
+ */
+export const FACET_LIMIT = 100
+
+const SITE_FACETS = { countries: 'country_id', partners: 'partner_id', dynasties: 'dynasty_ids', tags: 'tag_ids' }
+
+/**
+ * The filter values a site's own records carry (search pass 10, S13): for
+ * each of countries, partners, dynasties and tags, a Map of id → how many of
+ * the site's items have it, from the items whose `sites` name the site (the
+ * search payload's site slugs). A list the index may have cut short (as many
+ * values as FACET_LIMIT) is null: the caller then offers the whole list, as
+ * before. Null for all four when the request fails.
+ *
+ * @param {string} api the edge's address
+ * @param {string} site a site slug
+ * @param {{ fetch?: typeof fetch, signal?: AbortSignal }} [options]
+ * @returns {Promise<{ countries: Map<string, number> | null, partners: Map<string, number> | null, dynasties: Map<string, number> | null, tags: Map<string, number> | null }>}
+ */
+export async function siteFilterValues(api, site, options = {}) {
+  const none = Object.fromEntries(Object.keys(SITE_FACETS).map((key) => [key, null]))
+  if (!SLUG.test(site ?? '')) return none
+  let result
+  try {
+    result = await post(api, { q: '', limit: 0, filter: [`sites.site = "${site}"`], facets: Object.values(SITE_FACETS) }, options)
+  } catch {
+    return none
+  }
+  const distribution = result?.facetDistribution
+  if (!distribution || typeof distribution !== 'object') return none
+  return Object.fromEntries(Object.entries(SITE_FACETS).map(([key, attribute]) => {
+    const values = distribution[attribute]
+    if (!values || typeof values !== 'object') return [key, null]
+    const entries = Object.entries(values).filter(([, count]) => Number(count) > 0)
+    return [key, entries.length >= FACET_LIMIT ? null : new Map(entries.map(([id, count]) => [id, Number(count)]))]
+  }))
+}
+
+/**
+ * A filter list narrowed to a site's own values (`siteFilterValues`), each
+ * entry counting the site's items; the list as it is when the values are
+ * unknown (null).
+ *
+ * @template {{ id: string, count?: number }} T
+ * @param {T[]} list
+ * @param {Map<string, number> | null} values
+ * @returns {T[]}
+ */
+export function narrowToSite(list, values) {
+  if (!values) return list
+  return list.filter((entry) => values.has(entry.id)).map((entry) => ({ ...entry, count: values.get(entry.id) }))
+}
+
+/**
  * What a result shows in a language: the whole record in that language when
  * it has a name there, else in English, else in the first language that has
  * one (the platform's runtime fallback; the package chooses nothing).

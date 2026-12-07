@@ -1,3 +1,21 @@
+## 3.100.0 (2026-12-07)
+
+Pass 10: the database search takes a site's no-country rule (S2) and offers the site's own filter values (S13); the galleries' legacy redirects decode nothing from the package (N14).
+
+### Added
+
+- **`StandaloneGlobalDatabaseSearch`'s `namesCountry`** (S2): `(hit) => boolean`, a site's own rule for whether a result names its country; a result it answers false for shows no country. Islamic Art passes its Jerusalem rule (`src/no-country.json`), where legacy named no country. Without it every result names its country, as before.
+- **Scoped filter values** (S13): a scoped site's form (`scope.site`) offers only the countries, partners, dynasties and tags its own records carry — the items whose `sites` name the site, read from the index's facets (`siteFilterValues`, `narrowToSite`, new exports of `search/globalDatabase.js`), with the site's counts. The dynasty filter is left out when the site's records have none. Ticking "search all MWNF" offers the whole lists again. A list the index may have cut short (`FACET_LIMIT`, Meilisearch's default 100 values per facet) stays whole, as before: today Sharing History's partners and every site's tags.
+
+### Changed
+
+- **`galleryConfig`**'s legacy item, partner and partner-objects redirects read the site's `legacyPaths` only (N14). Without it no legacy address resolves; the gallery data layer's `itemFromUidPath` / `partnerFromKey` / `loadLegacyPaths` (`legacy_paths.json`) are no longer called, and `dxa/gallery/data.js` no longer re-exports them (viewer-core 2.39.0 removes them). Every gallery site passes `legacyPaths`; the template has no legacy addresses.
+
+### Tests
+
+- The exhibition RelatedContent draws every entry with no `legacy_id` (inventory-app #2978): it keys an entry by its place in its category.
+- The gallery item sheet's "Overall MWNF Database" link is checked against viewer-core's `mwnfLinks.overallDatabase` (the global search from viewer-core 2.39.0, pass 10 OD), not a fixed legacy address.
+
 ## 3.99.0 (2026-12-06)
 
 DXA exhibitions pass 8 (E1): the exhibitions' legacy redirects read only the site's fixed list.

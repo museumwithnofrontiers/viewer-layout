@@ -1,10 +1,9 @@
 import {
-  languageLabels, LEGACY_SITES, loadEntities, mwnfLinks, offeredLanguages, useDataPackage,
+  languageLabels, LEGACY_SITES, mwnfLinks, offeredLanguages, useDataPackage,
 } from '@museumwnf/viewer-core'
 import { romanFor } from '@museumwnf/viewer-core/dxa'
 import GalleryShell from './gallery/Shell.vue'
 import ExhibitionShell from './exhibition/Shell.vue'
-import { itemFromUidPath, loadLegacyPaths, partnerFromKey } from './gallery/data.js'
 import { hasTimeline } from './exhibition/data.js'
 import { standardRoutes } from './routes.js'
 import { mwnfSocialLinks } from '../sections/socialLinks.js'
@@ -117,8 +116,9 @@ export function fixedPartnerId(legacyPaths, country, legacyId) {
  * logo strip (README, "Site chrome"). `legacyPaths` is the site's own fixed
  * list of legacy addresses (`{ items: { <legacy uid path>: id }, partners:
  * { <country>/<legacy id>: id } }`, written once from the package's
- * `legacy_paths.json`): given, the legacy routes look an address up there
- * only, and an address it doesn't list is not found.
+ * `legacy_paths.json`): the legacy routes look an address up there only, and
+ * an address it doesn't list is not found. Without it (a new gallery, which
+ * has no legacy addresses), no legacy address resolves (pass 10, N14).
  */
 export function galleryConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, chrome = {}, homeLogos = [],
@@ -207,40 +207,24 @@ export function galleryConfig({
     legacyRoutes: [
       {
         path: '/database-item/:uid(.*)/:language',
-        async resolve({ uid }) {
-          if (legacyPaths) {
-            const id = fixedItemId(legacyPaths, uid)
-            return id ? { name: 'item', params: { id } } : null
-          }
-          await Promise.all([loadEntities(['items']), loadLegacyPaths?.()])
-          const item = itemFromUidPath(uid)
-          return item ? { name: 'item', params: { id: item.id } } : null
+        resolve({ uid }) {
+          const id = fixedItemId(legacyPaths ?? {}, uid)
+          return id ? { name: 'item', params: { id } } : null
         },
       },
       {
         path: '/partner/:country/:id/:language',
-        async resolve({ country, id }) {
-          if (legacyPaths) {
-            const partnerId = fixedPartnerId(legacyPaths, country, id)
-            return partnerId ? { name: 'partner', params: { id: partnerId } } : null
-          }
-          await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
-          const partner = partnerFromKey(country, id)
-          return partner ? { name: 'partner', params: { id: partner.id } } : null
+        resolve({ country, id }) {
+          const partnerId = fixedPartnerId(legacyPaths ?? {}, country, id)
+          return partnerId ? { name: 'partner', params: { id: partnerId } } : null
         },
       },
       {
         path: '/partner-objects/:country/:id/:page',
-        async resolve({ country, id, page }) {
+        resolve({ country, id, page }) {
           const query = Number(page) > 1 ? { page } : {}
-          if (legacyPaths) {
-            const partnerId = fixedPartnerId(legacyPaths, country, id)
-            return partnerId ? { name: 'partner-objects', params: { id: partnerId }, query } : null
-          }
-          await Promise.all([loadEntities(['partners']), loadLegacyPaths?.()])
-          const partner = partnerFromKey(country, id)
-          if (!partner) return null
-          return { name: 'partner-objects', params: { id: partner.id }, query }
+          const partnerId = fixedPartnerId(legacyPaths ?? {}, country, id)
+          return partnerId ? { name: 'partner-objects', params: { id: partnerId }, query } : null
         },
       },
       { path: '/timeline-gallery/:country/:start/:end/:page', resolve: timelineGalleryRedirect },

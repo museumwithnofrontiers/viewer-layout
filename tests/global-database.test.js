@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import {
   DATABASE_FIELDS, databaseFilter, fieldAttributes, foldText, isDatabaseSearch, labelOf, parseDatabaseQuery, resultLinks, resultTexts,
-  searchDatabase, sitesBySlug, suggest, tagListFile, toDatabaseQuery,
+  FACET_LIMIT, narrowToSite, searchDatabase, siteFilterValues, sitesBySlug, suggest, tagListFile, toDatabaseQuery,
 } from '../src/index.js'
 import { StandaloneGlobalDatabaseSearch } from '../src/standalone/index.js'
 import { layoutTexts } from './helpers.js'
@@ -131,6 +131,35 @@ describe('results and type-ahead', () => {
   })
 })
 
+describe('siteFilterValues and narrowToSite (pass 10, S13)', () => {
+  const response = (body) => ({ ok: true, json: async () => body })
+
+  it("reads the site's own values from the index's facets, a list it may have cut short as unknown", async () => {
+    const many = Object.fromEntries(Array.from({ length: FACET_LIMIT }, (_, i) => [`p${i}`, 1]))
+    const fetch = vi.fn(async () => response({ hits: [], facetDistribution: { country_id: { egy: 3, pse: 0 }, dynasty_ids: {}, partner_id: many } }))
+    const values = await siteFilterValues('https://edge', 'sharinghistory', { fetch })
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ q: '', limit: 0, filter: ['sites.site = "sharinghistory"'], facets: ['country_id', 'partner_id', 'dynasty_ids', 'tag_ids'] })
+    expect(values.countries).toEqual(new Map([['egy', 3]]))
+    expect(values.dynasties).toEqual(new Map())
+    expect(values.partners).toBeNull()
+    expect(values.tags).toBeNull()
+  })
+
+  it('knows nothing for a bad slug or a failed request', async () => {
+    const none = { countries: null, partners: null, dynasties: null, tags: null }
+    const fetch = vi.fn(async () => ({ ok: false, status: 503 }))
+    expect(await siteFilterValues('https://edge', 'Bad Slug"', { fetch })).toEqual(none)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(await siteFilterValues('https://edge', 'islamicart', { fetch })).toEqual(none)
+  })
+
+  it("narrows a list to the site's values with the site's counts, and keeps it whole when they are unknown", () => {
+    const list = [{ id: 'egy', count: 9 }, { id: 'pse', count: 4 }]
+    expect(narrowToSite(list, new Map([['egy', 3]]))).toEqual([{ id: 'egy', count: 3 }])
+    expect(narrowToSite(list, null)).toBe(list)
+  })
+})
+
 describe('StandaloneGlobalDatabaseSearch', () => {
   const texts = {
     ...layoutTexts,
@@ -156,13 +185,22 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     'filters/tags-en-keyword.json': { tags: [{ id: TAG, label: 'Arabesque', count: 5 }] },
   }
   const searches = []
+  // The site's own filter values the edge answers (search pass 10, S13): none
+  // by default, so the whole lists are offered.
+  const facetRequests = []
+  let facetAnswer = {}
 
   function stubFetch() {
     searches.length = 0
+    facetRequests.length = 0
     vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      if (init?.method === 'POST' && JSON.parse(init.body).facets) {
+        facetRequests.push(JSON.parse(init.body))
+        return { ok: true, json: async () => facetAnswer }
+      }
       if (init?.method === 'POST') {
         searches.push(JSON.parse(init.body))
-        return { ok: true, json: async () => ({ hits: [{ id: 'x', type: 'object', picture: 'https://img.example/x.jpg', languages: ['en'], texts: { en: { name: '*Bowl* with birds', dates: ['1300'] } }, sites: [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
+        return { ok: true, json: async () => ({ hits: [{ id: 'x', type: 'object', picture: 'https://img.example/x.jpg', languages: ['en'], texts: { en: { name: '*Bowl* with birds', dates: ['1300'], country: 'Palestine' } }, sites: [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
       }
       const file = Object.keys(files).find((f) => url.endsWith(`/${f}`))
       return file ? { ok: true, json: async () => files[file] } : { ok: false, status: 404 }
@@ -183,7 +221,56 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     return { wrapper, router }
   }
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    facetAnswer = {}
+  })
+
+  it("offers only the site's own countries, dynasties and tags, the whole lists once all of MWNF is ticked (pass 10, S13)", async () => {
+    const entities = files['filters/entities.json']
+    const TAG2 = 'f2222222-2222-5222-8222-222222222222'
+    files['filters/entities.json'] = { ...entities, countries: [...entities.countries, { id: 'pse', count: 9, labels: { en: 'Palestine' } }] }
+    files['filters/tags-en-keyword.json'] = { tags: [{ id: TAG, label: 'Arabesque', count: 5 }, { id: TAG2, label: 'Arabic script', count: 7 }] }
+    facetAnswer = { hits: [], facetDistribution: { country_id: { pse: 3 }, dynasty_ids: {}, partner_id: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`p${i}`, 1])), tag_ids: { [TAG2]: 2 } } }
+    try {
+      const { wrapper } = await mountAt({}, { scope: { site: 'sharinghistory' } })
+      await settle(() => wrapper.find('.mwnf-gdb__country').findAll('option').length === 2 && !wrapper.find('.mwnf-gdb__dynasty').exists())
+      expect(facetRequests[0]).toEqual({ q: '', limit: 0, filter: ['sites.site = "sharinghistory"'], facets: ['country_id', 'partner_id', 'dynasty_ids', 'tag_ids'] })
+      expect(wrapper.find('.mwnf-gdb__country').findAll('option').map((o) => o.text())).toEqual(['Any', 'Palestine'])
+      // No dynasty among the site's records: no dynasty filter.
+      expect(wrapper.find('.mwnf-gdb__dynasty').exists()).toBe(false)
+      // A list the index may have cut short (100 values) stays whole.
+      await wrapper.find('.mwnf-gdb__partner input').setValue('islamic')
+      expect(wrapper.find('.mwnf-gdb__partner .mwnf-gdb__suggestions').text()).toBe('Museum of Islamic Art (4)')
+      // A tag the site's records lack is not suggested; the count is the site's.
+      await settle(() => wrapper.find('.mwnf-gdb__tags input[type=search]').exists())
+      await wrapper.find('.mwnf-gdb__tags input[type=search]').setValue('arab')
+      await settle(() => wrapper.find('.mwnf-gdb__tags .mwnf-gdb__suggestions').exists())
+      expect(wrapper.find('.mwnf-gdb__tags .mwnf-gdb__suggestions').text()).toBe('Arabic script (2)')
+      await wrapper.find('.mwnf-gdb__all input').setValue(true)
+      expect(wrapper.find('.mwnf-gdb__country').findAll('option').map((o) => o.text())).toEqual(['Any', 'Egypt', 'Palestine'])
+      expect(wrapper.find('.mwnf-gdb__dynasty').findAll('option').map((o) => o.text())).toEqual(['Any', 'Mamluk'])
+    } finally {
+      files['filters/entities.json'] = entities
+      files['filters/tags-en-keyword.json'] = { tags: [{ id: TAG, label: 'Arabesque', count: 5 }] }
+    }
+  })
+
+  it("leaves a result's country out where the site's own rule names none (pass 10, S2)", async () => {
+    const shown = await mountAt({ q: 'bowl' })
+    await settle(() => shown.wrapper.find('.mwnf-gdb__result').exists())
+    expect(shown.wrapper.find('.mwnf-gdb__country-name').text()).toBe('Palestine')
+    const seen = []
+    const namesCountry = (hit) => {
+      seen.push(hit.id)
+      return hit.id !== 'x'
+    }
+    const hidden = await mountAt({ q: 'bowl' }, { scope: IA_SCOPE, namesCountry })
+    await settle(() => hidden.wrapper.find('.mwnf-gdb__result').exists())
+    expect(hidden.wrapper.find('.mwnf-gdb__name').text()).toBe('Bowl with birds')
+    expect(hidden.wrapper.find('.mwnf-gdb__country-name').exists()).toBe(false)
+    expect(seen).toContain('x')
+  })
 
   it("draws legacy's rows, the filters from the search site's files, the site's widening and the all-MWNF switch", async () => {
     const { wrapper } = await mountAt({})

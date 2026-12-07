@@ -4,8 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { mdInline, useI18n } from '@museumwnf/viewer-core'
 import {
   DATABASE_FIELDS, DATABASE_FIELD_LABELS, GLOBAL_SEARCH_API, GLOBAL_SEARCH_DATA_URL, ROW_COUNT, SEARCH_TYPES, TAG_CATEGORIES,
-  isDatabaseSearch, labelOf, parseDatabaseQuery, resultLinks, resultTexts, searchDataFile, searchDatabase,
-  sitesBySlug, suggest, tagListFile, toDatabaseQuery,
+  isDatabaseSearch, labelOf, narrowToSite, parseDatabaseQuery, resultLinks, resultTexts, searchDataFile, searchDatabase,
+  siteFilterValues, sitesBySlug, suggest, tagListFile, toDatabaseQuery,
 } from '../search/globalDatabase.js'
 
 // The global database search (search pass 6, inventory-app ADR 005 point 12):
@@ -24,6 +24,14 @@ import {
 //          without `site` (the search site) there is no scope and no switch
 //   pageSize: results per "More results"
 //   pictures: show each result's picture (the search site)
+//   namesCountry: (hit) => boolean, a site's own rule for whether a result
+//          names its country (Islamic Art names none for its Jerusalem
+//          records, search pass 10, S2); every result names it without one
+//
+// A scoped site's form offers only the countries, partners, dynasties and tags
+// its own records carry (`siteFilterValues`, search pass 10, S13), the whole
+// lists again once "search all MWNF" is ticked. A list the index may have cut
+// short stays whole.
 //
 // Without a scope (the search site) the form also offers the type and the
 // site filters (sites.json's filter_sites), each result names its type, and
@@ -35,6 +43,7 @@ const props = defineProps({
   api: { type: String, default: GLOBAL_SEARCH_API },
   dataUrl: { type: String, default: GLOBAL_SEARCH_DATA_URL },
   pageSize: { type: Number, default: 20 },
+  namesCountry: { type: Function, default: null },
 })
 
 const { t, locale } = useI18n()
@@ -45,6 +54,8 @@ const manifest = ref(null)
 const sites = ref(new Map())
 const filterSites = ref([])
 const entities = ref({ countries: [], partners: [], dynasties: [] })
+// The site's own filter values (null: unknown, or the search site).
+const siteValues = ref(null)
 const status = ref('idle')
 const hits = ref([])
 const total = ref(0)
@@ -80,9 +91,11 @@ function fill(s) {
 watch(search, fill, { immediate: true })
 
 const byLabel = (language) => (a, b) => labelOf(a, language).localeCompare(labelOf(b, language), language)
-const countries = computed(() => [...entities.value.countries].sort(byLabel(locale.value)))
-const dynasties = computed(() => [...entities.value.dynasties].sort(byLabel(locale.value)))
-const partners = computed(() => entities.value.partners.map((p) => ({ id: p.id, label: labelOf(p, locale.value), count: p.count })))
+/** A filter list, narrowed to the site's own values unless all of MWNF is searched. */
+const offered = (list, key) => (form.all ? list : narrowToSite(list, siteValues.value?.[key] ?? null))
+const countries = computed(() => [...offered(entities.value.countries, 'countries')].sort(byLabel(locale.value)))
+const dynasties = computed(() => [...offered(entities.value.dynasties, 'dynasties')].sort(byLabel(locale.value)))
+const partners = computed(() => offered(entities.value.partners, 'partners').map((p) => ({ id: p.id, label: labelOf(p, locale.value), count: p.count })))
 
 // The partner type-ahead.
 const partnerText = ref('')
@@ -112,7 +125,7 @@ async function loadTags() {
   }
 }
 watch([category, locale], loadTags)
-const tagSuggestions = computed(() => suggest(tagList.value.filter((tag) => !form.tags.includes(tag.id)), tagText.value))
+const tagSuggestions = computed(() => suggest(offered(tagList.value, 'tags').filter((tag) => !form.tags.includes(tag.id)), tagText.value))
 function chooseTag(tag) {
   if (form.tags.length >= 10) return
   form.tags.push(tag.id)
@@ -132,6 +145,7 @@ async function start() {
     filterSites.value = (Array.isArray(s?.filter_sites) ? s.filter_sites : []).filter((slug) => sites.value.has(slug)).map((slug) => sites.value.get(slug))
     entities.value = { countries: e.countries ?? [], partners: e.partners ?? [], dynasties: e.dynasties ?? [] }
     loadTags()
+    if (props.scope.site) siteFilterValues(props.api, props.scope.site).then((values) => { siteValues.value = values })
   } catch {
     status.value = 'error'
   }
@@ -170,9 +184,14 @@ function reset() {
   router.push({ path: route.path, query: {} })
 }
 
+/** A result's texts, its country left out where the site's own rule names none. */
+function shownTexts(hit) {
+  const texts = resultTexts(hit, locale.value)
+  return props.namesCountry && !props.namesCountry(hit) ? { ...texts, country: '' } : texts
+}
 const results = computed(() => hits.value.map((hit) => ({
   id: hit.id,
-  texts: resultTexts(hit, locale.value),
+  texts: shownTexts(hit),
   type: typeLabels[hit.type] ?? '',
   picture: props.pictures && typeof hit.picture === 'string' && hit.picture.startsWith('https://') ? hit.picture : '',
   links: resultLinks(hit, sites.value, props.scope.site),
@@ -237,7 +256,7 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
             <option v-for="c in countries" :key="c.id" :value="c.id">{{ labelOf(c, locale) }}</option>
           </select>
         </label>
-        <label class="mwnf-gdb__dynasty">
+        <label v-if="dynasties.length || form.dynasty" class="mwnf-gdb__dynasty">
           <span>{{ t('catalogue.facet.periodDynasty') }}</span>
           <select v-model="form.dynasty">
             <option value="">{{ t('catalogue.facet.any') }}</option>
