@@ -254,6 +254,20 @@ describe('ExhibitionShell', () => {
       }
     })
 
+    it("captions a picture the site names without an item with the package's item (pass 12)", async () => {
+      siteConfig.chrome = chrome
+      siteConfig.exhibition = { banner: { image: 'chrome/thg/banner.jpg' } }
+      const before = exhibition.value.banner_item_id
+      exhibition.value.banner_item_id = 'item-dxa-1'
+      try {
+        const inner = await mountChrome(ExhibitionShell)
+        expect(inner.find('.mwnf-banner__image').attributes('src')).toBe('/site/assets/banner.jpg')
+        expect(inner.find('.mwnf-banner__caption').text()).toContain('Bowl')
+      } finally {
+        exhibition.value.banner_item_id = before
+      }
+    })
+
     it("words the notice in the site's locale, its pictures the site's files, and shows none when set to false", async () => {
       siteConfig.chrome = chrome
       siteConfig.exhibition = { popup: { body: 'missing.popup.body' } }

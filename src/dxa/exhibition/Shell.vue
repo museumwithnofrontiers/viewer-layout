@@ -45,27 +45,30 @@ const currentYear = new Date().getFullYear()
 // A site built from the inventory's own data names both pictures in its
 // config (`exhibitionConfig({ banner, home })`, inventory-app#2727): each
 // `{ image, item }`, the image a file under `theme/assets/` or an address,
-// else the item's own first picture, and the item whose sheet captions it. A
+// else the item's own first picture, and the item whose sheet captions it.
+// Without an `item` the package's item captions it (`banner_item_id`,
+// `homepage_item_id`: the collection's cover item, set in the panel). A
 // legacy site's package names them on the exhibition record, read when the
 // config is silent.
 const runtime = computed(() => siteConfig.exhibition ?? {})
-function ownPicture(choice) {
+function ownPicture(choice, packageItemId) {
   if (!choice) return null
+  const itemId = choice.item ?? packageItemId ?? null
   return {
-    image: chromeSource(siteConfig.chrome, choice.image) ?? itemById.value.get(choice.item)?.images?.[0]?.url ?? '',
-    itemId: choice.item ?? null,
+    image: chromeSource(siteConfig.chrome, choice.image) ?? itemById.value.get(itemId)?.images?.[0]?.url ?? '',
+    itemId,
   }
 }
 const homePicture = computed(() => (
   runtime.value.home !== undefined
-    ? ownPicture(runtime.value.home)
+    ? ownPicture(runtime.value.home, exhibition.value?.homepage_item_id)
     : (exhibition.value?.homepage_image_path
         ? { image: chromeImage(exhibition.value.homepage_image_path, 'hi_res'), itemId: exhibition.value?.homepage_item_id }
         : null)
 ))
 const bannerPicture = computed(() => (
   runtime.value.banner !== undefined
-    ? ownPicture(runtime.value.banner)
+    ? ownPicture(runtime.value.banner, exhibition.value?.banner_item_id)
     : { image: chromeImage(exhibition.value?.banner_image_path, 'hi_res'), itemId: exhibition.value?.banner_item_id }
 ))
 const homeImage = computed(() => (isHome.value ? homePicture.value?.image || null : null))

@@ -1,3 +1,15 @@
+## 3.101.0 (2026-12-07)
+
+Pass 12: an exhibition site may name its banner and home pictures without their items.
+
+### Changed
+
+- **`exhibitionConfig({ banner, home })`**: `item` is optional. Without it, the package's `banner_item_id` / `homepage_item_id` (the collection's cover item, set in the panel) captions the picture, and gives it when the site names no `image` either. The six DXA exhibitions move their banner, home picture and popup notice from the inventory's instance files into their own config this way (inventory-app pass 12, E2b/E3).
+
+### Tests
+
+- The exhibition shell captions a site's own banner with the package's item.
+
 ## 3.100.0 (2026-12-07)
 
 Pass 10: the database search takes a site's no-country rule (S2) and offers the site's own filter values (S13); the galleries' legacy redirects decode nothing from the package (N14).
