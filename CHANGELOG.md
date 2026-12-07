@@ -14,6 +14,7 @@ Pass 10: the database search takes a site's no-country rule (S2) and offers the 
 ### Tests
 
 - The exhibition RelatedContent draws every entry with no `legacy_id` (inventory-app #2978): it keys an entry by its place in its category.
+- The gallery item sheet's "Overall MWNF Database" link is checked against viewer-core's `mwnfLinks.overallDatabase` (the global search from viewer-core 2.39.0, pass 10 OD), not a fixed legacy address.
 
 ## 3.99.0 (2026-12-06)
 

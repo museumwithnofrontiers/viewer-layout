@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
-import { centuryPresets, collectionTreeFromThemes, loadEntities, useDataPackage } from '@museumwnf/viewer-core'
+import { centuryPresets, collectionTreeFromThemes, loadEntities, mwnfLinks, useDataPackage } from '@museumwnf/viewer-core'
 import {
   CatalogueResultsView, EssayView, HomeView, PartnerListView, RecordView, LinkListView, SearchFormView, TextPageView, TimelineResultsView,
 } from '../src/views/index.js'
@@ -854,7 +854,8 @@ describe('ItemDetailView', () => {
     const hrefs = links.map((a) => a.attributes('href'))
     expect(hrefs).toContain('https://islamicart.example.org/artistic-introduction')
     expect(hrefs).toContain('https://islamicart.example.org/database')
-    expect(hrefs).toContain('https://www.museumwnf.org/database_searchform.php')
+    // The overall MWNF Database: viewer-core's address (the global search from 2.39.0, pass 10 OD).
+    expect(hrefs).toContain(mwnfLinks.overallDatabase)
 
     expect(rel.text()).toContain('Sister Gallery')
     const galleryLink = rel.findAll('a').find((a) => a.text().includes('Sister Gallery'))
