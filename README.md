@@ -717,7 +717,9 @@ export default exhibitionConfig({
 
 - `home` and `banner`: `image` is a file under `theme/assets/` (through
   `chrome`) or an address; without one, the item's own first picture. The
-  item's sheet captions the banner.
+  item's sheet captions the banner. Without an `item`, the package's
+  (`banner_item_id`, `homepage_item_id`: the collection's cover item, set in
+  the panel) captions it (3.101.0).
 - `popup`: the notice shown once per visit; a picture in it is a file under
   `theme/assets/`.
 - `timeline`: `'site'` for the exhibition's own chronology (its
