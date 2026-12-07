@@ -1,6 +1,6 @@
 ## 3.101.0 (2026-12-07)
 
-Pass 12: an exhibition site may name its banner and home pictures without their items.
+Pass 12: an exhibition site may name its banner and home pictures without their items; the galleries draw their banners and sibling tiles from the family's own table.
 
 ### Changed
 
