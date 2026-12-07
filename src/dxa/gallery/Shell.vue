@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
 import SiteShell from '../../components/SiteShell.vue'
 import { chromeSource } from '../../chrome.js'
+import { galleryBannerKey } from './chrome-table.js'
 import {
   chromeImage, defaultLang, english, gallery, galleryTitleIn, itemById, labelOf, manifest, tr,
 } from './data.js'
@@ -61,7 +62,10 @@ const headerTitle = computed(() => (isHome.value ? '' : override('headerTitle', 
 const bannerImage = computed(() => (
   overrides.value.bannerImage
     ? chromeSource(siteConfig.chrome, overrides.value.bannerImage)
-    : chromeImage(gallery.value?.banner_image_path, 'hi_res')
+    // The family's table by the gallery's site (pass 12, E2g), then a
+    // legacy package's own path.
+    : chromeSource(siteConfig.chrome, galleryBannerKey(gallery.value?.site))
+      ?? chromeImage(gallery.value?.banner_image_path, 'hi_res')
 ))
 const bannerCaption = computed(() => {
   if (overrides.value.bannerCaption) return overrides.value.bannerCaption

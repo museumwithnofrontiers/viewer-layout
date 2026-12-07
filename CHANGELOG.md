@@ -1,3 +1,15 @@
+## 3.102.0 (2026-12-07)
+
+Pass 12: the galleries draw their banners and sibling tiles from the family's own table.
+
+### Added
+
+- **The galleries' chrome table** (`src/dxa/gallery/chrome-table.js`, E2g): each gallery site's banner and the tile its siblings show it with, by the site's slug (the package's `site`), at the legacy folder every gallery site already keeps under `theme/assets/chrome/thematic_gallery/thg_galleries/<n>/`. The gallery shell's banner reads it after `galleryShell.bannerImage`, the home page's sibling tiles before the package's `image_path`; a package's own paths stay the fallback, so the inventory can stop shipping them.
+
+### Tests
+
+- The gallery shell draws its banner from the table by the gallery's site.
+
 ## 3.101.0 (2026-12-07)
 
 Pass 12: an exhibition site may name its banner and home pictures without their items.

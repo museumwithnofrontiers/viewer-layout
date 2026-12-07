@@ -4,6 +4,7 @@ import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import FeaturedPartners from '../FeaturedPartners.vue'
 import SiblingGalleries from '../SiblingGalleries.vue'
 import { chromeAsset, chromePicture } from '../../chrome.js'
+import { galleryTileKey } from './chrome-table.js'
 import { chromeImage, featuredPartners, pickSiblings, siblingUrl } from './data.js'
 
 // A gallery's home page: the banner is the shell's; under it, legacy stacked
@@ -34,7 +35,9 @@ const siblingRecords = computed(() =>
   siblings.value.map((sibling) => ({
     id: sibling.id,
     name: sibling.names?.[locale.value] ?? sibling.names?.en ?? sibling.slug,
-    image: sibling.image_path ? chromeImage(sibling.image_path, 'zoom') : null,
+    // The family's table by the sibling's site (pass 12, E2g), then a legacy package's own path.
+    image: chromeAsset(siteConfig.chrome, galleryTileKey(sibling.site))
+      ?? (sibling.image_path ? chromeImage(sibling.image_path, 'zoom') : null),
     route: siblingUrl(sibling),
   })),
 )

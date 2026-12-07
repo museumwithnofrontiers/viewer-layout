@@ -7,6 +7,7 @@ import GalleryShell from '../../src/dxa/gallery/Shell.vue'
 import GalleryHome from '../../src/dxa/gallery/Home.vue'
 import ExhibitionShell from '../../src/dxa/exhibition/Shell.vue'
 import { gallery } from '../../src/dxa/gallery/data.js'
+import { galleryBannerKey, galleryTileKey } from '../../src/dxa/gallery/chrome-table.js'
 import { exhibition } from '../../src/dxa/exhibition/data.js'
 import { layoutTexts } from '../helpers.js'
 import { settle, sharedDxaTexts } from './helpers.js'
@@ -94,6 +95,23 @@ describe('GalleryShell', () => {
       expect(wrapper.find('.mwnf-banner__image').attributes('src')).toBe('/site/assets/banner.jpg')
       expect(wrapper.find('.mwnf-header__title').exists()).toBe(false)
     } finally {
+      delete gallery.value.banner_image_path
+    }
+  })
+
+  it("draws the banner from the family's table by the gallery's site, over the package's path (pass 12)", async () => {
+    siteConfig.chrome = { ...chrome, '../theme/assets/chrome/thematic_gallery/thg_galleries/11/banner.jpg': '/site/assets/ceramics.jpg' }
+    gallery.value.site = 'ceramics'
+    gallery.value.banner_image_path = 'thg/banner.jpg'
+    try {
+      const wrapper = await mountChrome(GalleryShell, { section: 'home' })
+      expect(wrapper.find('.mwnf-banner__image').attributes('src')).toBe('/site/assets/ceramics.jpg')
+      expect(galleryBannerKey('ceramics')).toBe('chrome/thematic_gallery/thg_galleries/11/banner.jpg')
+      expect(galleryTileKey('ceramics')).toBe('chrome/thematic_gallery/thg_galleries/11/1.jpg')
+      expect(galleryTileKey('no-such-gallery')).toBeNull()
+      expect(galleryBannerKey(undefined)).toBeNull()
+    } finally {
+      delete gallery.value.site
       delete gallery.value.banner_image_path
     }
   })
