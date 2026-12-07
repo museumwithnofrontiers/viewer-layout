@@ -6,9 +6,14 @@ Pass 12: an exhibition site may name its banner and home pictures without their 
 
 - **`exhibitionConfig({ banner, home })`**: `item` is optional. Without it, the package's `banner_item_id` / `homepage_item_id` (the collection's cover item, set in the panel) captions the picture, and gives it when the site names no `image` either. The six DXA exhibitions move their banner, home picture and popup notice from the inventory's instance files into their own config this way (inventory-app pass 12, E2b/E3).
 
+### Added
+
+- **The galleries' chrome table** (`src/dxa/gallery/chrome-table.js`, E2g): each gallery site's banner and the tile its siblings show it with, by the site's slug (the package's `site`), at the legacy folder every gallery site already keeps under `theme/assets/chrome/thematic_gallery/thg_galleries/<n>/`. The gallery shell's banner reads it after `galleryShell.bannerImage`, the home page's sibling tiles before the package's `image_path`; a package's own paths stay the fallback, so the inventory can stop shipping them.
+
 ### Tests
 
 - The exhibition shell captions a site's own banner with the package's item.
+- The gallery shell draws its banner from the table by the gallery's site.
 
 ## 3.100.0 (2026-12-07)
 
