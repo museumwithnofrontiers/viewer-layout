@@ -1,3 +1,13 @@
+## 3.104.0 (2026-12-08)
+
+V5/OA3: works with viewer-core 4, which no longer rewrites drawn links at run time.
+
+### Changed
+
+- **Peer range** `@museumwnf/viewer-core`: `^2.24.0 || ^3.0.0 || ^4.0.0`. The tests run against 4.0.0.
+- **All galleries** (the DXA gallery menu) and **See more galleries** (a gallery's home) link to the galleries hub's route (`${mwnfLinks.galleries}/#/list/1`, `/#/list`): viewer-core 4's `mwnfLinks.galleries` is the new hub, and nothing rewrites the old path any more.
+- **The related database's name** on an item sheet is matched on the product sites `mwnfLinks` names, so the new addresses the exporters write (`…/islamicart/#/database`) show Discover Islamic Art, Baroque Art or Sharing History again instead of the project's name.
+
 ## 3.103.0 (2026-12-07)
 
 Pass 12 (LK/V14): works with viewer-core 3.

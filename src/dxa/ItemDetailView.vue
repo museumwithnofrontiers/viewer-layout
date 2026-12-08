@@ -123,20 +123,18 @@ const relatedDatabaseUrl = (record) => projects.links(record.project_id)?.relate
 // Legacy named the database it linked to, not the record's project: an
 // Explore Islamic Art Collections record searched "Discover Islamic Art"
 // (dxa-client/exhibitions-client DatabaseItem.vue). The database is the site
-// at the address; a site legacy did not name keeps the project's name.
-const DATABASE_NAMES = {
-  'islamicart.museumwnf.org': 'core.project.islamicArt',
-  'baroqueart.museumwnf.org': 'core.project.baroqueArt',
-  'sharinghistory.museumwnf.org': 'core.project.sharingHistory',
-}
+// at the address: one of the product sites `mwnfLinks` names (the new
+// sites from viewer-core 4, as the exporters write them, V5/OA3); a site
+// legacy did not name keeps the project's name.
+const DATABASE_NAMES = [
+  [mwnfLinks.islamicArt, 'core.project.islamicArt'],
+  [mwnfLinks.baroqueArt, 'core.project.baroqueArt'],
+  [mwnfLinks.sharingHistory, 'core.project.sharingHistory'],
+]
 function relatedDatabaseName(record) {
-  try {
-    const key = DATABASE_NAMES[new URL(relatedDatabaseUrl(record)).host]
-    if (key) return t(key)
-  } catch {
-    // not an address: the project's name below
-  }
-  return projects.label(record.project_id)
+  const href = String(relatedDatabaseUrl(record) ?? '')
+  const named = DATABASE_NAMES.find(([site]) => href === site || href.startsWith(`${site}/`))
+  return named ? t(named[1]) : projects.label(record.project_id)
 }
 
 // ── The source-database/collection block, and the notice ───────────────────
