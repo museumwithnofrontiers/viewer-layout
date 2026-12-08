@@ -874,6 +874,26 @@ describe('ItemDetailView', () => {
     printSpy.mockRestore()
   })
 
+  it('names the related database by the product site its address is on (the new sites the exporters write, V5/OA3)', async () => {
+    const project = useDataPackage().manifest.projects['p-isl']
+    const previous = project.related_database_url
+    const databaseLink = async () => {
+      const { wrapper } = await mountView(ItemDetailView, { props: { spec: sheetSpec, id: 'o1' }, route: '/objects/o1' })
+      await settle(() => wrapper.find('.mwnf-sheet-related').exists())
+      return wrapper.findAll('.mwnf-sheet-related a').find((a) => a.attributes('href') === project.related_database_url)
+    }
+    try {
+      // Legacy's name for the database, not the record's project.
+      project.related_database_url = `${mwnfLinks.islamicArt}/#/database`
+      expect((await databaseLink()).text()).toBe('↗ Discover Islamic Art')
+      // An address on no product site keeps the project's name.
+      project.related_database_url = 'https://islamicart.example.org/database'
+      expect((await databaseLink()).text()).toBe('↗ Discover Islamic Art (package)')
+    } finally {
+      project.related_database_url = previous
+    }
+  })
+
   it("never shows an outside reference's backward-compatibility key, even when its stub carries no project_id", async () => {
     const { wrapper } = await mountView(ItemDetailView, { props: { spec: sheetSpec, id: 'o4' }, route: '/objects/o4' })
     await settle(() => wrapper.find('.mwnf-sheet-related').exists())
