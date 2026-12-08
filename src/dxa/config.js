@@ -151,7 +151,7 @@ export function galleryConfig({
       ],
       headerLinks: [
         { label: 'core.nav.home', to: { name: 'home' } },
-        { label: 'gallery.nav.allGalleries', href: `${mwnfLinks.galleries}/list/1`, external: true },
+        { label: 'gallery.nav.allGalleries', href: `${mwnfLinks.galleries}/#/list/1`, external: true },
       ],
       footerLinks: [
         { label: 'core.footer.aboutMwnf', href: mwnfLinks.about, external: true },

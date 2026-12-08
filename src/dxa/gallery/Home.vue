@@ -61,7 +61,7 @@ const homeLogos = computed(() =>
     .filter((logo) => logo.image),
 )
 
-const seeMoreGalleriesHref = computed(() => `${links.value.galleries}/list`)
+const seeMoreGalleriesHref = computed(() => `${links.value.galleries}/#/list`)
 </script>
 
 <template>
