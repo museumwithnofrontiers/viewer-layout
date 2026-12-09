@@ -142,7 +142,7 @@ describe("Sharing History's mini-sites", () => {
     expect(subtheme[2].href).toBe('https://p/#/permanent-collection/results?exhibition=x&theme=t&chapter=s')
     // A record filter carries its short id (ADR 009).
     const real = sharinghistoryRelatedLinks({ parent: 'https://p', exhibitionId: '9fd48483-773e-56ef-a4ac-80ac9b4f89d0', furtherReading: {} })
-    expect(real.find((l) => l.key === 'gallery').href).toBe('https://p/#/permanent-collection/results?exhibition=9fd48483')
+    expect(real.find((l) => l.key === 'gallery').href).toBe('https://p/#/permanent-collection/results?exhibition=9b4f89d0')
   })
 
   it('declare their routes, legacy windows drawn bare, and their frame', () => {
