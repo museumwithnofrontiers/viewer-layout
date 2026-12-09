@@ -69,7 +69,8 @@ export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownText
     })
 
     it('declares the entities every route reads, and the section it belongs to', () => {
-      for (const route of config.extraViews) expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
+      // A redirect record (an address the 3.x mini-sites used) has no page.
+      for (const route of config.extraViews.filter((r) => !r.redirect)) expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
       expect(checkSectionMeta(config)).toEqual([])
     })
 
