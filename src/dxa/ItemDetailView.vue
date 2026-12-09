@@ -1,7 +1,8 @@
 <script setup>
 import { computed, useSlots } from 'vue'
 import {
-  NotFoundView, byId, loadEntities, mdInline, mdStrip, mwnfLinks, partnerView, useDataPackage, useI18n, useProjects, useSiteConfig,
+  NotFoundView, byId, loadEntities, mdInline, mdStrip, mwnfLinks, partnerView, useDataPackage, useI18n, useMyCollection, useProjects,
+  useSiteConfig,
 } from '@museumwnf/viewer-core'
 import DynastyList from '../content/DynastyList.vue'
 import GlossaryTool from '../content/GlossaryTool.vue'
@@ -83,6 +84,7 @@ const passthroughSlots = computed(() => Object.keys(slots).filter((name) => !OWN
 const exists = computed(() => !props.dataGetter || props.dataGetter(props.id) != null)
 
 const { t } = useI18n()
+const myCollection = useMyCollection()
 
 // The field labels in the DXA family's own wording ("Name of Object", "How
 // Object was obtained"): legacy's galleries and exhibitions read their
@@ -150,14 +152,18 @@ function beforeSheetInfo(record, ctx) {
   }
   // `addToCollectionLabel` is part of the same source-database/collection
   // block, not a block of its own — nothing here renders unless a site
-  // actually declares `spec.sourceDatabase`. The record's internal key
-  // (`backward_compatibility`) is never shown: it is the inventory's, not
-  // the visitor's.
-  const addToCollectionLabel = s && s.addToCollection !== false ? t(s.addToCollection?.label ?? 'record.action.addToCollection') : null
+  // actually declares `spec.sourceDatabase`. The link adds the record to My
+  // Collection (inventory-app #2427) and shows only when the site has turned
+  // it on (`features.myCollection`): it carries the site's slug, the record's
+  // inventory id and the sheet's language, nothing else. The record's
+  // internal key (`backward_compatibility`) is never shown or sent: it is the
+  // inventory's, not the visitor's.
+  const addToCollectionHref = s && s.addToCollection !== false ? myCollection.addUrl(record, ctx?.language) : null
+  const addToCollectionLabel = addToCollectionHref ? t(s.addToCollection?.label ?? 'record.action.addToCollection') : null
   const n = spec.value.notice === false ? null : spec.value.notice ?? null
   const notice = n && n.show(record, ctx) ? t(n.label) : null
   return {
-    source, addToCollectionLabel, notice,
+    source, addToCollectionLabel, addToCollectionHref, notice,
   }
 }
 
@@ -326,7 +332,7 @@ function printSheet() {
               <template v-if="info.source.name">{{ info.source.label }}: {{ info.source.name }}</template>
             </p>
             <p v-if="info.addToCollectionLabel" class="mwnf-sheet-source__collection">
-              <a :href="mwnfLinks.myCollection" target="_blank" rel="noopener">↗ {{ info.addToCollectionLabel }}</a>
+              <a :href="info.addToCollectionHref" target="_blank" rel="noopener">↗ {{ info.addToCollectionLabel }}</a>
             </p>
           </div>
           <div v-if="info?.notice" class="mwnf-sheet-notice">

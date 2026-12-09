@@ -1,3 +1,16 @@
+## 3.105.0 (2026-12-09)
+
+My Collection (inventory-app #2427): the item sheets' "Add to My Collection" link adds the record to the new My Collection site, on the sites that turn it on.
+
+### Added
+
+- **`galleryConfig({ myCollection })`** and **`exhibitionConfig({ myCollection })`**: `true` sets `features.myCollection`; off by default.
+
+### Changed
+
+- **"Add to My Collection"** on `ItemDetailView` (the source block) and `LegacyItemSheet`: the link is viewer-core's `useMyCollection().addUrl(record, language)`, `<my collection>#/add?site=<slug>&id=<uuid>&lang=<code>`, in a new tab. It shows only when the site has turned My Collection on, and never for an id that is not an inventory UUID. It no longer links to legacy's `mycollection/index.php`, which added nothing.
+- **Peer range** `@museumwnf/viewer-core`: `^4.1.0`, for `useMyCollection`. Every site is on viewer-core 4.
+
 ## 3.104.0 (2026-12-08)
 
 V5/OA3: works with viewer-core 4, which no longer rewrites drawn links at run time.
