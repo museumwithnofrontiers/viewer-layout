@@ -795,9 +795,10 @@ describe('ItemDetailView', () => {
     expect(source.find('.mwnf-chip').classes()).toContain('mwnf-chip--ISLandEPM')
     expect(source.find('.mwnf-sheet-source__line').text()).toContain('Discover Islamic Art (package)')
     expect(wrapper.text()).not.toContain('mwnf3:objects:o1')
-    const collectionLink = source.find('.mwnf-sheet-source__collection a')
-    expect(collectionLink.text()).toContain('Add to my collection')
-    expect(collectionLink.attributes('href')).toBe('https://www.museumwnf.org/mycollection/index.php')
+    // My Collection is off unless the site turns it on (features.myCollection,
+    // inventory-app #2427): no link, and never legacy's page.
+    expect(source.find('.mwnf-sheet-source__collection').exists()).toBe(false)
+    expect(wrapper.html()).not.toContain('mycollection/index.php')
   })
 
   it('shows the explore-partner notice only when spec.notice.show says yes — spec.notice', async () => {

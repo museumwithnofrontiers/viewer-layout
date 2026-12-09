@@ -122,7 +122,7 @@ export function fixedPartnerId(legacyPaths, country, legacyId) {
  */
 export function galleryConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, chrome = {}, homeLogos = [],
-  legacyPaths = null,
+  legacyPaths = null, myCollection = false,
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
@@ -131,7 +131,9 @@ export function galleryConfig({
     // English is the base language of every catalogue: the site is known by
     // its English name.
     siteName: manifest.site?.names?.en ?? siteName,
-    features: { entities: [] },
+    // `myCollection: true` turns on the item sheets' "Add to My Collection"
+    // link (viewer-core's `features.myCollection`, inventory-app #2427).
+    features: { entities: [], myCollection: myCollection === true },
     languages,
     shell: GalleryShell,
     // Legacy's five sections, each entry's `section` the one its route's
@@ -278,7 +280,7 @@ function exhibitionRuntime(values) {
  */
 export function exhibitionConfig({
   datasetPackage, siteName, origin, projectColors = {}, noticeProjects = [], creditsBody, partnerObjects, chrome = {},
-  sponsorLogos, legacyRoutes = true, legacyPaths = null, ...runtimeValues
+  sponsorLogos, legacyRoutes = true, legacyPaths = null, myCollection = false, ...runtimeValues
 }) {
   const { manifest } = useDataPackage()
   const languages = offeredLanguages()
@@ -288,7 +290,9 @@ export function exhibitionConfig({
   return {
     datasetPackage,
     siteName: manifest.site?.names?.en ?? siteName,
-    features: { entities: [] },
+    // `myCollection: true` turns on the item sheets' "Add to My Collection"
+    // link (viewer-core's `features.myCollection`, inventory-app #2427).
+    features: { entities: [], myCollection: myCollection === true },
     languages,
     shell: ExhibitionShell,
     // Legacy's NavigationComponent, one for one, with "related content" at

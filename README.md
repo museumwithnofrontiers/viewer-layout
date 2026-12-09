@@ -641,8 +641,19 @@ export default galleryConfig({
   noticeProjects: ['<project id>'],                      // sheets with the Explore-partner notice
   legacyPaths,                                           // the site's fixed list of legacy addresses (src/legacyPaths.js)
   creditsBody: 'carpets.credits.body',
+  myCollection: true,                                    // the item sheets' "Add to My Collection" link; off by default
 })
 ```
+
+`myCollection: true` sets viewer-core's `features.myCollection` (4.1.0,
+inventory-app #2427). The item sheet's "Add to My Collection" link
+(`ItemDetailView`'s source block and `LegacyItemSheet`) then opens
+`myCollectionAddUrl(record, <site slug>, <sheet language>)` in a new tab: the
+record's inventory id, the site's slug and the language, nothing else. While it
+is off, and for a record whose id is not an inventory UUID, the sheet shows no
+link. A site that builds its own config sets `features: { myCollection: true }`.
+The menus' My Collection entry links to `mwnfLinks.myCollection`, the My
+Collection site's home, either way.
 
 A record's source chip comes from the project's site
 (`manifest.projects[id].home_site`, `projectChips()`): a product's own colour,

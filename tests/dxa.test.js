@@ -77,6 +77,14 @@ describe('galleryConfig', () => {
     expect(config.shell).toBe(dxa.GalleryShell)
   })
 
+  it('leaves My Collection off unless the site turns it on (inventory-app #2427)', () => {
+    expect(config.features).toEqual({ entities: [], myCollection: false })
+    const on = galleryConfig({ datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets', myCollection: true })
+    expect(on.features.myCollection).toBe(true)
+    const onExhibition = exhibitionConfig({ datasetPackage: '@museumwnf/x-data', siteName: 'X', origin: 'https://example.org/x', myCollection: true })
+    expect(onExhibition.features.myCollection).toBe(true)
+  })
+
   it('declares every page, the family menu and the legacy redirects', () => {
     const routes = byName(config.extraViews)
     expect(routes.home && routes.item && routes.timeline && routes.credits).toBeTruthy()

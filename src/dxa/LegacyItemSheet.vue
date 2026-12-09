@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import {
-  mdInline, mdStrip, mwnfLinks, sourceUrl, useCatalogue, useDataPackage, useI18n, useProjects, useSiteConfig,
+  mdInline, mdStrip, sourceUrl, useCatalogue, useDataPackage, useI18n, useMyCollection, useProjects, useSiteConfig,
 } from '@museumwnf/viewer-core'
 import BackLink from '../content/BackLink.vue'
 import RecordLanguages from '../content/RecordLanguages.vue'
@@ -46,6 +46,10 @@ const projects = useProjects()
 const pkg = useDataPackage()
 const siteConfig = useSiteConfig()
 const catalogue = useCatalogue()
+// "Add to My Collection" (inventory-app #2427): shown only when the site has
+// turned My Collection on (`features.myCollection`); the link carries the
+// site's slug, the record's inventory id and the sheet's language.
+const myCollection = useMyCollection()
 
 // A related object's text in the sheet's language, else English, else any:
 // legacy fell back to its main language.
@@ -165,13 +169,13 @@ function museumLink(ctx) {
       <BackLink />
     </template>
 
-    <template #after-media="{ record, dir }">
+    <template #after-media="{ record, dir, language }">
       <div v-if="record" class="mwnf-dxa-gallery-item__links" :dir="dir || undefined">
         <p>
           <a :href="homeUrl(record)" target="_blank" rel="noopener"><span class="mwnf-dxa-gallery-item__icon" aria-hidden="true">↗</span><bdi>{{ t('record.source.label') }} <span>({{ homeLabel(homeUrl(record)) }})</span></bdi></a>
         </p>
-        <p>
-          <a :href="mwnfLinks.myCollection" target="_blank" rel="noopener"><span class="mwnf-dxa-gallery-item__icon" aria-hidden="true">↗</span>{{ t('record.action.addToCollection') }}</a>
+        <p v-for="href in [myCollection.addUrl(record, language)].filter(Boolean)" :key="'my-collection'">
+          <a :href="href" target="_blank" rel="noopener"><span class="mwnf-dxa-gallery-item__icon" aria-hidden="true">↗</span>{{ t('record.action.addToCollection') }}</a>
         </p>
       </div>
     </template>
