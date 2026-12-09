@@ -77,12 +77,13 @@ describe('galleryConfig', () => {
     expect(config.shell).toBe(dxa.GalleryShell)
   })
 
-  it('leaves My Collection off unless the site turns it on (inventory-app #2427)', () => {
-    expect(config.features).toEqual({ entities: [], myCollection: false })
-    const on = galleryConfig({ datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets', myCollection: true })
-    expect(on.features.myCollection).toBe(true)
-    const onExhibition = exhibitionConfig({ datasetPackage: '@museumwnf/x-data', siteName: 'X', origin: 'https://example.org/x', myCollection: true })
-    expect(onExhibition.features.myCollection).toBe(true)
+  it('turns My Collection on unless the site turns it off (inventory-app #2427)', () => {
+    expect(config.features).toEqual({ entities: [], myCollection: true })
+    const off = galleryConfig({ datasetPackage: '@museumwnf/carpets-data', siteName: 'Carpets', origin: 'https://example.org/carpets', myCollection: false })
+    expect(off.features.myCollection).toBe(false)
+    expect(exhibitionConfig({ datasetPackage: '@museumwnf/x-data', siteName: 'X', origin: 'https://example.org/x' }).features.myCollection).toBe(true)
+    const offExhibition = exhibitionConfig({ datasetPackage: '@museumwnf/x-data', siteName: 'X', origin: 'https://example.org/x', myCollection: false })
+    expect(offExhibition.features.myCollection).toBe(false)
   })
 
   it('declares every page, the family menu and the legacy redirects', () => {
