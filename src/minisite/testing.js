@@ -117,7 +117,7 @@ const PAGES = {
       expect(host.querySelectorAll('.mwnf-minisite-page__thumbs a').length).toBeGreaterThan(0)
       expect(host.querySelector('.mwnf-minisite-page__page-title').textContent.trim()).not.toBe('')
       // The first page's previous page is the introduction.
-      expect(host.querySelector('.mwnf-minisite-page__nav--end a').getAttribute('href')).toMatch(/^#/[a-z]{2}/introduction$/)
+      expect(host.querySelector('.mwnf-minisite-page__nav--end a').getAttribute('href')).toMatch(/^#\/[a-z]{2}\/introduction$/)
       app.unmount()
     }, 30000)
 
@@ -207,7 +207,7 @@ const PAGES = {
       await vi.waitFor(() => expect(host.querySelector('.mwnf-baroqueart-page__caption strong')?.textContent.trim()).toBeTruthy(), WAIT)
       expect(host.querySelectorAll('.mwnf-baroqueart-page__thumbs a').length).toBeGreaterThan(0)
       expect(host.querySelector('.mwnf-baroqueart-page__page-title').textContent.trim()).not.toBe('')
-      expect(host.querySelector('.mwnf-baroqueart-page__nav--end a').getAttribute('href')).toMatch(/^#/[a-z]{2}/introduction$/)
+      expect(host.querySelector('.mwnf-baroqueart-page__nav--end a').getAttribute('href')).toMatch(/^#\/[a-z]{2}\/introduction$/)
       app.unmount()
     }, 30000)
 
