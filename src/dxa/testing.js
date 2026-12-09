@@ -27,6 +27,10 @@ const WAIT = { timeout: 20000 }
 // sure to find, whatever Markdown or punctuation the name carries.
 const firstWord = (name) => name.match(/[\p{L}\p{N}]+/u)[0]
 
+// The links under an item's pictures: Source, plus "Add to My Collection"
+// when the site has turned My Collection on (inventory-app #2427).
+const sheetLinks = (config) => (viewerCore.myCollectionEnabled(config) ? 2 : 1)
+
 function mounter(config, sharedTexts, ownTexts) {
   // The same two layers main.js assembles, in the same order: the shared
   // bundle first, the site's own file last. Mounting without them would prove
@@ -340,10 +344,10 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
       // is never shown.
       expect(host.querySelector('.mwnf-record__aside .mwnf-sheet-related')).not.toBeNull()
       expect(host.textContent).not.toContain('mwnf3:')
-      // Legacy's sheet (inventory-app#2423): Source and My Collection under
-      // the pictures, and the citation names the item's project from the
-      // manifest.
-      expect(host.querySelectorAll('.mwnf-record__media .mwnf-dxa-gallery-item__links a')).toHaveLength(2)
+      // Legacy's sheet (inventory-app#2423): Source under the pictures, and
+      // My Collection beside it when the site has turned it on (#2427); the
+      // citation names the item's project from the manifest.
+      expect(host.querySelectorAll('.mwnf-record__media .mwnf-dxa-gallery-item__links a')).toHaveLength(sheetLinks(config))
       const projectName = manifest.projects[items[0].project_id]?.name?.en ?? ''
       expect(host.querySelector('.mwnf-dxa-gallery-item__credits').textContent).toContain(projectName)
       app.unmount()
@@ -714,7 +718,7 @@ export function describeExhibitionSmoke({
       expect(host.querySelector('.mwnf-dxa-item__languages .mwnf-languages__button')).not.toBeNull()
       expect(host.querySelector('.mwnf-record__aside .mwnf-sheet-related')).not.toBeNull()
       expect(host.textContent).not.toContain('mwnf3:')
-      expect(host.querySelectorAll('.mwnf-record__media .mwnf-dxa-gallery-item__links a')).toHaveLength(2)
+      expect(host.querySelectorAll('.mwnf-record__media .mwnf-dxa-gallery-item__links a')).toHaveLength(sheetLinks(config))
       const projectName = manifest.projects?.[item.project_id]?.name?.en
       if (projectName) expect(host.querySelector('.mwnf-dxa-gallery-item__credits').textContent).toContain(projectName)
       // The glossary tool is the layout's own, on every sheet.
