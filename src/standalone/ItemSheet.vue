@@ -105,8 +105,8 @@ const byCodeDescending = (languages) => [...languages].sort((a, b) => b.code.loc
           </template>
         </p>
         <MediaGallery :images="imagesOf(ctx)" :thumbs-from="1" />
-        <p v-for="href in [myCollection.addUrl(ctx.record, ctx.language)].filter(Boolean)" :key="'my-collection'" class="mwnf-standalone-item__back mwnf-standalone-item__add">
-          <a class="mwnf-standalone-item__back-link" :href="href" target="_blank" rel="noopener">{{ t('record.action.addToCollection') }}</a>
+        <p v-for="href in [myCollection.addUrl(ctx.record, ctx.language)].filter(Boolean)" :key="'my-collection'" class="mwnf-standalone-item__add">
+          <a class="mwnf-standalone-item__add-link" :href="href" target="_blank" rel="noopener">{{ t('record.action.addToCollection') }}</a>
         </p>
       </div>
       <slot name="before-sheet" v-bind="ctx" />
