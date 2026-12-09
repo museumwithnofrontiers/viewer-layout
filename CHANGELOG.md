@@ -14,6 +14,7 @@ M19, readable addresses on every site (inventory-app ADR 009, milestone #27), on
 ### Added
 
 - **`src/minisite/zoom.js`** (`zoomRoutes`, `useZoom`, `useZoomPicture`) and **`src/minisite/parent.js`** (`parentHref`, `parentRecordHref`, `recordSegment`): the mini-sites' zoom windows and their links to the parent site.
+- **`DATABASE_QUERY_REFS`**: the global database search's route keeps its record filters' full UUIDs, which its index filters on (`meta.queryRefs`, viewer-core 5.0.0).
 - A test that viewer-layout writes no address by hand (`findHandBuiltAddresses`).
 
 ### Fixed

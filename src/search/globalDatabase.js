@@ -126,6 +126,13 @@ export function parseDatabaseQuery(query = {}, { languages = [], sites, options 
   }
 }
 
+/**
+ * The global database search's route keeps these filters' full UUIDs, which
+ * its index filters on (ADR 009 names a record by its short id elsewhere):
+ * `meta: { ..., queryRefs: DATABASE_QUERY_REFS }` on every route that draws it.
+ */
+export const DATABASE_QUERY_REFS = Object.freeze({ partner: null, dynasty: null, tags: null })
+
 /** The query to put back in the address for a search: only what is set. */
 export function toDatabaseQuery(search) {
   const out = {}
