@@ -615,6 +615,18 @@
   cursor: pointer;
 }
 
+/* Legacy's "Add to My Collection" under the pictures: the back links' arrow,
+   16px, regular weight, dark grey (database_item.php's leftLink). */
+.mwnf-standalone-item__add {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.mwnf-standalone-item__add .mwnf-standalone-item__back-link {
+  color: #222;
+}
+
 .mwnf-standalone-item .mwnf-sheet__toggle {
   font-style: italic;
 }

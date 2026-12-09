@@ -1,6 +1,6 @@
 <script setup>
 import { computed, useSlots } from 'vue'
-import { pictureCredits, picturesInLanguage, renderPlain, useI18n } from '@museumwnf/viewer-core'
+import { pictureCredits, picturesInLanguage, renderPlain, useI18n, useMyCollection } from '@museumwnf/viewer-core'
 import RecordView from '../views/RecordView.vue'
 import MediaGallery from '../content/MediaGallery.vue'
 import RecordLanguages from '../content/RecordLanguages.vue'
@@ -25,6 +25,10 @@ import { limitPictures } from '../views/pictureLimit.js'
 //     // `false` leaves it out, an object names other entries. Its links carry
 //     // the page's language, as legacy's did.
 //
+// Under the pictures, legacy's "Add to My Collection" (database_item.php's
+// leftLink) when the site has turned My Collection on (features.myCollection,
+// inventory-app #2427): the record's reference, in a new tab.
+//
 // Slots: `sidebar` (the site's own blocks in the Related Content column,
 // after the related records), `before-sheet` and every slot RecordView hands
 // to the sheet (a `custom` row's key, `after-sheet`, `source`, `after`).
@@ -36,6 +40,7 @@ const props = defineProps({
 })
 const { t, locale } = useI18n()
 const slots = useSlots()
+const myCollection = useMyCollection()
 
 function seeAlso(record) {
   if (props.related.seeAlso === false) return null
@@ -100,6 +105,9 @@ const byCodeDescending = (languages) => [...languages].sort((a, b) => b.code.loc
           </template>
         </p>
         <MediaGallery :images="imagesOf(ctx)" :thumbs-from="1" />
+        <p v-for="href in [myCollection.addUrl(ctx.record, ctx.language)].filter(Boolean)" :key="'my-collection'" class="mwnf-standalone-item__back mwnf-standalone-item__add">
+          <a class="mwnf-standalone-item__back-link" :href="href" target="_blank" rel="noopener">{{ t('record.action.addToCollection') }}</a>
+        </p>
       </div>
       <slot name="before-sheet" v-bind="ctx" />
     </template>

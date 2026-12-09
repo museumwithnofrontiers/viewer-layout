@@ -641,12 +641,13 @@ export default galleryConfig({
   noticeProjects: ['<project id>'],                      // sheets with the Explore-partner notice
   legacyPaths,                                           // the site's fixed list of legacy addresses (src/legacyPaths.js)
   creditsBody: 'carpets.credits.body',
-  myCollection: true,                                    // the item sheets' "Add to My Collection" link; off by default
+  myCollection: false,                                   // only to hide the item sheets' "Add to My Collection" link; on by default
 })
 ```
 
-`myCollection: true` sets viewer-core's `features.myCollection` (4.1.0,
-inventory-app #2427). The item sheet's "Add to My Collection" link
+`myCollection` sets viewer-core's `features.myCollection` (4.1.0,
+inventory-app #2427). It is on by default for every gallery and exhibition
+(3.106.0), as legacy's sheets had the link; `myCollection: false` hides it. The item sheet's "Add to My Collection" link
 (`ItemDetailView`'s source block and `LegacyItemSheet`) then opens
 `myCollectionAddUrl(record, <site slug>, <sheet language>)` in a new tab: the
 record's inventory id, the site's slug and the language, nothing else. While it

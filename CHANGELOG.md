@@ -1,3 +1,15 @@
+## 3.106.0 (2026-12-09)
+
+My Collection (inventory-app #2427): on for every gallery and exhibition, and on the standalone item sheet.
+
+### Added
+
+- **`StandaloneItemSheet`**: "Add to My Collection" under the pictures, where legacy's `database_item.php` had it, when the site turns My Collection on (`features: { myCollection: true }`): Discover Islamic Art, Discover Baroque Art and Sharing History.
+
+### Changed
+
+- **`galleryConfig()`** and **`exhibitionConfig()`**: `myCollection` is now `true` by default, so every gallery and exhibition item sheet shows "Add to My Collection", as legacy's did. `myCollection: false` turns it off for one site.
+
 ## 3.105.0 (2026-12-09)
 
 My Collection (inventory-app #2427): the item sheets' "Add to My Collection" link adds the record to the new My Collection site, on the sites that turn it on.
