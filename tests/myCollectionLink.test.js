@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from '@museumwnf/viewer-core/i18n'
 import { loadEntities, useDataPackage } from '@museumwnf/viewer-core'
 import ItemDetailView from '../src/dxa/ItemDetailView.vue'
+import { StandaloneItemSheet } from '../src/standalone/index.js'
 import { layoutTexts } from './helpers.js'
 
 // The "Add to My Collection" link (inventory-app #2427) once a site has
@@ -65,5 +66,28 @@ describe('ItemDetailView, My Collection on', () => {
     expect(link.attributes('rel')).toBe('noopener')
     expect(link.text()).toContain('Add to my collection')
     expect(calls).toContainEqual(['o1', 'en'])
+  })
+})
+
+describe('StandaloneItemSheet, My Collection on', () => {
+  it("links under the pictures to the address useMyCollection builds, in a new tab, with the record and the page's language", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: ['home:/', 'objects-detail:/objects/:id']
+        .map((r) => ({ name: r.split(':')[0], path: r.slice(r.indexOf(':') + 1), component: { template: '<p>page</p>' } })),
+    })
+    await router.push('/objects/o1')
+    await router.isReady()
+    const spec = { entity: 'objects', fields: [{ key: 'name', label: 'sheet.field.name', value: 'name' }] }
+    const wrapper = mount(StandaloneItemSheet, {
+      props: { spec, id: 'o1' },
+      global: { plugins: [createI18n({ locale: 'en', messages: { en: texts } }), router] },
+    })
+    await settle(() => wrapper.find('.mwnf-standalone-item__add a').exists())
+    const link = wrapper.find('.mwnf-standalone-item__left .mwnf-standalone-item__add a')
+    expect(link.attributes('href')).toBe('https://my-collection.test/#/add?site=ceramics&id=o1&lang=en')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener')
+    expect(link.text()).toBe('Add to my collection')
   })
 })
