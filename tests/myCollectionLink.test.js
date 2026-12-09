@@ -83,8 +83,8 @@ describe('StandaloneItemSheet, My Collection on', () => {
       props: { spec, id: 'o1' },
       global: { plugins: [createI18n({ locale: 'en', messages: { en: texts } }), router] },
     })
-    await settle(() => wrapper.find('.mwnf-standalone-item__add a').exists())
-    const link = wrapper.find('.mwnf-standalone-item__left .mwnf-standalone-item__add a')
+    await settle(() => wrapper.find('.mwnf-standalone-item__add-link').exists())
+    const link = wrapper.find('.mwnf-standalone-item__left .mwnf-standalone-item__add-link')
     expect(link.attributes('href')).toBe('https://my-collection.test/#/add?site=ceramics&id=o1&lang=en')
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener')

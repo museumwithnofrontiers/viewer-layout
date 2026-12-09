@@ -618,13 +618,17 @@
 /* Legacy's "Add to My Collection" under the pictures: the back links' arrow,
    16px, regular weight, dark grey (database_item.php's leftLink). */
 .mwnf-standalone-item__add {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0;
   font-size: 1rem;
   font-weight: 400;
 }
 
-.mwnf-standalone-item__add .mwnf-standalone-item__back-link {
+/* Its own class, not a back link: sites count their back links. */
+.mwnf-standalone-item__add-link {
+  padding: 0 0 0 12px;
   color: #222;
+  text-decoration: none;
+  background: var(--mwnf-standalone-back-arrow, none) no-repeat 0 0.3rem;
 }
 
 .mwnf-standalone-item .mwnf-sheet__toggle {

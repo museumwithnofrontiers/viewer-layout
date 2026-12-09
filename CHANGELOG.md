@@ -1,3 +1,9 @@
+## 3.106.1 (2026-12-09)
+
+### Fixed
+
+- **`StandaloneItemSheet`**: "Add to My Collection" has its own class (`mwnf-standalone-item__add-link`), so the sites no longer count it among the back links.
+
 ## 3.106.0 (2026-12-09)
 
 My Collection (inventory-app #2427): on for every gallery and exhibition, and on the standalone item sheet.
