@@ -10,8 +10,16 @@ import { openWindow } from '../exhibition.js'
 import { introductionDocument } from '../wordDocument.js'
 import Download from './Download.vue'
 import { BAROQUEART_WINDOWS, useBaroqueartExhibition } from './exhibition.js'
+import { useZoom } from '../zoom.js'
 
-const { label, lang, data, root, text, title, settings, picture, href, introCaption, slots, glossaryFor } = useBaroqueartExhibition()
+const exhibition = useBaroqueartExhibition()
+const { label, lang, data, root, text, title, settings, picture, href, introCaption, slots, glossaryFor } = exhibition
+const zoomer = useZoom(exhibition, { introduction: true })
+// The zoom window, at its page's address (ADR 009).
+function openZoom(image, spec) {
+  const target = zoomer.zoomHref(image)
+  if (target) openWindow(target, spec)
+}
 
 const own = computed(() => (root.value ? text(root.value.id) : {}))
 const glossary = computed(() => (root.value ? glossaryFor(root.value.id) : []))
@@ -27,7 +35,7 @@ const pictures = computed(() =>
 )
 
 function zoom(image) {
-  openWindow(href({ name: 'zoom', query: { img: image } }), BAROQUEART_WINDOWS.introZoom)
+  openZoom(image, BAROQUEART_WINDOWS.introZoom)
 }
 const popup = useGlossaryPopup(glossary)
 
@@ -69,7 +77,7 @@ watch([title, lang], () => {
       <div class="mwnf-baroqueart-intro__side">
         <div v-for="item in pictures" :key="`${item.entry.id}-${item.entry.variant_order}`" class="mwnf-baroqueart-intro-item">
           <template v-if="item.image">
-            <a :href="href({ name: 'zoom', query: { img: item.image } })" @click.prevent="zoom(item.image)">
+            <a :href="zoomer.zoomHref(item.image)" @click.prevent="zoom(item.image)">
               <img class="mwnf-baroqueart-intro-item__image" :src="item.image" alt="">
             </a>
             <br>

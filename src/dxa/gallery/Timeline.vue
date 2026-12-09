@@ -18,16 +18,16 @@ function go({ filters, options, go: navigate, t }) {
     window.alert(t('gallery.timeline.alertCountry'))
     return
   }
-  if (filters.country === 'all' && (!filters.begin || !filters.end)) {
+  if (filters.country === 'all' && (!filters.from || !filters.to)) {
     window.alert(t('gallery.timeline.alertDates'))
     return
   }
-  const begins = options.begin ?? []
-  const ends = options.end ?? []
+  const begins = options.from ?? []
+  const ends = options.to ?? []
   navigate({
     country: filters.country,
-    begin: filters.begin || begins[0]?.value,
-    end: filters.end || ends.at(-1)?.value,
+    from: filters.from || begins[0]?.value,
+    to: filters.to || ends.at(-1)?.value,
   })
 }
 </script>
@@ -48,20 +48,20 @@ function go({ filters, options, go: navigate, t }) {
           </select>
           <div class="mwnf-dxa-timeline__dates">
             <select
-              :value="slot.filters.begin"
+              :value="slot.filters.from"
               :aria-label="slot.t('gallery.timeline.startDate')"
-              @change="slot.filters.begin = $event.target.value"
+              @change="slot.filters.from = $event.target.value"
             >
               <option disabled value="">{{ slot.t('gallery.timeline.startDate') }}</option>
-              <option v-for="option in slot.options.begin ?? []" :key="option.value" :value="option.value">{{ option.label }}</option>
+              <option v-for="option in slot.options.from ?? []" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
             <select
-              :value="slot.filters.end"
+              :value="slot.filters.to"
               :aria-label="slot.t('gallery.timeline.endDate')"
-              @change="slot.filters.end = $event.target.value"
+              @change="slot.filters.to = $event.target.value"
             >
               <option disabled value="">{{ slot.t('gallery.timeline.endDate') }}</option>
-              <option v-for="option in slot.options.end ?? []" :key="option.value" :value="option.value">{{ option.label }}</option>
+              <option v-for="option in slot.options.to ?? []" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
           </div>
           <div class="mwnf-dxa-timeline__go">

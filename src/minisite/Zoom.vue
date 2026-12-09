@@ -1,19 +1,20 @@
 <script setup>
 // The zoom window (generic_zoom.php), opened from an exhibition page's picture:
-// the picture alone, centred on black, inside a white border. It shows only a
-// picture of the exhibition's own pages.
-import { computed } from 'vue'
+// the picture alone, centred on black, inside a white border. Its address is
+// the page's, then the picture's place on it (ADR 009, `zoom.js`).
 import { useExhibition } from './exhibition.js'
+import { useZoom, useZoomPicture } from './zoom.js'
 
-const props = defineProps({ image: { type: String, default: '' } })
-
-const { pages, root, slots } = useExhibition()
-
-const shown = computed(() => {
-  const nodes = [root.value, ...pages.value.map((p) => p.node)].filter(Boolean)
-  const known = nodes.flatMap((node) => slots(node).flatMap((slot) => slot.variants.map((v) => v.image)))
-  return known.includes(props.image) ? props.image : ''
+const props = defineProps({
+  theme: { type: Number, default: null },
+  page: { type: Number, default: null },
+  n: { type: Number, default: 1 },
+  introduction: { type: Boolean, default: false },
+  // Legacy's `/zoom?img=`, replaced by the new address.
+  image: { type: String, default: '' },
 })
+
+const shown = useZoomPicture(props, useZoom(useExhibition()))
 </script>
 
 <template>

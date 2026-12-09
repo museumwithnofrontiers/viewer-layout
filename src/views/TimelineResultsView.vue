@@ -128,8 +128,8 @@ function resetEntrance() {
 
 function submitEntrance() {
   entranceError.value = ''
-  const hasPeriod = Boolean(activeFilters.begin) && Boolean(activeFilters.end)
-  if (hasPeriod && Number(activeFilters.begin) >= Number(activeFilters.end)) {
+  const hasPeriod = Boolean(activeFilters.from) && Boolean(activeFilters.to)
+  if (hasPeriod && Number(activeFilters.from) >= Number(activeFilters.to)) {
     entranceError.value = t(spec.value.errorPeriod ?? 'timeline.form.errorPeriod')
     return
   }
@@ -150,8 +150,8 @@ const events = computed(() => {
   return timeline.findEvents({
     country: f.country || undefined,
     collection: collectionParam(f.collection),
-    begin: f.begin,
-    end: f.end,
+    begin: f.from,
+    end: f.to,
   })
 })
 
@@ -210,7 +210,7 @@ const collectionOptions = computed(() => spec.value.collections?.(helpers.value)
 const controlOptions = computed(() => {
   const optionsByKey = {}
   for (const control of controls.value) {
-    if ((control.key === 'begin' || control.key === 'end') && control.options) {
+    if ((control.key === 'from' || control.key === 'to') && control.options) {
       if (typeof control.options === 'function') {
         optionsByKey[control.key] = control.options(helpers.value)
       } else {
@@ -334,22 +334,22 @@ function controlLabel(control, fallback) {
           @update:model-value="activeFilters.collection = $event"
         />
         <FacetSelect
-          v-else-if="(control.key === 'begin' || control.key === 'end') && controlOptions[control.key]"
+          v-else-if="(control.key === 'from' || control.key === 'to') && controlOptions[control.key]"
           :model-value="activeFilters[control.key]"
-          :label="controlLabel(control, control.key === 'begin' ? 'catalogue.facet.startDate' : 'catalogue.facet.endDate')"
+          :label="controlLabel(control, control.key === 'from' ? 'catalogue.facet.startDate' : 'catalogue.facet.endDate')"
           :options="controlOptions[control.key]"
-          :placeholder="control.placeholder ? t(control.placeholder) : t(control.key === 'begin' ? 'timeline.form.fromYearHint' : 'timeline.form.toYearHint')"
+          :placeholder="control.placeholder ? t(control.placeholder) : t(control.key === 'from' ? 'timeline.form.fromYearHint' : 'timeline.form.toYearHint')"
           :any-label="control.anyLabel ? t(control.anyLabel) : ''"
           :hide-empty="Boolean(control.hideEmpty)"
           @update:model-value="activeFilters[control.key] = $event"
         />
         <label v-else class="mwnf-facet">
-          <span class="mwnf-facet__label">{{ controlLabel(control, control.key === 'begin' ? 'catalogue.facet.startDate' : 'catalogue.facet.endDate') }}</span>
+          <span class="mwnf-facet__label">{{ controlLabel(control, control.key === 'from' ? 'catalogue.facet.startDate' : 'catalogue.facet.endDate') }}</span>
           <input
             type="number"
             class="mwnf-facet__select"
             :value="activeFilters[control.key]"
-            :placeholder="control.placeholder ? t(control.placeholder) : t(control.key === 'begin' ? 'timeline.form.fromYearHint' : 'timeline.form.toYearHint')"
+            :placeholder="control.placeholder ? t(control.placeholder) : t(control.key === 'from' ? 'timeline.form.fromYearHint' : 'timeline.form.toYearHint')"
             @input="activeFilters[control.key] = $event.target.value"
           />
         </label>

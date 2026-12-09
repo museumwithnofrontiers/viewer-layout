@@ -558,7 +558,7 @@ export default {
 | `PartnerListView` | `spec`: `entity` (default `'partners'`), `scope(partner, ctx)` (a site's own axis — museum/institution, a curated project — filtered before grouping), `group: { tier: 'level' \| false, order: 'country' \| 'name' }` (over viewer-core's `groupByCountry`; `'name'`: one flat, alphabetical group, no country carries this today), `orderToggle` (an A-Z/Z-A control, mirrored in the query as `order`; every tier is always sorted by name, the toggle reverses the country order or the one flat list), `nested` (an associated partner rendered under its own parent through `partnerHierarchy`, instead of the flat tier column; one whose parent is missing or in another group stays flat), `label(countryId, ctx)` (a group's own country label, required when `group.order` is `'country'`), `record(partner, ctx) => { name, city, logo, count, route }` (the row, when a site builds it itself), `route` (a route name or `(partner, ctx) => to \| href`, read by the default row only), `objectsRoute(partner, ctx)` (the line's View objects link), `actions: true` (the line's Read more · View objects links), `emptyLabel` (the line for a partner holding nothing), `variant: 'accordion' \| 'open'`, `count` (the "Partners found: N" line), `associatedLabel`/`foundLabel`/`objectsLabel`/`sortAscendingLabel`/`sortDescendingLabel`/`empty`/`title` (entry names, overriding the shared `partner.*` defaults) | `before`, `group-heading` (given `{ group }`; the default renders `group.label`), `row` (given `{ group, partner, row, view }`, once per partner — main, associated and, when nested, a child row too; the default is `PartnerPanel`'s `line` over `view`, viewer-core's `partnerView()`), `after` — every slot also given `{ t, locale, groups, orderDir, toggleOrder }` |
 | `TextPageView` | `spec`: `heading?` (entry), `body` (entry \| (ctx) => Markdown, `ctx` the same `{ t, tr, language }` shape `EssayView`'s spec functions read), `back: { label, to \| href } \| true \| false` | none |
 | `SearchFormView` | `spec`: `mode: 'rows' \| 'facets' \| 'radio'`, `entity` (records an entity-backed facet or `dates: 'buckets'` read), `rows` (`'rows'`: keyword-row count, default 3), `fields: [{ key, label }]` (`'rows'`: the field select), `operators: [{ key, label }]` (`'rows'`: the AND/OR select, default AND/OR), `dates: { presets } \| 'buckets' \| false` (a from/to year select — `centuryPresets`'s asymmetric boundaries, or one `yearBuckets` list used for both ends), `language: entity \| false` (the search-language select, over `useSearchLanguage`), `extras: [{ key, type: 'checkbox', label }]`, `facets: [{ key, label, type: 'select' \| 'year', options: [{ value, label }] }]` (`'facets'`/`'radio'`: options given directly, or derived from `entity`'s own records when left out; `type: 'year'` is a plain number input), `target` (the results route this form writes into), `submitLabel`, `showAllLabel`, `howTo: routeName \| false` (a link to the search-syntax essay) | `intro`, `before`, `extras`, `actions` — each given `{ mode, submit, showAll }` |
-| `TimelineResultsView` | `spec`: `scope: 'country' \| 'local' \| 'collection'` (viewer-core's `useTimelineEvents` axis), `countryLabel(id)`, `countryIdForCode(code)` (DXA's legacy 2-letter code), `collections(ctx) => [{ value, label }]` (Sharing History's exhibition/PC picker — `'pc'` is the Permanent Collection sentinel), `tr(id)` (an event's translation, the site's own), `timelinesEntity`/`eventsEntity` (data package file names), `keys` (default: every control's key), `controls: [{ key: 'country' \| 'collection' \| 'begin' \| 'end', label, placeholder, anyLabel, hideEmpty, options? }]` (`options` on `'begin'`/`'end'`: an array `[{ value, label }]` or function `(ctx) => [...]` for bucketed year selects; without `options`, a free-year number input), `pageSize`, `entrance: false \| true` (renders the form alone, with validation, navigating to `route` on submit), `route` (the entrance's own target route), `event(event, ctx) => { date, caption, description, media, actions }` (the row, see `TimelineEventList`), `gallery: { route, items(ctx) => count \| array \| boolean, label } \| false` (the "See gallery" cross-link — an item's own shape stays the site's), `summary(ctx)`, `errorSelect`, `errorPeriod` (the entrance's own validation entries), `title`, `filterTitle`, `applyLabel`, `resetLabel`, `submitLabel`, `empty`, `pagination` | `summary`, `cross-link`, `event` (replaces the whole events list), `before`, `after` — each given `{ filters, active, apply, reset, goToPage, events, pageInfo, countries, collections, gallery, t, tr }` |
+| `TimelineResultsView` | `spec`: `scope: 'country' \| 'local' \| 'collection'` (viewer-core's `useTimelineEvents` axis), `countryLabel(id)`, `countryIdForCode(code)` (DXA's legacy 2-letter code), `collections(ctx) => [{ value, label }]` (Sharing History's exhibition/PC picker — `'pc'` is the Permanent Collection sentinel), `tr(id)` (an event's translation, the site's own), `timelinesEntity`/`eventsEntity` (data package file names), `keys` (default: every control's key), `controls: [{ key: 'country' \| 'collection' \| 'from' \| 'to', label, placeholder, anyLabel, hideEmpty, options? }]` (`options` on `'from'`/`'to'`, the period's names in every address since 4.0.0: an array `[{ value, label }]` or function `(ctx) => [...]` for bucketed year selects; without `options`, a free-year number input), `pageSize`, `entrance: false \| true` (renders the form alone, with validation, navigating to `route` on submit), `route` (the entrance's own target route), `event(event, ctx) => { date, caption, description, media, actions }` (the row, see `TimelineEventList`), `gallery: { route, items(ctx) => count \| array \| boolean, label } \| false` (the "See gallery" cross-link — an item's own shape stays the site's), `summary(ctx)`, `errorSelect`, `errorPeriod` (the entrance's own validation entries), `title`, `filterTitle`, `applyLabel`, `resetLabel`, `submitLabel`, `empty`, `pagination` | `summary`, `cross-link`, `event` (replaces the whole events list), `before`, `after` — each given `{ filters, active, apply, reset, goToPage, events, pageInfo, countries, collections, gallery, t, tr }` |
 
 The tokens they read — `--mwnf-view-*` — arrange the parts; a website themes
 a composed page by theming the parts.
@@ -597,7 +597,7 @@ spec and the slots, not a branch in the view:
 | --- | --- | --- |
 | islamicart / sharinghistory / baroqueart `Database` | `rows` | three keyword rows over `fields`/`operators`, `dates: { presets: centuryPresets }` for the from/to century selects, `language: 'items'` for the search-language select, an `extras` checkbox for islamicart's "include EPM" |
 | carpets / water-in-islam / the-use-of-colours-in-art / amulets `CollectionSearch` | `facets` | one `facets` entry a category, `dates: 'buckets'` for the shared start/end year list (`yearBuckets` over `entity`'s own records, as legacy's client-side bucket algorithm built it) |
-| islamicart / sharinghistory `PcEntrance` | `radio` | `facets` again, but chosen one at a time — country, dynasty (or sharinghistory's theme, its own `options`), holding institution, and `begin`/`end` as `type: 'year'` rows; islamicart's "include EPM" is again an `extras` checkbox |
+| islamicart / sharinghistory `PcEntrance` | `radio` | `facets` again, but chosen one at a time — country, dynasty (or sharinghistory's theme, its own `options`), holding institution, and `from`/`to` as `type: 'year'` rows; islamicart's "include EPM" is again an `extras` checkbox |
 
 ### `TimelineResultsView` and the seven site pages
 
@@ -607,13 +607,23 @@ except where noted:
 
 | Page | What it declares |
 | --- | --- |
-| DXA `Timeline`/`TimelineResults` | `controls: [{ key: 'country' }, { key: 'begin' }, { key: 'end' }]`; the results instance adds `gallery: { route: 'timeline-gallery', items: (ctx) => site's own country/period join }` for the "See Gallery" box; water-in-islam's suppressed country column and `hasTimeline`/`usesLocalTimeline` gate are a `controls` without `'country'` and the site's own guard before the route renders this view at all |
+| DXA `Timeline`/`TimelineResults` | `controls: [{ key: 'country' }, { key: 'from' }, { key: 'to' }]`; the results instance adds `gallery: { route: 'timeline-gallery', items: (ctx) => site's own country/period join }` for the "See Gallery" box; water-in-islam's suppressed country column and `hasTimeline`/`usesLocalTimeline` gate are a `controls` without `'country'` and the site's own guard before the route renders this view at all |
 | islamicart/baroqueart `TimelineEntrance`/`TimelineResults` | the same controls, `event: (event, ctx) => ({ ..., actions: [{ label: 'timeline.action.viewItemsFromPeriod', to: itemsLink(event) }] })` for the per-event "View items from this period" link |
 | sharinghistory `TimelineResults` (no separate entrance page in legacy; `entrance: true` on the same spec shape covers it) | `scope: 'collection'`, `controls` adding `{ key: 'collection', label: 'sharinghistory.nav.timeline' }` fed by `collections: (ctx) => [{ value: 'pc', label: t('sharinghistory.nav.permanentCollection') }, ...exhibitions]`, `event(...)` composing the "Country \| Theme" `caption` and the image/item strip as `media` |
 
 ## DXA family pages
 
 `@museumwnf/viewer-layout/dxa` is the DXA family layer: the only place
+
+**Addresses** (4.0.0, inventory-app ADR 009): the search results are
+`/search/results` and its help `/search/how-to`; a partner's items
+`/partner/<ref>/items`; the timeline and collection results
+`/timeline/results` and `/collection/results`; an exhibition theme's gallery
+`/theme/<n>/gallery/<subtheme>`. 3.x's addresses redirect with their
+parameters and query. The item, partner and institution pages declare
+`meta.refs`, so their addresses name the record by its reference
+(`<slug>-<short id>`) and their views receive its full UUID. The period is
+`from`/`to` in every address.
 where whole pages are shared. The galleries are one site with different
 data, and so are the exhibitions — the legacy served each family from one
 application — so a page that is the same on every site of a family lives
@@ -916,9 +926,14 @@ namespace; it also checks the chrome against `SOURCES.json`
 (`checkChromeSources`, viewer-core).
 
 - **Routes** (`minisiteRoutes`): `home`, `introduction`,
-  `exhibition` (`/exhibition/<theme>/<page>`, 1-based as legacy's addresses),
+  `exhibition` (`/theme/<theme>/<page>`, 1-based as legacy's addresses),
   and legacy's windows `credits`, `map` and `zoom`, marked `meta.bare` and drawn
-  without the frame.
+  without the frame. The zoom window's address is its page's, then the
+  picture's place on it (`/theme/2/3/zoom/4`, ADR 009); legacy's
+  `/zoom?img=<address>` (`zoom-legacy`) is replaced by it, or by the not-found
+  page for a picture the mini-site doesn't show. 3.x's `/exhibition/…`
+  redirects. A link to the parent site goes through `parentHref` /
+  `parentRecordHref` (`src/minisite/parent.js`), a record by its short id.
 - **The data**: the exhibition is the package's
   `manifest.site.root_collection_id` — its themes under it, their pages under
   them, and the placements of each page, grouped by position into views
@@ -977,7 +992,8 @@ export default {
 ```
 
 - **Routes** (`baroqueartRoutes`): `home`, `introduction`, `exhibition`
-  (`/exhibition/<theme>/<page>`) and the `zoom` window, marked `meta.bare`.
+  (`/theme/<theme>/<page>`) and the zoom windows (`zoom`,
+  `introduction-zoom`: `/introduction/zoom/<n>`), marked `meta.bare`.
   Legacy linked no credits window and drew no map for these exhibitions.
 - **The captions** (`baroqueartCaption`): the page's own text first, the
   record's own otherwise, and under the place an artist line (an object's
@@ -1024,7 +1040,8 @@ export default {
 
 - **Routes**: `home`, `introduction`, `theme` (`/theme/<theme>`, a theme's
   overview), `subtheme` (`/theme/<theme>/<page>`), `further-reading`, and the
-  bare windows `credits`, `cover-image` and `zoom`. Next Page walks each
+  bare windows `credits`, `cover-image` and `zoom` (`/theme/<theme>/zoom/<n>` on
+  an overview, `/theme/<theme>/<page>/zoom/<n>`, `/introduction/zoom/<n>`). Next Page walks each
   theme's overview, then its subthemes (`sharinghistoryReadingOrder`); a theme or
   subtheme with no title is not a page, as legacy listed only titled ones
   (`sharinghistoryListedThemes`, `sharinghistoryListedSubthemes`).

@@ -23,6 +23,15 @@ import {
 
 const WAIT = { timeout: 20000 }
 
+// ADR 009: an address the site draws carries the visitor's language as its
+// first segment, and names a record by its reference (`<slug>-<short id>`).
+const languageNow = () => /^#\/([a-z]{2})(?=[/?]|$)/.exec(window.location.hash)?.[1] ?? 'en'
+const local = (path) => `#/${languageNow()}${path}`
+const shortOf = (id) => (typeof viewerCore.shortId === 'function' ? viewerCore.shortId(id) : id)
+// Whether an address names the record `id`: its short id, or its full UUID
+// where two records share the short id.
+const names = (href, id) => href.endsWith(shortOf(id)) || href.endsWith(id)
+
 // The first word of a record's internal name: a term the keyword search is
 // sure to find, whatever Markdown or punctuation the name carries.
 const firstWord = (name) => name.match(/[\p{L}\p{N}]+/u)[0]
@@ -82,7 +91,7 @@ const firstPage = (count) => Math.min(GALLERY_PAGE, Number(count))
 function collectionTest(mountSite, collection = {}, { pager = '.mwnf-pagination' } = {}) {
   void collection
   it('renders the collection results as legacy', async () => {
-    const { app, host } = await mountSite('#/collection-results')
+    const { app, host } = await mountSite('#/collection/results')
     await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
     expect(host.querySelector('.mwnf-catalogue')).not.toBeNull()
     expect(host.querySelector('.mwnf-catalogue__aside .mwnf-filter')).not.toBeNull()
@@ -104,7 +113,7 @@ function collectionTest(mountSite, collection = {}, { pager = '.mwnf-pagination'
 const EXHIBITION_RESULT = '.mwnf-dxa-exhibition-search__result'
 function exhibitionSearchTests(mountSite, loadItems) {
   it('returns every renderable record for the all-items sentinel', async () => {
-    const { app, host } = await mountSite('#/search?q=all-items')
+    const { app, host } = await mountSite('#/search/results?q=all-items')
     await vi.waitFor(() => expect(host.querySelector(EXHIBITION_RESULT)).not.toBeNull(), WAIT)
     expect(host.textContent).toContain('Results of your search')
     expect(host.querySelector('.mwnf-dxa-exhibition-search__main')).not.toBeNull()
@@ -114,23 +123,23 @@ function exhibitionSearchTests(mountSite, loadItems) {
   it('finds a record by a word of its name', async () => {
     const item = await loadItems()
     const term = firstWord(item.internal_name)
-    const { app, host } = await mountSite(`#/search?q=${encodeURIComponent(term)}`)
+    const { app, host } = await mountSite(`#/search/results?q=${encodeURIComponent(term)}`)
     await vi.waitFor(() => expect(host.querySelector(EXHIBITION_RESULT)).not.toBeNull(), WAIT)
     expect(host.querySelector('.mwnf-dxa-exhibition-search__input').value).toBe(term)
     app.unmount()
   }, 30000)
 
   it('offers every record again after an empty keyword search', async () => {
-    const { app, host } = await mountSite('#/search?q=zzz-nonexistent-keyword-zzz')
+    const { app, host } = await mountSite('#/search/results?q=zzz-nonexistent-keyword-zzz')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-dxa-exhibition-search__none')).not.toBeNull(), WAIT)
     expect(host.textContent).toContain('No results found.')
-    expect(host.querySelector('a[href="#/search?q=all-items"]')).not.toBeNull()
-    expect(host.querySelector('a[href="#/how-to-search"]')).not.toBeNull()
+    expect(host.querySelector(`a[href="${local('/search/results?q=all-items')}"]`)).not.toBeNull()
+    expect(host.querySelector(`a[href="${local('/search/how-to')}"]`)).not.toBeNull()
     app.unmount()
   }, 30000)
 
   it('renders the search tips under a Back button', async () => {
-    const { app, host } = await mountSite('#/how-to-search')
+    const { app, host } = await mountSite('#/search/how-to')
     await vi.waitFor(() => expect(host.textContent).toContain('Boolean Full Text Search'), WAIT)
     expect(host.querySelector('.mwnf-dxa-exhibition-how-to .mwnf-back-link__button')).not.toBeNull()
     app.unmount()
@@ -140,7 +149,7 @@ function exhibitionSearchTests(mountSite, loadItems) {
 function searchTests(mountSite, loadItems) {
   const tile = TILE
   it('returns every renderable object for the all-objects sentinel', async () => {
-    const { app, host } = await mountSite('#/search?q=all-objects')
+    const { app, host } = await mountSite('#/search/results?q=all-objects')
     await vi.waitFor(() => expect(host.querySelector(tile)).not.toBeNull(), WAIT)
     expect(host.textContent).toContain('All objects')
     app.unmount()
@@ -149,25 +158,25 @@ function searchTests(mountSite, loadItems) {
   it('renders a keyword search on the composed results view', async () => {
     const item = await loadItems()
     const term = firstWord(item.internal_name)
-    const { app, host } = await mountSite(`#/search?q=${encodeURIComponent(term)}`)
+    const { app, host } = await mountSite(`#/search/results?q=${encodeURIComponent(term)}`)
     await vi.waitFor(() => expect(host.querySelector(tile)).not.toBeNull(), WAIT)
     expect(host.textContent).toContain(`“${term}”`)
     app.unmount()
   }, 30000)
 
   it('offers the two ways out of an empty keyword search', async () => {
-    const { app, host } = await mountSite('#/search?q=zzz-nonexistent-keyword-zzz')
+    const { app, host } = await mountSite('#/search/results?q=zzz-nonexistent-keyword-zzz')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-catalogue')).not.toBeNull(), WAIT)
     expect(host.textContent).toContain('No items match your search.')
-    expect(host.querySelector('a[href="#/how-to-search"]')).not.toBeNull()
-    expect(host.querySelector('a[href="#/collection"]')).not.toBeNull()
+    expect(host.querySelector(`a[href="${local('/search/how-to')}"]`)).not.toBeNull()
+    expect(host.querySelector(`a[href="${local('/collection')}"]`)).not.toBeNull()
     app.unmount()
   }, 30000)
 
   it('renders the search how-to essay on the composed text page view', async () => {
-    const { app, host } = await mountSite('#/how-to-search')
+    const { app, host } = await mountSite('#/search/how-to')
     await vi.waitFor(() => expect(host.textContent).toContain('Boolean Full Text Search'), WAIT)
-    expect(host.querySelector('a[href="#/collection"]')).not.toBeNull()
+    expect(host.querySelector(`a[href="${local('/collection')}"]`)).not.toBeNull()
     app.unmount()
   }, 30000)
 }
@@ -204,7 +213,7 @@ function relatedObjectsTest(mountSite, manifest, headings) {
     const outside = item.related_items.find((ref) => ref.in_package === false && manifest.projects[ref.project_id]?.home_site)
     if (outside) {
       const hrefs = blocks.flatMap((block) => [...block.querySelectorAll('.mwnf-related-objects__link')].map((a) => a.getAttribute('href') ?? ''))
-      expect(hrefs.some((href) => href.endsWith(`/item/${outside.id}`))).toBe(true)
+      expect(hrefs.some((href) => href.includes('/item/') && names(href, outside.id))).toBe(true)
     }
     expect(host.querySelector('.mwnf-sheet-related__references')).toBeNull()
     // Only in the sidebar: the sheet draws no grid of its own under the
@@ -439,7 +448,7 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
     it('shows the source project on a collection-results tile, from the manifest', async () => {
       const [items] = await loadEntities(['items'])
       const item = items.find((i) => i.id === chip.item)
-      const { app, host } = await mountSite(`#/search?q=${encodeURIComponent(item.internal_name.replace(/[*_]/g, ''))}`)
+      const { app, host } = await mountSite(`#/search/results?q=${encodeURIComponent(item.internal_name.replace(/[*_]/g, ''))}`)
       await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
       const projects = [...host.querySelectorAll('.mwnf-dxa-grid__project span')].map((span) => span.textContent)
       expect(projects.some((name) => name.startsWith(chip.project.slice(0, 15)))).toBe(true)
@@ -459,10 +468,11 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
       const home = manifest.projects[item.project_id]?.home_site
       let origin = config.site.origin
       while (origin.endsWith('/')) origin = origin.slice(0, -1)
-      const expected = home && home !== manifest.site?.key
-        ? `${origin.slice(0, origin.lastIndexOf('/'))}/${home}/#/item/${item.id}`
-        : `${origin}/#/item/${item.id}`
-      expect(link.getAttribute('href').startsWith(expected)).toBe(true)
+      const base = home && home !== manifest.site?.key ? `${origin.slice(0, origin.lastIndexOf('/'))}/${home}` : origin
+      const href = link.getAttribute('href')
+      expect(href.startsWith(`${base}/#/`)).toBe(true)
+      const route = href.slice(href.indexOf('#') + 1).replace(/\?.*$/, '')
+      expect(route.includes('/item/') && names(route, item.id)).toBe(true)
       expect(host.querySelector('.mwnf-source-credit')).toBeNull()
       app.unmount()
     }, 60000)
@@ -480,7 +490,7 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
     // both addresses produce the same rows.
     for (const [label, country] of [['the legacy code', timeline.code], ['the inventory id', timeline.id]]) {
       it(`renders the timeline results for a country given by ${label}`, async () => {
-        const { app, host } = await mountSite(`#/timeline-results?country=${country}`)
+        const { app, host } = await mountSite(`#/timeline/results?country=${country}`)
         await vi.waitFor(() => expect(host.querySelectorAll('.mwnf-timeline__row').length).toBeGreaterThan(0), WAIT)
         if (timeline.rows) expect(host.querySelectorAll('.mwnf-timeline__row').length).toBe(timeline.rows)
         if (timeline.found ?? timeline.rows) {
@@ -528,7 +538,10 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
       await vi.waitFor(() => expect(host.querySelector('.mwnf-dxa-gallery-partners__partner')).not.toBeNull(), WAIT)
       expect(host.textContent).toContain(partner.country)
       expect(host.textContent).toContain(partner.name)
-      expect(host.querySelector(`.mwnf-dxa-gallery-partners__links a[href="#/partner/${partner.id}/objects"]`)).not.toBeNull()
+      expect([...host.querySelectorAll('.mwnf-dxa-gallery-partners__links a')].some((a) => {
+        const href = a.getAttribute('href') ?? ''
+        return href.startsWith(local('/partner/')) && href.endsWith('/items') && names(href.slice(0, -'/items'.length), partner.id)
+      })).toBe(true)
       expect(host.textContent).not.toContain('object(s) in this site')
       app.unmount()
     }, 60000)
@@ -550,7 +563,7 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
 
     // (`partner.tiles` is no longer read: the first page holds twenty, or all.)
     it("renders a partner's objects on legacy's grid", async () => {
-      const { app, host } = await mountSite(`#/partner/${partner.id}/objects`)
+      const { app, host } = await mountSite(`#/partner/${partner.id}/items`)
       await vi.waitFor(() => expect(host.querySelectorAll(TILE).length).toBe(firstPage(partner.objects)), WAIT)
       expect(host.textContent).toContain(partner.name)
       app.unmount()
@@ -574,23 +587,24 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
     // they must not move.
     it('pins every route name to its path', () => {
       const routes = config.extraViews
+        .filter((r) => r.name)
         .map((r) => ({ name: r.name, path: r.path }))
         .sort((a, b) => a.name.localeCompare(b.name))
       expect(routes).toEqual([
         { name: 'about', path: '/about' },
         { name: 'collection', path: '/collection' },
-        { name: 'collection-results', path: '/collection-results' },
+        { name: 'collection-results', path: '/collection/results' },
         { name: 'credits', path: '/credits' },
         { name: 'home', path: '/' },
         { name: 'item', path: '/item/:id' },
         { name: 'partner', path: '/partner/:id' },
-        { name: 'partner-objects', path: '/partner/:id/objects' },
+        { name: 'partner-objects', path: '/partner/:id/items' },
         { name: 'partners', path: '/partners' },
-        { name: 'search-how-to', path: '/how-to-search' },
-        { name: 'search-results', path: '/search' },
+        { name: 'search-how-to', path: '/search/how-to' },
+        { name: 'search-results', path: '/search/results' },
         { name: 'timeline', path: '/timeline' },
         { name: 'timeline-gallery', path: '/timeline/gallery' },
-        { name: 'timeline-results', path: '/timeline-results' },
+        { name: 'timeline-results', path: '/timeline/results' },
       ])
     })
 
@@ -598,12 +612,12 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
     // current route's.
     it('marks the current section active in the menu, and renders the header, footer and search', async () => {
       const { app, host } = await mountSite('#/partners')
-      await vi.waitFor(() => expect(host.querySelector('a[href="#/partners"]')).not.toBeNull(), WAIT)
+      await vi.waitFor(() => expect(host.querySelector(`a[href="${local('/partners')}"]`)).not.toBeNull(), WAIT)
       const active = host.querySelector('.mwnf-nav__link--active')
-      expect(active?.getAttribute('href')).toBe('#/partners')
+      expect(active?.getAttribute('href')).toBe(local('/partners'))
       expect(active?.getAttribute('aria-current')).toBe('page')
-      expect(host.querySelector('a[href="#/timeline"]')?.classList.contains('mwnf-nav__link--active')).toBe(false)
-      expect(host.querySelector('a[href="#/"]')).not.toBeNull()
+      expect(host.querySelector(`a[href="${local('/timeline')}"]`)?.classList.contains('mwnf-nav__link--active')).toBe(false)
+      expect(host.querySelector(`a[href="${local('/')}"]`)).not.toBeNull()
       expect(host.querySelector('a[href="https://www.museumwnf.org/about"]')).not.toBeNull()
       expect(host.querySelector('.mwnf-header__search-input')).not.toBeNull()
       app.unmount()
@@ -637,7 +651,7 @@ export function describeGallerySmoke({ config, sharedTexts, ownTexts, manifest, 
       // open bound stops being the literal 'any'.
       expect(galleryFor.resolve({ country: 'uk', start: 'any', end: '1500', page: '2' })).toEqual({
         name: 'timeline-gallery',
-        query: { country: 'uk', end: '1500', page: '2' },
+        query: { country: 'uk', to: '1500', page: '2' },
       })
     }, 20000)
 
@@ -738,7 +752,7 @@ export function describeExhibitionSmoke({
       const { app, host } = await mountSite(`#/item/${item.id}`)
       await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display__caption')).not.toBeNull(), WAIT)
       const own = item.exhibition_references.find((ref) => ref.site === manifest.site.key)
-      expect(host.querySelector(`.mwnf-on-display a[href="#${own.path}"]`)).not.toBeNull()
+      expect(host.querySelector(`.mwnf-on-display a[href="${local(own.path)}"]`)).not.toBeNull()
       app.unmount()
     }, 60000)
 
@@ -815,7 +829,7 @@ export function describeExhibitionSmoke({
 
     it("renders a partner's items on legacy's grid", async () => {
       const partner = (await visiblePartners()).find((p) => p.item_count > 0)
-      const { app, host } = await mountSite(`#/partner/${partner.id}/objects`)
+      const { app, host } = await mountSite(`#/partner/${partner.id}/items`)
       await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
       expect(host.querySelectorAll(TILE).length).toBeLessThanOrEqual(GALLERY_PAGE)
       expect(host.querySelector('.mwnf-dxa-exhibition-partner-objects__profile a')).not.toBeNull()
@@ -877,7 +891,7 @@ export function describeExhibitionSmoke({
       const [themes] = await loadEntities(['themes'])
       const pictured = (node) => (node.sub_themes?.length ? node.sub_themes : [node]).some((sub) => sub.pictures?.length)
       const theme = themes.filter((t) => t.display_order > 1).sort((a, b) => a.display_order - b.display_order).find(pictured)
-      const { app, host } = await mountSite(`#/theme-gallery/${theme ? theme.display_order - 1 : 1}`)
+      const { app, host } = await mountSite(`#/theme/${theme ? theme.display_order - 1 : 1}/gallery`)
       await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
       expect(host.querySelector('.mwnf-dxa-theme-gallery-page')).not.toBeNull()
       app.unmount()
@@ -896,7 +910,7 @@ export function describeExhibitionSmoke({
     }, 30000)
 
     it("renders the timeline results as legacy's", async () => {
-      const { app, host } = await mountSite('#/timeline-results')
+      const { app, host } = await mountSite('#/timeline/results')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-dxa-exhibition-timeline-results__band')).not.toBeNull(), WAIT)
       expect(host.querySelector('.mwnf-dxa-exhibition-timeline-results__current').textContent).toContain('Results')
       app.unmount()
@@ -905,7 +919,7 @@ export function describeExhibitionSmoke({
     it('offers "See Gallery" from the timeline results when the period has objects', async () => {
       const dated = await datedItem()
       const { app, host } = await mountSite(
-        `#/timeline-results?country=${dated.country_id}&begin=${dated.start_date}&end=${dated.end_date ?? dated.start_date}`,
+        `#/timeline/results?country=${dated.country_id}&from=${dated.start_date}&to=${dated.end_date ?? dated.start_date}`,
       )
       await vi.waitFor(() => expect(host.querySelector('.mwnf-dxa-exhibition-timeline-results__body')).not.toBeNull(), WAIT)
       // Legacy offered the box only beside events.
@@ -919,7 +933,7 @@ export function describeExhibitionSmoke({
     it("renders the timeline gallery on legacy's grid", async () => {
       const dated = await datedItem()
       const { app, host } = await mountSite(
-        `#/timeline/gallery?country=${dated.country_id}&begin=${dated.start_date}&end=${dated.end_date ?? dated.start_date}`,
+        `#/timeline/gallery?country=${dated.country_id}&from=${dated.start_date}&to=${dated.end_date ?? dated.start_date}`,
       )
       // The item that seeded the query overlaps its own period.
       await vi.waitFor(() => expect(host.querySelector(TILE)).not.toBeNull(), WAIT)
@@ -932,10 +946,10 @@ export function describeExhibitionSmoke({
       const items = await loadItems()
       const greek = items.find((i) => Number.isFinite(i.start_date) && i.country_id === 'grc')
       if (!greek) return
-      const period = `begin=${greek.start_date}&end=${greek.end_date ?? greek.start_date}`
-      const byId = await mountSite(`#/timeline-results?country=grc&${period}`)
+      const period = `from=${greek.start_date}&to=${greek.end_date ?? greek.start_date}`
+      const byId = await mountSite(`#/timeline/results?country=grc&${period}`)
       await vi.waitFor(() => expect(byId.host.querySelector('.mwnf-dxa-exhibition-timeline-results__body')).not.toBeNull(), WAIT)
-      const byCode = await mountSite(`#/timeline-results?country=gr&${period}`)
+      const byCode = await mountSite(`#/timeline/results?country=gr&${period}`)
       await vi.waitFor(() => expect(byCode.host.querySelector('.mwnf-dxa-exhibition-timeline-results__body')).not.toBeNull(), WAIT)
       expect(byId.host.querySelectorAll(EVENT).length).toBe(byCode.host.querySelectorAll(EVENT).length)
       const galleryId = byId.host.querySelector('.mwnf-dxa-exhibition-timeline-results__related a')
@@ -1029,14 +1043,14 @@ export function describeExhibitionSmoke({
         })
       }
       // The page number and the period leave the path for the query; an open
-      // bound stops being the literal 'any', and `start` becomes `begin`.
+      // bound stops being the literal 'any', and `start` becomes `from`.
       expect(galleryFor.resolve({ country: 'uk', start: 'any', end: '1500', page: '2' })).toEqual({
         name: 'timeline-gallery',
-        query: { country: 'uk', end: '1500', page: '2' },
+        query: { country: 'uk', to: '1500', page: '2' },
       })
       expect(galleryFor.resolve({ country: 'uk', start: '1200', end: 'any', page: '1' })).toEqual({
         name: 'timeline-gallery',
-        query: { country: 'uk', begin: '1200' },
+        query: { country: 'uk', from: '1200' },
       })
     }, 20000)
 

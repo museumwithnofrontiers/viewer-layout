@@ -1847,8 +1847,8 @@ describe('TimelineResultsView', () => {
     tr: trTimelineEvents,
     controls: [
       { key: 'country' },
-      { key: 'begin' },
-      { key: 'end' },
+      { key: 'from' },
+      { key: 'to' },
     ],
     pageSize: 2,
   }
@@ -1877,7 +1877,7 @@ describe('TimelineResultsView', () => {
   it('filters by country and period from the URL, under the overlap rule', async () => {
     const { wrapper } = await mountView(TimelineResultsView, {
       props: { spec: countrySpec },
-      route: '/timeline/results?country=c-eg&begin=1000',
+      route: '/timeline/results?country=c-eg&from=1000',
     })
     await settle(() => wrapper.findAll('.mwnf-timeline__row').length > 0)
     // Egypt holds e1 (900–950, dropped: ends before 1000) and e2 (1200–open) and e4 (1300–1350).
@@ -1971,7 +1971,7 @@ describe('TimelineResultsView', () => {
       scope: 'country',
       countryLabel: (id) => COUNTRY_NAMES[id] ?? id,
       tr: trTimelineEvents,
-      controls: [{ key: 'country' }, { key: 'begin' }, { key: 'end' }],
+      controls: [{ key: 'country' }, { key: 'from' }, { key: 'to' }],
       entrance: true,
       route: 'timeline-results',
     }
@@ -2013,8 +2013,8 @@ describe('TimelineResultsView', () => {
             ...entranceSpec,
             controls: [
               { key: 'country' },
-              { key: 'begin', options: (ctx) => Number.isFinite(ctx.years.min) ? [{ value: String(ctx.years.min), label: 'x' }] : [] },
-              { key: 'end' },
+              { key: 'from', options: (ctx) => Number.isFinite(ctx.years.min) ? [{ value: String(ctx.years.min), label: 'x' }] : [] },
+              { key: 'to' },
             ],
           },
         },
@@ -2040,8 +2040,8 @@ describe('TimelineResultsView', () => {
           ...countrySpec,
           controls: [
             { key: 'country' },
-            { key: 'begin', options: [{ value: '500', label: '500–599' }, { value: '1500', label: '1500–1599' }] },
-            { key: 'end', options: [{ value: '599', label: '500–599' }, { value: '1599', label: '1500–1599' }] },
+            { key: 'from', options: [{ value: '500', label: '500–599' }, { value: '1500', label: '1500–1599' }] },
+            { key: 'to', options: [{ value: '599', label: '500–599' }, { value: '1599', label: '1500–1599' }] },
           ],
         },
       },
@@ -2069,8 +2069,8 @@ describe('TimelineResultsView', () => {
           ...countrySpec,
           controls: [
             { key: 'country' },
-            { key: 'begin', options: [{ value: '500', label: '500–599' }, { value: '1500', label: '1500–1599' }] },
-            { key: 'end', options: [{ value: '599', label: '500–599' }, { value: '1599', label: '1500–1599' }] },
+            { key: 'from', options: [{ value: '500', label: '500–599' }, { value: '1500', label: '1500–1599' }] },
+            { key: 'to', options: [{ value: '599', label: '500–599' }, { value: '1599', label: '1500–1599' }] },
           ],
         },
       },
@@ -2082,8 +2082,8 @@ describe('TimelineResultsView', () => {
     await selects[1].setValue('1500')
     await selects[2].setValue('1599')
     await wrapper.find('form').trigger('submit')
-    await settle(() => router.currentRoute.value.query.begin === '1500')
-    expect(router.currentRoute.value.query).toMatchObject({ begin: '1500', end: '1599' })
+    await settle(() => router.currentRoute.value.query.from === '1500')
+    expect(router.currentRoute.value.query).toMatchObject({ from: '1500', to: '1599' })
   })
 
   it('begin/end controls accept options as a function receiving the helpers context', async () => {
@@ -2093,8 +2093,8 @@ describe('TimelineResultsView', () => {
           ...countrySpec,
           controls: [
             { key: 'country' },
-            { key: 'begin', options: (ctx) => ctx.years.min ? [{ value: String(ctx.years.min), label: `From ${ctx.years.min}` }] : [] },
-            { key: 'end', options: (ctx) => ctx.years.max ? [{ value: String(ctx.years.max), label: `Until ${ctx.years.max}` }] : [] },
+            { key: 'from', options: (ctx) => ctx.years.min ? [{ value: String(ctx.years.min), label: `From ${ctx.years.min}` }] : [] },
+            { key: 'to', options: (ctx) => ctx.years.max ? [{ value: String(ctx.years.max), label: `Until ${ctx.years.max}` }] : [] },
           ],
         },
       },

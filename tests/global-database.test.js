@@ -24,7 +24,7 @@ const IA_SCOPE = { site: 'islamicart', subset: `project_id = "${ISL}"`, options:
 describe('parseDatabaseQuery and toDatabaseQuery', () => {
   it('reads the rows, filters and scope from the address, dropping anything unchecked', () => {
     const search = parseDatabaseQuery(
-      { q: 'bowl', in: 'material', q2: 'Cairo', in2: 'location', op2: 'OR', q3: 'x', in3: 'nonsense', since: '1500', until: '1200', searchlang: 'en',
+      { q: 'bowl', in: 'material', q2: 'Cairo', in2: 'location', op2: 'OR', q3: 'x', in3: 'nonsense', from: '1500', to: '1200', searchlang: 'en',
         country: 'egy', partner: PARTNER, dynasty: 'not-a-uuid', tags: `${TAG},bad`, all: '1', opt: 'epm,other' },
       { languages: ['en', 'ar'], options: ['epm'] }
     )
@@ -37,10 +37,10 @@ describe('parseDatabaseQuery and toDatabaseQuery', () => {
     expect(parseDatabaseQuery({ searchlang: 'xx', country: 'EGYPT' }, { languages: ['en'] })).toMatchObject({ searchlang: '', country: '' })
     // The way back names a site of sites.json only.
     const sites = new Set(['islamicart'])
-    expect(parseDatabaseQuery({ from: 'islamicart' }, { sites })).toMatchObject({ from: 'islamicart' })
-    expect(parseDatabaseQuery({ from: 'elsewhere' }, { sites })).toMatchObject({ from: '' })
-    expect(parseDatabaseQuery({ from: 'https://evil.example' }, {})).toMatchObject({ from: '' })
-    expect(toDatabaseQuery(parseDatabaseQuery({ q: 'a', from: 'islamicart' }, { sites }))).toEqual({ q: 'a', from: 'islamicart' })
+    expect(parseDatabaseQuery({ source: 'islamicart' }, { sites })).toMatchObject({ source: 'islamicart' })
+    expect(parseDatabaseQuery({ source: 'elsewhere' }, { sites })).toMatchObject({ source: '' })
+    expect(parseDatabaseQuery({ source: 'https://evil.example' }, {})).toMatchObject({ source: '' })
+    expect(toDatabaseQuery(parseDatabaseQuery({ q: 'a', source: 'islamicart' }, { sites }))).toEqual({ q: 'a', source: 'islamicart' })
   })
 
   it('writes back only what is set', () => {
@@ -60,7 +60,7 @@ describe('databaseFilter', () => {
   })
 
   it('searches all of MWNF when asked, and adds the filters by id with legacy\'s year rule', () => {
-    expect(databaseFilter(search({ all: '1', since: '1200', until: '1300', country: 'egy', dynasty: DYN, tags: TAG, searchlang: 'en' }), IA_SCOPE)).toEqual([
+    expect(databaseFilter(search({ all: '1', from: '1200', to: '1300', country: 'egy', dynasty: DYN, tags: TAG, searchlang: 'en' }), IA_SCOPE)).toEqual([
       'languages = "en"', 'date_to >= 1200', 'start_date <= 1300', 'country_id = "egy"', `dynasty_ids = "${DYN}"`, `tag_ids = "${TAG}"`,
     ])
   })
@@ -309,7 +309,7 @@ describe('StandaloneGlobalDatabaseSearch', () => {
   })
 
   it('on the search site (no scope): the type and site filters, the way back, the type and the picture', async () => {
-    const { wrapper, router } = await mountAt({ q: 'bowl', from: 'islamicart', site: 'islamicart' }, { scope: {}, pictures: true })
+    const { wrapper, router } = await mountAt({ q: 'bowl', source: 'islamicart', site: 'islamicart' }, { scope: {}, pictures: true })
     await settle(() => wrapper.find('.mwnf-gdb__result').exists())
     expect(wrapper.find('.mwnf-gdb__back a').attributes('href')).toBe('https://ia.example/#/')
     expect(wrapper.find('.mwnf-gdb__back').text()).toBe('Back to Discover Islamic Art')
@@ -323,7 +323,7 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     await wrapper.find('.mwnf-gdb__type select').setValue('monument')
     await wrapper.find('form').trigger('submit')
     await settle(() => router.currentRoute.value.query.type)
-    expect(router.currentRoute.value.query).toEqual({ q: 'bowl', site: 'islamicart', type: 'monument', from: 'islamicart' })
+    expect(router.currentRoute.value.query).toEqual({ q: 'bowl', site: 'islamicart', type: 'monument', source: 'islamicart' })
   })
 
   it('offers the partners and the tags of a category as a type-ahead', async () => {

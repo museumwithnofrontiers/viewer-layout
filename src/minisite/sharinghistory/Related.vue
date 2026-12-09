@@ -5,6 +5,7 @@
 import { computed } from 'vue'
 import { useSharingHistoryExhibition } from './exhibition.js'
 import { vTip } from '../tip.js'
+import { parentHref } from '../parent.js'
 
 const props = defineProps({
   // The home page's box ends with "See all Exhibitions"; the other pages' do not.
@@ -35,7 +36,7 @@ const tipOf = (link) => link.tipText ?? (link.tip ? label(`related.${link.tip}`)
       <!-- Legacy left a blank line before it. -->
       <li v-if="allExhibitions" class="mwnf-sh-related__all">
         &nbsp;<img :src="picture(arrow)" alt="" class="mwnf-sh-arrow" width="11" height="8">
-        <b><a :href="`${settings.parent}/#/exhibitions`">{{ label('nav.allExhibitions') }}</a></b>
+        <b><a :href="parentHref(settings.parent, '/exhibitions')">{{ label('nav.allExhibitions') }}</a></b>
       </li>
     </ul>
   </div>

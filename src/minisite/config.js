@@ -25,6 +25,7 @@ import Shell from './Shell.vue'
 import SharingHistoryHome from './sharinghistory/Home.vue'
 import { sharinghistoryNavigation, sharinghistoryRoutes, sharinghistorySettings } from './sharinghistory/routes.js'
 import SharingHistoryShell from './sharinghistory/Shell.vue'
+import { parentHref, recordSegment } from './parent.js'
 
 /**
  * The address of the product a mini-site belongs to, next to the mini-site's
@@ -161,8 +162,8 @@ export function parentProfiles(profiles, parent, own = []) {
     .map((profile) => {
       const names = profile.names ?? {}
       const text = String(names.en || Object.values(names).find(Boolean) || '').trim().replace(/\.$/, '')
-      const path = [profile.collection_id, profile.page_id].filter(Boolean).map(encodeURIComponent).join('/')
-      return { text, href: `${parent}/#/historical-profiles/${path}` }
+      const path = [profile.collection_id, profile.page_id].filter(Boolean).map(recordSegment).join('/')
+      return { text, href: parentHref(parent, `/historical-profile/${path}`) }
     })
     .filter((link) => link.text)
     .sort((a, b) => a.text.localeCompare(b.text, 'en'))

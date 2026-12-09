@@ -1,5 +1,5 @@
 import {
-  languageLabels, LEGACY_SITES, mwnfLinks, offeredLanguages, useDataPackage,
+  languageLabels, LEGACY_SITES, localAddress, mwnfLinks, offeredLanguages, siteAddress, useDataPackage,
 } from '@museumwnf/viewer-core'
 import { romanFor } from '@museumwnf/viewer-core/dxa'
 import GalleryShell from './gallery/Shell.vue'
@@ -90,8 +90,8 @@ function ownSectionTitle(t, categoryId) {
 
 function timelineGalleryRedirect({ country, start, end, page }) {
   const query = { country }
-  if (start !== 'any') query.begin = start
-  if (end !== 'any') query.end = end
+  if (start !== 'any') query.from = start
+  if (end !== 'any') query.to = end
   if (Number(page) > 1) query.page = page
   return { name: 'timeline-gallery', query }
 }
@@ -154,7 +154,7 @@ export function galleryConfig({
       ],
       headerLinks: [
         { label: 'core.nav.home', to: { name: 'home' } },
-        { label: 'gallery.nav.allGalleries', href: `${mwnfLinks.galleries}/#/list/1`, external: true },
+        { label: 'gallery.nav.allGalleries', href: siteAddress({ base: mwnfLinks.galleries, path: '/galleries', lang: null }, {}), external: true },
       ],
       footerLinks: [
         { label: 'core.footer.aboutMwnf', href: mwnfLinks.about, external: true },
@@ -184,7 +184,7 @@ export function galleryConfig({
       variant: ({ section }) => (section === 'home' ? 'strip' : 'section'),
       captionLabel: 'layout.banner.detailFrom',
       enter: ({ section, t }) => (section === 'home'
-        ? { label: '»', href: '#/collection', ariaLabel: t('gallery.action.goToCollection') }
+        ? { label: '»', href: localAddress({ path: '/collection' }), ariaLabel: t('gallery.action.goToCollection') }
         : null),
     },
     // The site's own chrome files (inventory-app#2233 D7); the header mark is

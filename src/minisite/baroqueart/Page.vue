@@ -15,14 +15,21 @@ import { vTip } from '../tip.js'
 import { pageDocument } from '../wordDocument.js'
 import Download from './Download.vue'
 import { BAROQUEART_WINDOWS, useBaroqueartExhibition } from './exhibition.js'
+import { useZoom } from '../zoom.js'
 
 const props = defineProps({
   theme: { type: Number, required: true },
   page: { type: Number, required: true },
 })
 
-const { label, lang, data, title, text, settings, picture, href, pageAt, slots, placementCaption, viewCaption, glossaryFor } =
-  useBaroqueartExhibition()
+const exhibition = useBaroqueartExhibition()
+const { label, lang, data, title, text, settings, picture, href, pageAt, slots, placementCaption, viewCaption, glossaryFor } = exhibition
+const zoomer = useZoom(exhibition, { introduction: true })
+// The zoom window, at its page's address (ADR 009).
+function openZoom(image, spec) {
+  const target = zoomer.zoomHref(image)
+  if (target) openWindow(target, spec)
+}
 
 const current = computed(() => pageAt(props.theme, props.page))
 const own = computed(() => (current.value ? text(current.value.node.id) : {}))
@@ -53,7 +60,7 @@ function showView(variantIndex) {
   selected.value = { ...selected.value, variant: variantIndex }
 }
 function zoom() {
-  if (image.value) openWindow(href({ name: 'zoom', query: { img: image.value } }), BAROQUEART_WINDOWS.zoom)
+  if (image.value) openZoom(image.value, BAROQUEART_WINDOWS.zoom)
 }
 
 const popup = useGlossaryPopup(glossary)

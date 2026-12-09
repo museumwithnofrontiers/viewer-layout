@@ -10,7 +10,8 @@ import { projectChips } from '../src/dxa/index.js'
 // each site passing only its own values.
 
 const site = (repo) => ({ datasetPackage: `@museumwnf/${repo}-data`, origin: `https://example.org/${repo}`, chrome: { a: 'b' } })
-const names = (config) => config.extraViews.map((route) => route.name)
+// The named routes: ADR 009's redirects from 3.x's addresses have none.
+const names = (config) => config.extraViews.map((route) => route.name).filter(Boolean)
 
 describe('parentSite', () => {
   it("names the product next to the mini-site's own address", () => {
@@ -31,7 +32,7 @@ describe('minisiteConfig', () => {
     expect(config.features.entities).toEqual([])
     expect(config.shell).toBe(MinisiteShell)
     expect(config.views.home).toBe(MinisiteHome)
-    expect(names(config)).toEqual(['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom'])
+    expect(names(config)).toEqual(['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom', 'zoom-legacy'])
     expect(config.minisite.parent).toBe('https://example.org/islamicart')
     expect(config.minisite.itemHref('x')).toBe('https://example.org/islamicart/#/item/x')
     expect(config.navigation.headerLinks[1].href).toBe('https://example.org/islamicart/#/')
@@ -55,7 +56,7 @@ describe('artintroConfig', () => {
   it("draws the Artistic Introduction's own pages, with no menu over the footer", () => {
     const config = artintroConfig({ ...site('islamicart-artistic-introduction'), exhibition: { family: 'GAI', social: [{ href: 'x' }] } })
     expect(config.views.home).toBe(ArtIntroHome)
-    expect(names(config)).toEqual(['home', 'page', 'zoom'])
+    expect(names(config)).toEqual(['home', 'page', 'zoom', 'zoom-legacy'])
     expect(config.minisite.family).toBe('GAI')
     expect(config.minisite.social).toEqual([{ href: 'x' }])
     expect(config.minisite.noCountry).toBe(ISLAMICART_NO_COUNTRY)
@@ -67,7 +68,7 @@ describe('baroqueartMinisiteConfig', () => {
     const config = baroqueartMinisiteConfig({ ...site('baroqueart-devotion'), exhibition: { family: 'BAR', curators: [], design: { name: 'D' } } })
     expect(config.shell).toBe(BaroqueartShell)
     expect(config.views.home).toBe(BaroqueartHome)
-    expect(names(config)).toEqual(['home', 'introduction', 'exhibition', 'zoom'])
+    expect(names(config)).toEqual(['home', 'introduction', 'exhibition', 'zoom', 'introduction-zoom', 'zoom-legacy'])
     expect(config.minisite.parent).toBe('https://example.org/baroqueart')
     expect(config.minisite.design).toEqual({ name: 'D' })
     expect(config.minisite.noCountry).toBeUndefined()
@@ -95,8 +96,8 @@ describe('sharinghistoryMinisiteConfig', () => {
       { country_id: 'xxx', collection_id: 'c-x', page_id: null, names: {} },
     ]
     expect(parentProfiles(profiles, parent, [{ text: 'old', href: 'x' }])).toEqual([
-      { text: 'Österreich', href: `${parent}/#/historical-profiles/c-at` },
-      { text: 'Türkiye', href: `${parent}/#/historical-profiles/c-tr/p-tr` },
+      { text: 'Österreich', href: `${parent}/#/historical-profile/c-at` },
+      { text: 'Türkiye', href: `${parent}/#/historical-profile/c-tr/p-tr` },
     ])
   })
 

@@ -24,6 +24,7 @@ describe('standardRoutes', () => {
     expect(routes.item.meta).toEqual({
       section: 'database',
       entities: ['gallery', 'items', 'partners', 'countries', 'languages', 'dynasties', 'glossary', 'timelines', 'timeline_events'],
+      refs: { id: 'items' },
     })
     expect(routes.timeline.path).toBe('/timeline')
     // The eleven standard pages are still there, under their own names.
@@ -37,7 +38,7 @@ describe('standardRoutes', () => {
       expect(routes[name], name).toBeTruthy()
     }
     expect(routes.theme.path).toBe('/theme/:id/:subtheme?/:image?')
-    expect(routes['theme-gallery'].path).toBe('/theme-gallery/:id/:subtheme?')
+    expect(routes['theme-gallery'].path).toBe('/theme/:id/gallery/:subtheme?')
     expect(routes.related.meta.entities).toContain('related_content')
     expect(routes.credits.props).toEqual({ bodyKey: 'waterInIslam.credits.body' })
 
@@ -98,7 +99,7 @@ describe('galleryConfig', () => {
       '/error',
     ])
     expect(config.legacyRoutes[3].resolve({ country: 'eg', start: '900', end: 'any', page: '2' }))
-      .toEqual({ name: 'timeline-gallery', query: { country: 'eg', begin: '900', page: '2' } })
+      .toEqual({ name: 'timeline-gallery', query: { country: 'eg', from: '900', page: '2' } })
   })
 
   it("resolves legacy addresses from the site's fixed list alone when it gives one (pass 6, LP)", async () => {

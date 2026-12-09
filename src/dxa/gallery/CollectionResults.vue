@@ -122,7 +122,7 @@ function showTimelineLink(filters) {
         <div v-if="showTimelineLink(filters)" class="mwnf-dxa-timeline-link-box">
           <div class="mwnf-dxa-options-label">{{ t('gallery.collection.timelineForSearch') }}</div>
           <p class="mwnf-dxa-gallery-results__timeline">
-            <span class="mwnf-dxa-gallery-results__share" aria-hidden="true">➦</span><RouterLink :to="{ name: 'timeline-results', query: { country: filters.country, begin: filters.from, end: filters.to } }">{{ t('gallery.collection.timeline') }} | {{ labelOf('countries', countryIdForCode(filters.country)) }}</RouterLink>
+            <span class="mwnf-dxa-gallery-results__share" aria-hidden="true">➦</span><RouterLink :to="{ name: 'timeline-results', query: { country: filters.country, from: filters.from, to: filters.to } }">{{ t('gallery.collection.timeline') }} | {{ labelOf('countries', countryIdForCode(filters.country)) }}</RouterLink>
           </p>
         </div>
       </template>

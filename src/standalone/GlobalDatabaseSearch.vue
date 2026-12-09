@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { mdInline, useI18n } from '@museumwnf/viewer-core'
+import { mdInline, siteAddress, useI18n } from '@museumwnf/viewer-core'
 import {
   DATABASE_FIELDS, DATABASE_FIELD_LABELS, GLOBAL_SEARCH_API, GLOBAL_SEARCH_DATA_URL, ROW_COUNT, SEARCH_TYPES, TAG_CATEGORIES,
   isDatabaseSearch, labelOf, narrowToSite, parseDatabaseQuery, resultLinks, resultTexts, searchDataFile, searchDatabase,
@@ -72,8 +72,8 @@ const search = computed(() => parseDatabaseQuery(route.query, {
 const unscoped = computed(() => !props.scope.site)
 const typeLabels = { object: 'search.type.object', monument: 'search.type.monument', detail: 'search.type.detail' }
 const back = computed(() => {
-  const site = unscoped.value ? sites.value.get(search.value.from) : null
-  return site ? { name: site.name, href: `${site.origin}/#/` } : null
+  const site = unscoped.value ? sites.value.get(search.value.source) : null
+  return site ? { name: site.name, href: siteAddress({ base: site.origin, path: '/' }, {}) } : null
 })
 const fieldKeys = Object.keys(DATABASE_FIELDS)
 const rowLabels = ['catalogue.search.keywordOne', 'catalogue.search.keywordTwo', 'catalogue.search.keywordThree']
@@ -83,7 +83,7 @@ const CATEGORY_LABELS = {
 }
 
 // The form's own copy, sent to the address on Go.
-const form = reactive({ rows: [], since: '', until: '', searchlang: '', site: '', type: '', from: '', country: '', partner: '', dynasty: '', tags: [], all: false, options: [] })
+const form = reactive({ rows: [], since: '', until: '', searchlang: '', site: '', type: '', source: '', country: '', partner: '', dynasty: '', tags: [], all: false, options: [] })
 const chosenTags = ref(new Map())
 function fill(s) {
   Object.assign(form, { ...s, rows: s.rows.map((row) => ({ ...row })), tags: [...s.tags], options: [...s.options] })

@@ -22,7 +22,7 @@ import { legacyPaging, timelineGallery } from './data.js'
 
     <template #actions="{ filters, pageInfo, goToPage }">
       <p class="mwnf-dxa-back-to-events">
-        <RouterLink :to="{ name: 'timeline-results', query: { country: filters.country, begin: filters.begin, end: filters.end } }">
+        <RouterLink :to="{ name: 'timeline-results', query: { country: filters.country, from: filters.from, to: filters.to } }">
           ➤ {{ $t('timeline.nav.backToEvents') }}
         </RouterLink>
       </p>

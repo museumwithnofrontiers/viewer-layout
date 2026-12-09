@@ -8,11 +8,14 @@ import Map from './Map.vue'
 import Page from './Page.vue'
 import Zoom from './Zoom.vue'
 import { EXHIBITION_ENTITIES, LABELS } from './exhibition.js'
+import { zoomRoutes } from './zoom.js'
+import { parentHref, parentRecordHref } from './parent.js'
 
 /**
  * The routes of a mini-site: the home page, the introduction, the exhibition
- * pages (`/exhibition/<theme>/<page>`, 1-based like legacy's addresses), and
- * legacy's three windows, drawn without the frame (`meta.bare`). `meta` is the
+ * pages (`/theme/<theme>/<page>`, 1-based like legacy's addresses), and
+ * legacy's three windows, drawn without the frame (`meta.bare`); the zoom
+ * window's address is its page's (ADR 009, `zoom.js`). `meta` is the
  * site's `sectionMeta()`.
  */
 export function minisiteRoutes(meta) {
@@ -25,7 +28,7 @@ export function minisiteRoutes(meta) {
       meta: meta('introduction', ...EXHIBITION_ENTITIES),
     },
     {
-      path: '/exhibition/:theme(\\d+)/:page(\\d+)?',
+      path: '/theme/:theme(\\d+)/:page(\\d+)?',
       name: 'exhibition',
       component: Page,
       props: (route) => ({ theme: Number(route.params.theme), page: Number(route.params.page || 1) }),
@@ -38,13 +41,9 @@ export function minisiteRoutes(meta) {
       meta: { ...meta('credits', 'collections'), bare: 'credits' },
     },
     { path: '/map', name: 'map', component: Map, meta: { ...meta('map'), bare: 'map' } },
-    {
-      path: '/zoom',
-      name: 'zoom',
-      component: Zoom,
-      props: (route) => ({ image: String(route.query.img ?? '') }),
-      meta: { ...meta('zoom', 'collections'), bare: 'zoom' },
-    },
+    // ADR 009: the 3.x address, shared and bookmarked, redirects.
+    { path: '/exhibition/:theme(\\d+)/:page(\\d+)?', redirect: (to) => ({ name: 'exhibition', params: to.params, query: to.query, hash: to.hash }) },
+    ...zoomRoutes(Zoom, meta),
   ]
 }
 
@@ -55,12 +54,12 @@ export function minisiteRoutes(meta) {
  */
 export function islamicartMenu(parent, texts = LABELS.ISL) {
   return [
-    { label: `${texts}.menu.permanentCollection`, href: `${parent}/#/permanent-collection` },
-    { label: `${texts}.menu.database`, href: `${parent}/#/database` },
-    { label: `${texts}.menu.exhibitions`, href: `${parent}/#/exhibitions` },
-    { label: `${texts}.menu.artisticIntroduction`, href: `${parent}/#/artistic-introduction`, window: true },
-    { label: `${texts}.menu.timeline`, href: `${parent}/#/timeline` },
-    { label: `${texts}.menu.partners`, href: `${parent}/#/partners` },
+    { label: `${texts}.menu.permanentCollection`, href: parentHref(parent, '/permanent-collection') },
+    { label: `${texts}.menu.database`, href: parentHref(parent, '/database') },
+    { label: `${texts}.menu.exhibitions`, href: parentHref(parent, '/exhibitions') },
+    { label: `${texts}.menu.artisticIntroduction`, href: parentHref(parent, '/artistic-introduction'), window: true },
+    { label: `${texts}.menu.timeline`, href: parentHref(parent, '/timeline') },
+    { label: `${texts}.menu.partners`, href: parentHref(parent, '/partners') },
     { label: `${texts}.menu.myCollection`, href: mwnfLinks.myCollection },
   ]
 }
@@ -86,8 +85,8 @@ export function minisiteNavigation({ languages, parent, texts = LABELS.ISL, menu
     logoHref: mwnfLinks.portal,
     logoTip: `${texts}.header.logoTip`,
     headerLinks: [
-      { label: `${texts}.header.exhibitionsList`, href: `${parent}/#/exhibitions` },
-      { label: `${texts}.header.home`, href: `${parent}/#/`, tip: `${texts}.header.homeTip` },
+      { label: `${texts}.header.exhibitionsList`, href: parentHref(parent, '/exhibitions') },
+      { label: `${texts}.header.home`, href: parentHref(parent, '/'), tip: `${texts}.header.homeTip` },
     ],
     menu: menu ?? islamicartMenu(parent, texts),
     footerLinks: footer.map(([key, href]) => ({ label: `${texts}.footer.${key}`, href })),
@@ -113,8 +112,8 @@ export function minisiteNavigation({ languages, parent, texts = LABELS.ISL, menu
 export function minisiteSettings({ parent, ...settings }) {
   return {
     parent,
-    itemHref: (id) => `${parent}/#/item/${encodeURIComponent(id)}`,
-    partnerHref: (id) => `${parent}/#/partner/${encodeURIComponent(id)}`,
+    itemHref: (id) => parentRecordHref(parent, 'item', id),
+    partnerHref: (id) => parentRecordHref(parent, 'partner', id),
     ...settings,
   }
 }

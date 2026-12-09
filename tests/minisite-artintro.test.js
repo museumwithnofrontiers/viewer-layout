@@ -24,14 +24,17 @@ describe("Discover Islamic Art's Artistic Introduction", () => {
     const routes = artintroRoutes(meta)
     expect(routes.map((r) => [r.name, r.path])).toEqual([
       ['home', '/'],
-      ['page', '/page/:theme(\\d+)/:page(\\d+)?'],
-      ['zoom', '/zoom'],
+      ['page', '/theme/:theme(\\d+)/:page(\\d+)?'],
+      [undefined, '/page/:theme(\\d+)/:page(\\d+)?'],
+      ['zoom', '/theme/:theme(\\d+)/:page(\\d+)?/zoom/:n(\\d+)?'],
+      ['zoom-legacy', '/zoom'],
     ])
     expect(routes[0].component).toBe(ArtIntroHome)
     expect(routes[1].component).toBe(ArtIntroPage)
     expect(routes[1].props({ params: { theme: '3' } })).toEqual({ theme: 3, page: 1 })
     expect(routes[1].props({ params: { theme: '3', page: '2' } })).toEqual({ theme: 3, page: 2 })
-    expect(routes[2].meta.bare).toBe('zoom')
+    expect(routes[3].meta.bare).toBe('zoom')
+    expect(routes[4].meta.bare).toBe('zoom')
   })
 
   it('leads its header to the MWNF portal and the parent site, and draws no menu over the footer', () => {
@@ -66,7 +69,7 @@ describe("The Artistic Introduction's module stands on its own", () => {
   // Read from the package's root, where the tests run (jsdom gives import.meta.url no file scheme).
   const folder = 'src/minisite/artintro'
   const sources = readdirSync(folder).map((name) => [name, readFileSync(`${folder}/${name}`, 'utf8')])
-  const SHARED = ['../exhibition.js', '../rules.js', '../texts.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
+  const SHARED = ['../exhibition.js', '../zoom.js', '../parent.js', '../rules.js', '../texts.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
   const ISLAMIC_ART = ['../Zoom.vue']
 
   it("imports only what every mini-site shares, and Discover Islamic Art's own pages", () => {

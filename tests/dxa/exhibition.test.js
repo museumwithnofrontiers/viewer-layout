@@ -151,7 +151,7 @@ describe('ExhibitionTimelineResults', () => {
 describe('ExhibitionTimelineGallery', () => {
   it('mounts on the timeline gallery route', async () => {
     const { wrapper } = await mountPage(ExhibitionTimelineGallery, {
-      route: '/timeline/gallery?country=eg&begin=900&end=950',
+      route: '/timeline/gallery?country=eg&from=900&to=950',
       messages: texts,
     })
     await settle(() => true, 5)

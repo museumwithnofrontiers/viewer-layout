@@ -166,8 +166,13 @@ describe('the declaration a site makes', () => {
 
   it('names every route, legacy’s windows drawn without the frame', () => {
     const routes = minisiteRoutes(meta)
-    expect(routes.map((r) => r.name)).toEqual(['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom'])
-    expect(routes.filter((r) => r.meta.bare).map((r) => r.name)).toEqual(['credits', 'map', 'zoom'])
+    expect(routes.filter((r) => r.name).map((r) => r.name)).toEqual(['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom', 'zoom-legacy'])
+    expect(routes.filter((r) => r.meta?.bare).map((r) => r.name)).toEqual(['credits', 'map', 'zoom', 'zoom-legacy'])
+    // ADR 009: a page is /theme/<n>/<page>, its zoom window under it; 3.x's address redirects.
+    expect(routes.find((r) => r.name === 'exhibition').path).toBe('/theme/:theme(\\d+)/:page(\\d+)?')
+    expect(routes.find((r) => r.name === 'zoom').path).toBe('/theme/:theme(\\d+)/:page(\\d+)?/zoom/:n(\\d+)?')
+    expect(routes.find((r) => r.path === '/exhibition/:theme(\\d+)/:page(\\d+)?').redirect({ params: { theme: '2', page: '3' }, query: {}, hash: '' })).toEqual({ name: 'exhibition', params: { theme: '2', page: '3' }, query: {}, hash: '' })
+    expect(routes.find((r) => r.name === 'zoom').props({ params: { theme: '2', page: '3', n: '4' } })).toEqual({ theme: 2, page: 3, n: 4 })
     expect(routes.find((r) => r.name === 'exhibition').props({ params: { theme: '2' } })).toEqual({ theme: 2, page: 1 })
   })
 

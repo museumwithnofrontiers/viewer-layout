@@ -1,4 +1,4 @@
-import { siblingSiteUrl } from '@museumwnf/viewer-core'
+import { shortId, siblingSiteUrl } from '@museumwnf/viewer-core'
 
 // Legacy's item sheet pointed at a record in its home database: the "Source"
 // link, the citation's address, and an outside related object's tile. The
@@ -14,11 +14,11 @@ import { siblingSiteUrl } from '@museumwnf/viewer-core'
  */
 export function recordHomeUrl(record, { homeSite, siteKey } = {}) {
   if (record && 'source_url' in record) return record.source_url ?? null
-  return homeSite && homeSite !== siteKey ? siblingSiteUrl(homeSite, `/item/${record.id}`) : null
+  return homeSite && homeSite !== siteKey ? siblingSiteUrl(homeSite, `/item/${shortId(record.id)}`) : null
 }
 
 /** An outside related item's page on its home site, or '' for none. */
 export function relatedHomeHref(ref, homeSite) {
   if ('url' in ref) return ref.url ?? ''
-  return homeSite ? siblingSiteUrl(homeSite, `/item/${ref.id}`) : ''
+  return homeSite ? siblingSiteUrl(homeSite, `/item/${shortId(ref.id)}`) : ''
 }

@@ -7,14 +7,23 @@
 import { computed, ref } from 'vue'
 import { mdStrip } from '@museumwnf/viewer-core'
 import { openWindow } from '../exhibition.js'
-import { SHARINGHISTORY_WINDOWS, useSharingHistoryExhibition } from './exhibition.js'
+import { SHARINGHISTORY_WINDOWS, SHARINGHISTORY_ZOOM, useSharingHistoryExhibition } from './exhibition.js'
 import { vTip } from '../tip.js'
 import Banner from './Banner.vue'
 import Download from './Download.vue'
 import Related from './Related.vue'
 import Windows from './Windows.vue'
+import { useZoom } from '../zoom.js'
+import { parentRecordHref } from '../parent.js'
 
-const { caption, data, href, label, lang, pages, picture, root, settings, text, themes, title } = useSharingHistoryExhibition()
+const exhibition = useSharingHistoryExhibition()
+const { caption, data, href, label, lang, pages, picture, root, settings, text, themes, title } = exhibition
+const zoomer = useZoom(exhibition, SHARINGHISTORY_ZOOM)
+// The zoom window, at its page's address (ADR 009).
+function openZoom(image, spec) {
+  const target = zoomer.zoomHref(image)
+  if (target) openWindow(target, spec)
+}
 
 const own = computed(() => (root.value ? text(root.value.id) : {}))
 const next = computed(() => (pages.value[0] ? { name: 'theme', params: { theme: 1 } } : null))
@@ -40,10 +49,10 @@ const lines = computed(() => {
     photographer: photographers[lang.value] ?? photographers.en ?? '',
   }
 })
-const sheet = computed(() => (current.value ? `${settings.parent}/#/item/${encodeURIComponent(current.value.id)}` : ''))
+const sheet = computed(() => (current.value ? parentRecordHref(settings.parent, 'item', current.value.id) : ''))
 
 function zoom() {
-  openWindow(href({ name: 'zoom', query: { img: current.value.image_url } }), SHARINGHISTORY_WINDOWS.zoom)
+  openZoom(current.value.image_url, SHARINGHISTORY_WINDOWS.zoom)
 }
 </script>
 

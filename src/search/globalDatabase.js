@@ -97,13 +97,15 @@ export function parseDatabaseQuery(query = {}, { languages = [], sites, options 
       op: n === 1 ? 'AND' : text(query[`op${suffix}`]) === 'OR' ? 'OR' : 'AND',
     })
   }
-  let since = year(query.since)
-  let until = year(query.until)
+  // ADR 009: the period is `from`/`to`, the site the visitor came from
+  // `source` (the router reads the old since/until/from and replaces them).
+  let since = year(query.from)
+  let until = year(query.to)
   if (since && until && Number(since) > Number(until)) [since, until] = [until, since]
   const searchlang = text(query.searchlang)
   const site = text(query.site)
   const type = text(query.type)
-  const from = text(query.from)
+  const source = text(query.source)
   const country = text(query.country)
   const partner = text(query.partner)
   const dynasty = text(query.dynasty)
@@ -114,7 +116,7 @@ export function parseDatabaseQuery(query = {}, { languages = [], sites, options 
     searchlang: LANGUAGE.test(searchlang) && languages.includes(searchlang) ? searchlang : '',
     site: SLUG.test(site) && (!sites || sites.has(site)) ? site : '',
     type: SEARCH_TYPES.includes(type) ? type : '',
-    from: SLUG.test(from) && (!sites || sites.has(from)) ? from : '',
+    source: SLUG.test(source) && (!sites || sites.has(source)) ? source : '',
     country: COUNTRY.test(country) ? country : '',
     partner: UUID.test(partner) ? partner : '',
     dynasty: UUID.test(dynasty) ? dynasty : '',
@@ -134,7 +136,9 @@ export function toDatabaseQuery(search) {
     if (row.field !== 'keyword') out[`in${suffix}`] = row.field
     if (i > 0 && row.op === 'OR') out[`op${suffix}`] = 'OR'
   })
-  for (const key of ['since', 'until', 'searchlang', 'site', 'type', 'from', 'country', 'partner', 'dynasty']) if (search[key]) out[key] = search[key]
+  if (search.since) out.from = search.since
+  if (search.until) out.to = search.until
+  for (const key of ['searchlang', 'site', 'type', 'source', 'country', 'partner', 'dynasty']) if (search[key]) out[key] = search[key]
   if (search.tags.length) out.tags = search.tags.join(',')
   if (search.all) out.all = '1'
   if (search.options.length) out.opt = search.options.join(',')

@@ -6,9 +6,10 @@
 // mini-site reads them (../exhibition.js).
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { useI18n, useSiteConfig, queryValue } from '@museumwnf/viewer-core'
 import { chromeSource } from '../../chrome.js'
 import { exhibitionData } from '../exhibition.js'
+import { parentHref } from '../parent.js'
 
 /** The label set Sharing History's mini-sites read (viewer-i18n). */
 export const SHARINGHISTORY_LABELS = 'minisiteSharingHistory'
@@ -115,19 +116,18 @@ export function homeLogos({ own, images = [], picture }) {
  * listed the thematic timeline first.
  */
 export function relatedLinks({ parent, exhibitionId, themeId = null, subthemeId = null, title = '', furtherReading }) {
-  const id = encodeURIComponent(exhibitionId)
-  const gallery = [`exhibition=${id}`]
-  if (themeId) gallery.push(`theme=${encodeURIComponent(themeId)}`)
-  if (subthemeId) gallery.push(`chapter=${encodeURIComponent(subthemeId)}`)
-  const political = { key: 'politicalTimeline', href: `${parent}/#/timeline/results?theme=pc` }
+  const gallery = { exhibition: queryValue(exhibitionId) }
+  if (themeId) gallery.theme = queryValue(themeId)
+  if (subthemeId) gallery.chapter = queryValue(subthemeId)
+  const political = { key: 'politicalTimeline', href: parentHref(parent, '/timeline/results', { theme: 'pc' }) }
   const thematic = {
     key: 'thematicTimeline',
-    href: `${parent}/#/timeline/results?theme=${id}`,
+    href: parentHref(parent, '/timeline/results', { theme: queryValue(exhibitionId) }),
     tipText: title.toLowerCase().replace(/(^|[\s])(\S)/g, (_, space, letter) => space + letter.toUpperCase()),
   }
   return [
     ...(themeId && !subthemeId ? [thematic, political] : [political, thematic]),
-    { key: 'gallery', href: `${parent}/#/permanent-collection/results?${gallery.join('&')}`, tip: 'galleryTip' },
+    { key: 'gallery', href: parentHref(parent, '/permanent-collection/results', gallery), tip: 'galleryTip' },
     { key: 'furtherReading', to: furtherReading, tip: 'furtherReadingTip' },
   ]
 }
@@ -221,6 +221,16 @@ export function useSharingHistoryExhibition() {
 }
 
 /** Legacy's windows: their names and sizes, as its pages opened them. */
+/**
+ * The zoom windows' pictures (`useZoom`): a variant's `image_url`, a theme's
+ * overview as page 0, and the introduction's own pictures.
+ */
+export const SHARINGHISTORY_ZOOM = {
+  field: 'image_url',
+  defaultPage: 0,
+  introduction: ({ root }) => (root.value?.items ?? []).map((entry) => entry.image_url),
+}
+
 export const SHARINGHISTORY_WINDOWS = {
   credits: ['exhcredits', 'scrollbars=auto, resizable=1, width=520, height=530'],
   coverImage: ['exhCoverImage', 'scrollbars=auto, resizable=1, width=520, height=530'],

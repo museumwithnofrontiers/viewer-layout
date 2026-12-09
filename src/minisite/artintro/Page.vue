@@ -13,13 +13,21 @@ import GlossaryPopover from '../../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from '../exhibition.js'
 import { quoteHasItalics, sheetItemId, viewPicture } from '../rules.js'
 import { vTip } from '../tip.js'
+import { useZoom } from '../zoom.js'
 
 const props = defineProps({
   theme: { type: Number, required: true },
   page: { type: Number, required: true },
 })
 
-const { label, lang, data, root, title, text, settings, picture, href, pages, slots, viewCaption, glossaryFor } = useExhibition()
+const exhibition = useExhibition()
+const { label, lang, data, root, title, text, settings, picture, href, pages, slots, viewCaption, glossaryFor } = exhibition
+const zoomer = useZoom(exhibition)
+// The zoom window, at its page's address (ADR 009).
+function openZoom(image, spec) {
+  const target = zoomer.zoomHref(image)
+  if (target) openWindow(target, spec)
+}
 
 const current = computed(() => pages.value.find((p) => p.theme === props.theme && p.page === props.page) ?? null)
 const siblings = computed(() => pages.value.filter((p) => p.theme === props.theme))
@@ -50,7 +58,7 @@ function showView(variantIndex) {
   selected.value = { ...selected.value, variant: variantIndex }
 }
 function zoom() {
-  if (image.value) openWindow(href({ name: 'zoom', query: { img: image.value } }), WINDOWS.zoom)
+  if (image.value) openZoom(image.value, WINDOWS.zoom)
 }
 
 const popup = useGlossaryPopup(glossary)
