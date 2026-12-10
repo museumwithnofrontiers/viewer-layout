@@ -15,8 +15,11 @@ import * as viewerCore from '@museumwnf/viewer-core'
 import { relatedKind } from './relatedKind.js'
 
 // A link to a legacy site that has a new one is drawn with the new site's
-// address from viewer-core 2.18.0 on (inventory-app#2482), as stored before.
-const drawnAs = (url) => (url && typeof viewerCore.toNewSite === 'function' ? viewerCore.toNewSite(url) : url)
+// address from viewer-core 2.18.0 on (inventory-app#2482), as stored before;
+// a link to one of the sites in the visitor's language, its record by short id,
+// from viewer-core 5.1.0 on (siteLink, inventory-app#3063).
+const newSite = (url) => (url && typeof viewerCore.toNewSite === 'function' ? viewerCore.toNewSite(url) : url)
+const drawnAs = (url) => (url && typeof viewerCore.siteLink === 'function' ? viewerCore.siteLink(newSite(url)) : newSite(url))
 import {
   checkOfferedLanguages, checkRoutes, checkSectionMeta, checkTextsRendered, mountSite as mountOn,
 } from '@museumwnf/viewer-core/testing'

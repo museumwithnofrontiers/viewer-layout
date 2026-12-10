@@ -205,7 +205,7 @@ function museumLink(ctx) {
         </p>
         <div class="mwnf-dxa-gallery-item__source" :class="tone(record)">
           <p>{{ t('record.source.label') }}</p>
-          <p><a :href="siteLink(homeUrl(record))" target="_blank" rel="noopener">{{ homeUrl(record) }}</a></p>
+          <p><a :href="siteLink(homeUrl(record))" target="_blank" rel="noopener">{{ siteLink(homeUrl(record)) }}</a></p>
         </div>
       </div>
     </template>
