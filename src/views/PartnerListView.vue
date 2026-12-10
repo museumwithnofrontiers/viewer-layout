@@ -4,6 +4,7 @@ import {
   groupByCountry, partnerHierarchy, partnerView, renderInline, renderPlain, useDataPackage, useI18n, useListQuery, entityRef,
 } from '@museumwnf/viewer-core'
 import PartnerPanel from '../content/PartnerPanel.vue'
+import { withoutTags } from '../content/withoutTags.js'
 
 // The partner list, composed: islamicart's/sharinghistory's country
 // accordion with main/associated tiers, and the DXA family's plain country
@@ -176,7 +177,7 @@ function buildEntry(partner) {
 // The sort key and the image `alt` only need the tags gone, not a second
 // pass through the Markdown pipeline.
 function plainOf(html) {
-  return String(html ?? '').replace(/<[^>]*>/g, '')
+  return withoutTags(html)
 }
 
 // ── The groups ───────────────────────────────────────────────────────────
