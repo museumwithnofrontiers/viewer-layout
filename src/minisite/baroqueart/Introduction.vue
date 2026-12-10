@@ -4,7 +4,7 @@
 // introduction's text and, beside it, the pictures the exhibition opens with,
 // each captioned, each opening in the zoom window.
 import { computed, watch } from 'vue'
-import { useGlossaryPopup } from '@museumwnf/viewer-core'
+import { siteLink, useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../../content/GlossaryPopover.vue'
 import { openWindow } from '../exhibition.js'
 import { introductionDocument } from '../wordDocument.js'
@@ -77,7 +77,7 @@ watch([title, lang], () => {
       <div class="mwnf-baroqueart-intro__side">
         <div v-for="item in pictures" :key="`${item.entry.id}-${item.entry.variant_order}`" class="mwnf-baroqueart-intro-item">
           <template v-if="item.image">
-            <a :href="zoomer.zoomHref(item.image)" @click.prevent="zoom(item.image)">
+            <a :href="siteLink(zoomer.zoomHref(item.image))" @click.prevent="zoom(item.image)">
               <img class="mwnf-baroqueart-intro-item__image" :src="item.image" alt="">
             </a>
             <br>

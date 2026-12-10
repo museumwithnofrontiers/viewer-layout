@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import RecordView from '../views/RecordView.vue'
 import MediaGallery from '../content/MediaGallery.vue'
 import PartnerMap from '../content/PartnerMap.vue'
@@ -152,7 +152,7 @@ const mapLanguage = computed(() => String(locale.value || 'en'))
                 >&nbsp;{{ word(tab) }}</button><span v-if="index < tabsOf(view, record, text).length - 1 || view.contact.website" class="mwnf-standalone-partner__divider" aria-hidden="true">&nbsp;|</span>
               </li>
               <li v-if="view.contact.website">
-                <a class="mwnf-standalone-partner__homepage" :href="view.contact.website.url" target="_blank" rel="noopener">&nbsp;{{ word('homepage') }}</a>
+                <a class="mwnf-standalone-partner__homepage" :href="siteLink(view.contact.website.url)" target="_blank" rel="noopener">&nbsp;{{ word('homepage') }}</a>
               </li>
             </ul>
           </div>
@@ -189,11 +189,11 @@ const mapLanguage = computed(() => String(locale.value || 'en'))
                   <template v-if="view.contact.address"><span class="mwnf-standalone-partner__address" v-html="view.contact.address"></span><br /></template>
                   <template v-if="view.contact.phone">{{ word('phone') }} {{ view.contact.phone }}<br /></template>
                   <template v-if="view.contact.fax">{{ word('fax') }} {{ view.contact.fax }}<br /></template>
-                  <template v-if="view.contact.email"><a :href="`mailto:${view.contact.email}`">{{ view.contact.email }}</a><br /></template>
+                  <template v-if="view.contact.email"><a :href="siteLink(`mailto:${view.contact.email}`)">{{ view.contact.email }}</a><br /></template>
                 </p>
                 <p v-if="links(view).length">
                   <template v-for="(link, index) in links(view)" :key="link.url">
-                    <template v-if="index">&nbsp;|&nbsp;</template><a :href="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+                    <template v-if="index">&nbsp;|&nbsp;</template><a :href="siteLink(link.url)" target="_blank" rel="noopener">{{ link.label }}</a>
                   </template>
                 </p>
               </template>
@@ -202,7 +202,7 @@ const mapLanguage = computed(() => String(locale.value || 'en'))
                 <template v-if="person.name">{{ person.name }}<br /></template>
                 <template v-if="person.phone">{{ word('phone') }} {{ person.phone }}<br /></template>
                 <template v-if="person.fax">{{ word('fax') }} {{ person.fax }}<br /></template>
-                <template v-if="person.email"><a :href="`mailto:${person.email}`">{{ person.email }}</a><br /></template>
+                <template v-if="person.email"><a :href="siteLink(`mailto:${person.email}`)">{{ person.email }}</a><br /></template>
               </p>
             </div>
             <div

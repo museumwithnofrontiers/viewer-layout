@@ -1,9 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import {
-  glossaryEntries, glossaryTermsForText, renderBlock, renderInline, useGlossaryPopup, useI18n,
-} from '@museumwnf/viewer-core'
+import { glossaryEntries, glossaryTermsForText, renderBlock, renderInline, siteLink, useGlossaryPopup, useI18n } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../../content/GlossaryPopover.vue'
 import HoverZoom from './HoverZoom.vue'
 import { exhibition, exhibitionSubtitle, exhibitionTitle, labelOf, themes, tr } from './data.js'
@@ -341,7 +339,7 @@ watch(showAll, () => nextTick(() => strip.value?.scrollTo({ left: 0 })))
         <div v-if="media.length" class="mwnf-dxa-theme-page__media">
           <div class="mwnf-dxa-theme-page__media-heading">{{ mediaHeading }}</div>
           <div v-for="entry in [...audio, ...videos]" :key="entry.url" class="mwnf-dxa-theme-page__media-entry">
-            <a :href="entry.url" target="_blank" rel="noopener"><span class="mwnf-dxa-theme-page__media-icon" aria-hidden="true">↗</span> {{ entry.title }}</a>
+            <a :href="siteLink(entry.url)" target="_blank" rel="noopener"><span class="mwnf-dxa-theme-page__media-icon" aria-hidden="true">↗</span> {{ entry.title }}</a>
             <p v-if="entry.description" v-html="renderInline(entry.description)"></p>
           </div>
         </div>

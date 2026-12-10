@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The Related Content box (exh_items.php, and every page's bottom row): the
 // parent site's timelines and gallery, this website's further reading and, on
 // the home page, the parent's list of exhibitions.
@@ -31,12 +32,12 @@ const tipOf = (link) => link.tipText ?? (link.tip ? label(`related.${link.tip}`)
       <li v-for="link in links" :key="link.key">
         &nbsp;<img :src="picture(arrow)" alt="" class="mwnf-sh-arrow" width="11" height="8">
         <router-link v-if="link.to" v-tip="{ text: tipOf(link) }" :to="link.to" :target="target">{{ label(`related.${link.key}`) }}</router-link>
-        <a v-else v-tip="{ text: tipOf(link) }" :href="link.href" :target="target">{{ label(`related.${link.key}`) }}</a>
+        <a v-else v-tip="{ text: tipOf(link) }" :href="siteLink(link.href)" :target="target">{{ label(`related.${link.key}`) }}</a>
       </li>
       <!-- Legacy left a blank line before it. -->
       <li v-if="allExhibitions" class="mwnf-sh-related__all">
         &nbsp;<img :src="picture(arrow)" alt="" class="mwnf-sh-arrow" width="11" height="8">
-        <b><a :href="parentHref(settings.parent, '/exhibitions')">{{ label('nav.allExhibitions') }}</a></b>
+        <b><a :href="siteLink(parentHref(settings.parent, '/exhibitions'))">{{ label('nav.allExhibitions') }}</a></b>
       </li>
     </ul>
   </div>

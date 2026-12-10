@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, useSlots } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
@@ -29,7 +30,7 @@ function visible() {
           <component
             :is="sponsor.href ? 'a' : 'span'"
             class="mwnf-sponsors__item"
-            :href="sponsor.href"
+            :href="siteLink(sponsor.href)"
             :target="sponsor.href ? '_blank' : undefined"
             :rel="sponsor.href ? 'noopener' : undefined"
           >
@@ -51,7 +52,7 @@ function visible() {
               <component
                 :is="sponsor.href ? 'a' : 'span'"
                 class="mwnf-sponsors__item"
-                :href="sponsor.href"
+                :href="siteLink(sponsor.href)"
                 :target="sponsor.href ? '_blank' : undefined"
                 :rel="sponsor.href ? 'noopener' : undefined"
                 :title="sponsor.name"

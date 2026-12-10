@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 import MediaGallery from './MediaGallery.vue'
@@ -213,10 +214,10 @@ const links = computed(() => [
         </template>
         <template v-if="website">
           <span class="mwnf-partner-panel__divider" aria-hidden="true">|</span>
-          <a class="mwnf-partner-panel__homepage" :href="website.url" target="_blank" rel="noopener">↗ {{ t(homepageLabel) }}</a>
+          <a class="mwnf-partner-panel__homepage" :href="siteLink(website.url)" target="_blank" rel="noopener">↗ {{ t(homepageLabel) }}</a>
         </template>
       </div>
-      <a v-else-if="website" class="mwnf-partner-panel__homepage" :href="website.url" target="_blank" rel="noopener">↗ {{ t(homepageLabel) }}</a>
+      <a v-else-if="website" class="mwnf-partner-panel__homepage" :href="siteLink(website.url)" target="_blank" rel="noopener">↗ {{ t(homepageLabel) }}</a>
       <div v-if="$slots.actions" class="mwnf-partner-panel__actions">
         <slot name="actions" :partner="partner" />
       </div>
@@ -252,11 +253,11 @@ const links = computed(() => [
             </template>
             <p v-if="partner.contact.phone">{{ t('partner.info.phone') }} {{ partner.contact.phone }}</p>
             <p v-if="partner.contact.fax">{{ t('partner.info.fax') }} {{ partner.contact.fax }}</p>
-            <p v-if="partner.contact.email"><a :href="`mailto:${partner.contact.email}`">{{ partner.contact.email }}</a></p>
+            <p v-if="partner.contact.email"><a :href="siteLink(`mailto:${partner.contact.email}`)">{{ partner.contact.email }}</a></p>
             <p v-if="links.length" class="mwnf-partner-panel__links">
               <template v-for="(link, index) in links" :key="link.url">
                 <span v-if="index" class="mwnf-partner-panel__divider" aria-hidden="true">|</span>
-                <a :href="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+                <a :href="siteLink(link.url)" target="_blank" rel="noopener">{{ link.label }}</a>
               </template>
             </p>
             <div v-for="(person, index) in persons" :key="index" class="mwnf-partner-panel__person">
@@ -264,7 +265,7 @@ const links = computed(() => [
               <p v-if="person.name">{{ person.name }}</p>
               <p v-if="person.phone">{{ t('partner.info.phone') }} {{ person.phone }}</p>
               <p v-if="person.fax">{{ t('partner.info.fax') }} {{ person.fax }}</p>
-              <p v-if="person.email"><a :href="`mailto:${person.email}`">{{ person.email }}</a></p>
+              <p v-if="person.email"><a :href="siteLink(`mailto:${person.email}`)">{{ person.email }}</a></p>
             </div>
           </div>
 

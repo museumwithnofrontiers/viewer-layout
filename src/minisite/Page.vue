@@ -5,7 +5,7 @@
 // zoom), its caption, a dot per view of it, its justification, and the link
 // to its sheet on the parent site (`minisite.itemHref`).
 import { computed, ref, watch } from 'vue'
-import { useGlossaryPopup } from '@museumwnf/viewer-core'
+import { siteLink, useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from './exhibition.js'
 import { quoteHasItalics, sheetItemId, viewPicture } from './rules.js'
@@ -151,7 +151,7 @@ const background = computed(() => picture(lang.value === 'ar' ? 'legacy/exhibiti
           <div class="mwnf-minisite-page__justification" v-html="data.mdInline(caption.justification)" />
           <!-- eslint-enable vue/no-v-html -->
           <div v-if="caption.sheetId">
-            <a class="mwnf-minisite-page__more" :href="settings.itemHref?.(caption.sheetId)" target="_blank">&gt; {{ label('item.moreInfo') }}</a>
+            <a class="mwnf-minisite-page__more" :href="siteLink(settings.itemHref?.(caption.sheetId))" target="_blank">&gt; {{ label('item.moreInfo') }}</a>
           </div>
         </div>
       </div>

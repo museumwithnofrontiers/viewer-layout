@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed } from 'vue'
 import { SOCIAL_ICONS } from './socialLinks.js'
 
@@ -16,7 +17,7 @@ const known = computed(() => props.links.filter((link) => SOCIAL_ICONS[link.icon
 <template>
   <ul v-if="known.length" class="mwnf-footer__social">
     <li v-for="link in known" :key="link.href">
-      <a class="mwnf-footer__social-link" :href="link.href" target="_blank" rel="noopener" :aria-label="link.label" :title="link.label">
+      <a class="mwnf-footer__social-link" :href="siteLink(link.href)" target="_blank" rel="noopener" :aria-label="link.label" :title="link.label">
         <svg class="mwnf-footer__social-icon" :viewBox="SOCIAL_ICONS[link.icon].viewBox" aria-hidden="true" focusable="false">
           <path fill="currentColor" :d="SOCIAL_ICONS[link.icon].path" />
         </svg>

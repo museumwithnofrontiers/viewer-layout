@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The banner over the introduction, every exhibition page and Further
 // Reading: the exhibition's picture (intro_image or exh_image) with its title,
 // and the navigation — the exhibition's home page and the parent's list of
@@ -33,7 +34,7 @@ const background = picture(props.kind === 'intro' ? 'legacy/intro_bg.jpg' : 'leg
     <nav class="mwnf-sh-nav">
       <div class="mwnf-sh-nav__group">
         <div class="mwnf-sh-nav__first"><router-link :to="{ name: 'home' }">{{ label('nav.entrance') }}</router-link></div>
-        <div class="mwnf-sh-nav__second"><a :href="parentHref(settings.parent, '/exhibitions')">{{ label('nav.allExhibitions') }}</a></div>
+        <div class="mwnf-sh-nav__second"><a :href="siteLink(parentHref(settings.parent, '/exhibitions'))">{{ label('nav.allExhibitions') }}</a></div>
       </div>
       <div v-if="paging" class="mwnf-sh-nav__group">
         <div class="mwnf-sh-nav__first mwnf-sh-nav__previous">

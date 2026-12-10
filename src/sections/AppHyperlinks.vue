@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { useSlots } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
@@ -33,7 +34,7 @@ function visible() {
         :is="titleHref ? 'a' : 'div'"
         v-if="title || subtitle"
         class="mwnf-hyperlinks__lockup"
-        :href="titleHref || undefined"
+        :href="siteLink(titleHref || undefined)"
       >
         <p v-if="title" class="mwnf-hyperlinks__title">{{ title }}</p>
         <p v-if="subtitle" class="mwnf-hyperlinks__subtitle">{{ subtitle }}</p>
@@ -45,7 +46,7 @@ function visible() {
         <li v-for="link in links" :key="link.href ?? link.label">
           <a
             class="mwnf-hyperlinks__link"
-            :href="link.href"
+            :href="siteLink(link.href)"
             :target="link.external ? '_blank' : undefined"
             :rel="link.external ? 'noopener' : undefined"
           >

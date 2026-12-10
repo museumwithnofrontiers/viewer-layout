@@ -5,7 +5,7 @@
 // each captioned.
 import { computed, watch } from 'vue'
 import { introHeaderOf, introductionOf } from './texts.js'
-import { useGlossaryPopup } from '@museumwnf/viewer-core'
+import { siteLink, useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from './exhibition.js'
 import { introductionDocument } from './wordDocument.js'
@@ -64,10 +64,10 @@ watch([title, lang], () => {
       </div>
       <div class="mwnf-minisite-intro__side">
         <div v-if="map" class="mwnf-minisite-intro-item">
-          <a :href="href({ name: 'map' })" @click.prevent="openWindow(href({ name: 'map' }), WINDOWS.map)">
+          <a :href="siteLink(href({ name: 'map' }))" @click.prevent="openWindow(href({ name: 'map' }), WINDOWS.map)">
             <img :src="picture(map.thumbnail)" alt="" width="178" height="93">
           </a><br>
-          <a class="mwnf-minisite-intro-item__map" :href="href({ name: 'map' })" @click.prevent="openWindow(href({ name: 'map' }), WINDOWS.map)">{{ label('intro.enlargeMap') }}</a>
+          <a class="mwnf-minisite-intro-item__map" :href="siteLink(href({ name: 'map' }))" @click.prevent="openWindow(href({ name: 'map' }), WINDOWS.map)">{{ label('intro.enlargeMap') }}</a>
         </div>
         <div v-for="item in pictures" :key="`${item.entry.id}-${item.entry.variant_order}`" class="mwnf-minisite-intro-item">
           <img v-if="item.image" class="mwnf-minisite-intro-item__image" :src="item.image" alt="">

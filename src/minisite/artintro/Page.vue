@@ -8,7 +8,7 @@
 // exhibition pages compose theirs (../rules.js).
 import { computed, ref, watch } from 'vue'
 import { subtitleOf } from '../texts.js'
-import { useGlossaryPopup } from '@museumwnf/viewer-core'
+import { siteLink, useGlossaryPopup } from '@museumwnf/viewer-core'
 import GlossaryPopover from '../../content/GlossaryPopover.vue'
 import { openWindow, useExhibition, WINDOWS } from '../exhibition.js'
 import { quoteHasItalics, sheetItemId, viewPicture } from '../rules.js'
@@ -130,7 +130,7 @@ watch([title, lang], () => {
           <div class="mwnf-artintro-page__justification" v-html="data.mdInline(caption.justification)" />
           <!-- eslint-enable vue/no-v-html -->
           <div v-if="caption.sheetId">
-            <a class="mwnf-artintro-page__more" :href="settings.itemHref?.(caption.sheetId)">&gt; {{ label('item.moreInfo') }}</a>
+            <a class="mwnf-artintro-page__more" :href="siteLink(settings.itemHref?.(caption.sheetId))">&gt; {{ label('item.moreInfo') }}</a>
           </div>
         </div>
         <div class="mwnf-artintro-page__thumbs">

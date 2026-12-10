@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, useSlots } from 'vue'
 import SocialLinks from './SocialLinks.vue'
 import { SOCIAL_ICONS } from './socialLinks.js'
@@ -34,7 +35,7 @@ function visible() {
         <li v-for="link in links" :key="link.href ?? link.label">
           <a
             class="mwnf-footer__link"
-            :href="link.href"
+            :href="siteLink(link.href)"
             :target="link.external ? '_blank' : undefined"
             :rel="link.external ? 'noopener' : undefined"
           >{{ link.label }}</a>
@@ -44,7 +45,7 @@ function visible() {
       <p v-if="attributionText" class="mwnf-footer__attribution">
         <span v-if="attributionLabel" class="mwnf-footer__attribution-label">{{ attributionLabel }}</span>
         {{ attributionText }}
-        <a v-if="termsHref" class="mwnf-footer__terms" :href="termsHref">{{ termsLabel }}</a>
+        <a v-if="termsHref" class="mwnf-footer__terms" :href="siteLink(termsHref)">{{ termsLabel }}</a>
       </p>
       <SocialLinks :links="socialLinks" />
     </slot>

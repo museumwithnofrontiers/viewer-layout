@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The exhibition's home page (exhibitions/BAR/generic_index.php,
 // generic_homelogo.php): its title and line over legacy's picture, the menu —
 // the introduction and every theme, the later ones in a second column
@@ -77,12 +78,12 @@ watch([title, lang], () => {
       <!-- eslint-disable-next-line vue/no-v-html -- the exhibition's own Markdown, rendered and escaped by viewer-core -->
       <div class="mwnf-baroqueart-partners__tab" v-html="data.mdInline(credits)" />
       <div class="mwnf-baroqueart-partners__cooperation">
-        {{ label('home.cooperation') }} <a :href="settings.partnerListHref">{{ label('home.partnerInstitutions') }}</a>
+        {{ label('home.cooperation') }} <a :href="siteLink(settings.partnerListHref)">{{ label('home.partnerInstitutions') }}</a>
       </div>
       <div class="mwnf-baroqueart-partners__tab">
         <template v-for="(curator, i) in curators" :key="curator.logo">
           {{ curatorName(curator) }}<br>
-          <a v-tip="{ text: curatorName(curator), width: 220 }" class="mwnf-baroqueart-partners__curator" :href="curatorHref(curator)"><img :src="picture(curator.logo)" alt=""></a>
+          <a v-tip="{ text: curatorName(curator), width: 220 }" class="mwnf-baroqueart-partners__curator" :href="siteLink(curatorHref(curator))"><img :src="picture(curator.logo)" alt=""></a>
           <span v-if="i < curators.length - 1" class="mwnf-baroqueart-partners__gap" :style="{ width: `${curator.space ?? 0}px` }" />
         </template>
       </div>
@@ -91,7 +92,7 @@ watch([title, lang], () => {
       {{ label('home.design') }}
       <div class="mwnf-baroqueart-partners__design-tab">{{ design.name }}</div>
       <div class="mwnf-baroqueart-partners__design-tab">
-        <a :href="design.href" target="_blank" rel="noopener"><img :src="picture(design.logo)" alt=""></a>
+        <a :href="siteLink(design.href)" target="_blank" rel="noopener"><img :src="picture(design.logo)" alt=""></a>
       </div>
     </div>
   </div>

@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, ref, useSlots } from 'vue'
 import { renderBlock } from '@museumwnf/viewer-core/i18n'
 
@@ -88,13 +89,13 @@ const failed = ref(false)
             :is="titleHref ? 'a' : 'p'"
             v-if="title"
             class="mwnf-banner__title"
-            :href="titleHref || undefined"
+            :href="siteLink(titleHref || undefined)"
           >
             {{ title }}
             <a
               v-if="variant === 'strip' && enter"
               class="mwnf-banner__enter"
-              :href="enter.href"
+              :href="siteLink(enter.href)"
               :aria-label="enter.ariaLabel"
             >{{ enter.label }}</a>
           </component>
@@ -103,7 +104,7 @@ const failed = ref(false)
           <a
             v-if="variant !== 'strip' && enter"
             class="mwnf-banner__enter"
-            :href="enter.href"
+            :href="siteLink(enter.href)"
             :aria-label="enter.ariaLabel"
           >{{ enter.label }}</a>
           <p v-if="strapline" class="mwnf-banner__strapline">{{ strapline }}</p>

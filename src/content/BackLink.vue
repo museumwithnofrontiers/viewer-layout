@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import SmartLink from './SmartLink.vue'
@@ -59,7 +60,7 @@ function handleBarClick(event) {
 </script>
 
 <template>
-  <a v-if="variant === 'bar'" :href="barHref" class="mwnf-back-bar mwnf-back-bar--link" @click="handleBarClick"><span class="mwnf-back-bar__arrow" aria-hidden="true">{{ arrow }}</span> <slot>{{ $t(label) }}</slot></a>
+  <a v-if="variant === 'bar'" :href="siteLink(barHref)" class="mwnf-back-bar mwnf-back-bar--link" @click="handleBarClick"><span class="mwnf-back-bar__arrow" aria-hidden="true">{{ arrow }}</span> <slot>{{ $t(label) }}</slot></a>
   <div v-else class="mwnf-back-link">
     <SmartLink v-if="hasFallback && !goesBack()" :to="to" :href="href" class="mwnf-back-link__button">
       <span class="mwnf-back-link__arrow" aria-hidden="true">↩</span>{{ $t(label) }}

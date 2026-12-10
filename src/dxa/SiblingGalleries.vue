@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import SmartLink from '../content/SmartLink.vue'
 
 // Two blocks of gallery links: sibling galleries in this instance, and the
@@ -30,7 +31,7 @@ const props = defineProps({
         <p class="mwnf-sibling-galleries__heading">{{ $t(galleriesHeadingEntry) }}</p>
         <a
           v-if="seeMoreGalleriesHref"
-          :href="seeMoreGalleriesHref"
+          :href="siteLink(seeMoreGalleriesHref)"
           target="_blank"
           rel="noopener"
           class="mwnf-sibling-galleries__see-more"
@@ -62,7 +63,7 @@ const props = defineProps({
         <a
           v-for="museum in museums"
           :key="museum.name"
-          :href="museum.href || museum.to"
+          :href="siteLink(museum.href || museum.to)"
           target="_blank"
           rel="noopener"
           class="mwnf-sibling-galleries__museum"

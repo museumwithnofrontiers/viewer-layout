@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The item panel of an exhibition page (subtheme_items.php's showItem()):
 // the view's picture, which opens the zoom window; its caption; the link to
 // the record's sheet on the parent site; and the slot's other views as
@@ -73,7 +74,7 @@ function zoom() {
       <!-- eslint-enable vue/no-v-html -->
       <p>
         <img :src="picture('legacy/arrow_inner_black.gif')" alt="" class="mwnf-sh-arrow" width="11" height="8">
-        <a :href="sheet" target="_blank" rel="noopener" class="mwnf-sh-panel__sheet">{{ label('item.moreInfo') }}</a>
+        <a :href="siteLink(sheet)" target="_blank" rel="noopener" class="mwnf-sh-panel__sheet">{{ label('item.moreInfo') }}</a>
       </p>
       <template v-if="others.length">
         <p><b>{{ label('item.related') }}</b></p>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import SmartLink from '../content/SmartLink.vue'
 import { downloadWord, sheetDocument } from './wordExport.js'
 
@@ -75,13 +75,13 @@ function word(event) {
         v-for="link in seeAlso.links ?? []"
         :key="link.href"
         class="mwnf-standalone-related__see-also-link"
-        :href="link.href"
+        :href="siteLink(link.href)"
         target="_blank"
         rel="noopener"
       >{{ t(link.label) }}</a>
       <div v-for="group in seeAlso.groups ?? []" :key="group.heading" class="mwnf-standalone-related__see-also-group">
         <p>{{ t(group.heading) }}</p>
-        <p v-for="link in group.links" :key="link.href"><a :href="link.href">{{ link.text }}</a></p>
+        <p v-for="link in group.links" :key="link.href"><a :href="siteLink(link.href)">{{ link.text }}</a></p>
       </div>
     </div>
     <div v-if="download" class="mwnf-standalone-related__download">

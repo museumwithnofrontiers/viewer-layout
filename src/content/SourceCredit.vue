@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { sourceUrl } from '@museumwnf/viewer-core'
+import { siteLink, sourceUrl } from '@museumwnf/viewer-core'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
 // The "Source: <address>" line the MWNF notice asks for, wherever a page
@@ -22,6 +22,6 @@ const url = computed(() => sourceUrl(props.route ?? currentRoute))
 
 <template>
   <p v-if="url" class="mwnf-source-credit">
-    <span class="mwnf-source-credit__label">{{ t(labelEntry) }}</span> <a :href="url">{{ url }}</a>
+    <span class="mwnf-source-credit__label">{{ t(labelEntry) }}</span> <a :href="siteLink(url)">{{ url }}</a>
   </p>
 </template>

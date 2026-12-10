@@ -1,9 +1,6 @@
 <script setup>
 import { computed, useSlots } from 'vue'
-import {
-  NotFoundView, byId, loadEntities, mdInline, mdStrip, mwnfLinks, partnerView, useDataPackage, useI18n, useMyCollection, useProjects,
-  useSiteConfig,
-} from '@museumwnf/viewer-core'
+import { byId, loadEntities, mdInline, mdStrip, mwnfLinks, NotFoundView, partnerView, siteLink, useDataPackage, useI18n, useMyCollection, useProjects, useSiteConfig } from '@museumwnf/viewer-core'
 import DynastyList from '../content/DynastyList.vue'
 import GlossaryTool from '../content/GlossaryTool.vue'
 import OnDisplayIn from '../content/OnDisplayIn.vue'
@@ -332,7 +329,7 @@ function printSheet() {
               <template v-if="info.source.name">{{ info.source.label }}: {{ info.source.name }}</template>
             </p>
             <p v-if="info.addToCollectionLabel" class="mwnf-sheet-source__collection">
-              <a :href="info.addToCollectionHref" target="_blank" rel="noopener">↗ {{ info.addToCollectionLabel }}</a>
+              <a :href="siteLink(info.addToCollectionHref)" target="_blank" rel="noopener">↗ {{ info.addToCollectionLabel }}</a>
             </p>
           </div>
           <div v-if="info?.notice" class="mwnf-sheet-notice">
@@ -379,7 +376,7 @@ function printSheet() {
             <RelatedObjects v-if="rel.monumentTiles.length" :heading="rel.monumentsHeading" :tiles="rel.monumentTiles" class="mwnf-related-objects--monuments" />
 
             <p v-if="rel.artisticIntroduction" class="mwnf-sheet-related__line">
-              <a :href="rel.artisticIntroduction.url" target="_blank" rel="noopener">↗ {{ rel.artisticIntroduction.label }}</a>
+              <a :href="siteLink(rel.artisticIntroduction.url)" target="_blank" rel="noopener">↗ {{ rel.artisticIntroduction.label }}</a>
             </p>
 
             <TimelineLookup v-if="rel.timeline" :key="relCtx.record.id" :info="rel.timeline" />
@@ -398,7 +395,7 @@ function printSheet() {
               <div v-for="group in rel.mediaGroups" :key="group.type" class="mwnf-sheet-related__media" :class="`mwnf-sheet-related__media--${group.type}`">
                 <p class="mwnf-sheet-related__heading">{{ group.heading }}</p>
                 <p v-for="entry in group.entries" :key="entry.url" class="mwnf-sheet-related__line">
-                  <a :href="entry.url" target="_blank" rel="noopener">↗ {{ entry.title || entry.url }}</a>
+                  <a :href="siteLink(entry.url)" target="_blank" rel="noopener">↗ {{ entry.title || entry.url }}</a>
                 </p>
               </div>
             </template>
@@ -412,14 +409,14 @@ function printSheet() {
             <div v-if="rel.database">
               <p class="mwnf-sheet-related__heading">{{ rel.database.label }}</p>
               <p class="mwnf-sheet-related__line">
-                <a :href="rel.database.url" target="_blank" rel="noopener">↗ {{ rel.database.name }}</a>
+                <a :href="siteLink(rel.database.url)" target="_blank" rel="noopener">↗ {{ rel.database.name }}</a>
               </p>
             </div>
 
             <div v-if="rel.overallDatabase">
               <p class="mwnf-sheet-related__heading">{{ rel.overallDatabase.label }}</p>
               <p class="mwnf-sheet-related__line">
-                <a :href="mwnfLinks.overallDatabase" target="_blank" rel="noopener">↗ {{ rel.overallDatabase.linkLabel }}</a>
+                <a :href="siteLink(mwnfLinks.overallDatabase)" target="_blank" rel="noopener">↗ {{ rel.overallDatabase.linkLabel }}</a>
               </p>
             </div>
 
