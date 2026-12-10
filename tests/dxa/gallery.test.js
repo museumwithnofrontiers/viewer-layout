@@ -182,8 +182,8 @@ describe('GalleryTimeline (entrance)', () => {
     await settle(() => router.currentRoute.value.name === 'timeline-results')
     const query = router.currentRoute.value.query
     expect(query.country).toBe(code)
-    expect(query.begin).toBe(start.findAll('option')[1]?.element.value)
-    expect(query.end).toBe(end.findAll('option').at(-1)?.element.value)
+    expect(query.from).toBe(start.findAll('option')[1]?.element.value)
+    expect(query.to).toBe(end.findAll('option').at(-1)?.element.value)
     alert.mockRestore()
   })
 
@@ -210,7 +210,7 @@ describe('GalleryTimelineResults', () => {
 describe('GalleryTimelineGallery', () => {
   it('mounts on the timeline gallery route and links back to events', async () => {
     const { wrapper } = await mountPage(GalleryTimelineGallery, {
-      route: '/timeline/gallery?country=eg&begin=900&end=950',
+      route: '/timeline/gallery?country=eg&from=900&to=950',
       messages: texts,
     })
     await settle(() => true, 5)

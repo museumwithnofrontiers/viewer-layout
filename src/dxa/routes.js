@@ -79,6 +79,22 @@ const EXHIBITION_PARTNER_OBJECTS = {
 // its credits page. `galleryConfig`/`exhibitionConfig` (config.js) pass it;
 // a site still declaring those routes itself leaves it off.
 
+// ADR 009: a record route takes a readable reference (`<slug>-<short id>`);
+// the router finds the record, and hands `props` the full UUID.
+const ITEM_REF = { id: 'items' }
+const PARTNER_REF = { id: 'partners' }
+
+// ADR 009 renamed these pages; their 3.x addresses, shared and bookmarked,
+// redirect with their parameters and query.
+const renamed = (path, name) => ({ path, redirect: (to) => ({ name, params: to.params, query: to.query, hash: to.hash }) })
+const RENAMED = [
+  renamed('/search', 'search-results'),
+  renamed('/how-to-search', 'search-how-to'),
+  renamed('/partner/:id/objects', 'partner-objects'),
+  renamed('/timeline-results', 'timeline-results'),
+  renamed('/collection-results', 'collection-results'),
+]
+
 function galleryRoutes(config) {
   const meta = sectionMeta(['gallery', 'items', 'partners', 'countries'])
   const creditsBody = config.creditsBody
@@ -91,7 +107,7 @@ function galleryRoutes(config) {
         name: 'item',
         component: GalleryItemDetail,
         props: (route) => ({ id: String(route.params.id) }),
-        meta: meta('database', 'languages', 'dynasties', 'glossary', 'timelines', 'timeline_events'),
+        meta: { ...meta('database', 'languages', 'dynasties', 'glossary', 'timelines', 'timeline_events'), refs: ITEM_REF },
       },
       { path: '/timeline', name: 'timeline', component: GalleryTimeline, meta: meta('timeline', 'timelines', 'timeline_events') },
     ]
@@ -99,19 +115,19 @@ function galleryRoutes(config) {
 
   return [
     ...pages,
-    { path: '/search', name: 'search-results', component: GallerySearchResults, meta: meta('database') },
-    { path: '/how-to-search', name: 'search-how-to', component: GallerySearchHowTo, meta: meta('database') },
+    { path: '/search/results', name: 'search-results', component: GallerySearchResults, meta: meta('database') },
+    { path: '/search/how-to', name: 'search-how-to', component: GallerySearchHowTo, meta: meta('database') },
     { path: '/partners', name: 'partners', component: GalleryPartners, meta: meta('partners') },
     {
       path: '/partner/:id',
       name: 'partner',
       component: PartnerDetail,
       props: (route) => ({ id: String(route.params.id), family: galleryPartnerDetail }),
-      meta: meta('partners', 'languages'),
+      meta: { ...meta('partners', 'languages'), refs: PARTNER_REF },
     },
-    { path: '/partner/:id/objects', name: 'partner-objects', component: GalleryPartnerObjects, meta: meta('partners') },
+    { path: '/partner/:id/items', name: 'partner-objects', component: GalleryPartnerObjects, meta: { ...meta('partners'), refs: PARTNER_REF } },
     {
-      path: '/timeline-results',
+      path: '/timeline/results',
       name: 'timeline-results',
       component: GalleryTimelineResults,
       meta: meta('timeline', 'timelines', 'timeline_events'),
@@ -132,11 +148,12 @@ function galleryRoutes(config) {
     },
     { path: '/collection', name: 'collection', component: GalleryCollectionSearch, meta: meta('collection', 'tags') },
     {
-      path: '/collection-results',
+      path: '/collection/results',
       name: 'collection-results',
       component: GalleryCollectionResults,
       meta: meta('collection', 'tags', 'timelines'),
     },
+    ...RENAMED,
   ]
 }
 
@@ -154,13 +171,14 @@ function exhibitionRoutes(config) {
       { path: '/about', name: 'about', component: ExhibitionAbout, meta: meta('about', 'themes', 'glossary', 'dynasties') },
       { path: '/themes', name: 'themes', component: ExhibitionThemes, meta: meta('themes', 'themes') },
       { path: '/theme/:id/:subtheme?/:image?', name: 'theme', component: ExhibitionTheme, meta: meta('themes', 'themes', 'glossary', 'dynasties') },
-      { path: '/theme-gallery/:id/:subtheme?', name: 'theme-gallery', component: ExhibitionThemeGallery, meta: meta('themes', 'themes') },
+      { path: '/theme/:id/gallery/:subtheme?', name: 'theme-gallery', component: ExhibitionThemeGallery, meta: meta('themes', 'themes') },
+      renamed('/theme-gallery/:id/:subtheme?', 'theme-gallery'),
       {
         path: '/item/:id',
         name: 'item',
         component: ExhibitionItemDetail,
         props: (route) => ({ id: String(route.params.id) }),
-        meta: meta('database', 'languages', 'dynasties', 'glossary', 'timelines', 'timeline_events'),
+        meta: { ...meta('database', 'languages', 'dynasties', 'glossary', 'timelines', 'timeline_events'), refs: ITEM_REF },
       },
       { path: '/related', name: 'related', component: ExhibitionRelatedContent, meta: meta('related', 'related_content') },
       { path: '/timeline', name: 'timeline', component: ExhibitionTimeline, meta: meta('timeline', 'timelines', 'timeline_events') },
@@ -172,39 +190,39 @@ function exhibitionRoutes(config) {
 
   return [
     ...pages,
-    { path: '/search', name: 'search-results', component: ExhibitionSearchResults, meta: meta('database') },
-    { path: '/how-to-search', name: 'search-how-to', component: ExhibitionSearchHowTo, meta: meta('database') },
+    { path: '/search/results', name: 'search-results', component: ExhibitionSearchResults, meta: meta('database') },
+    { path: '/search/how-to', name: 'search-how-to', component: ExhibitionSearchHowTo, meta: meta('database') },
     { path: '/partners', name: 'partners', component: ExhibitionPartners, meta: meta('partners') },
     {
       path: '/partner/:id',
       name: 'partner',
       component: PartnerDetail,
       props: (route) => ({ id: String(route.params.id), family: exhibitionPartnerDetail }),
-      meta: meta('partners', 'languages'),
+      meta: { ...meta('partners', 'languages'), refs: PARTNER_REF },
     },
     {
-      path: '/partner/:id/objects',
+      path: '/partner/:id/items',
       name: 'partner-objects',
       component: ExhibitionPartnerObjects,
       props: { texts },
-      meta: meta('partners'),
+      meta: { ...meta('partners'), refs: PARTNER_REF },
     },
     {
       path: '/institution/:id',
       name: 'institution',
       component: PartnerDetail,
       props: (route) => ({ id: String(route.params.id), family: exhibitionPartnerDetail, variant: 'institution' }),
-      meta: meta('partners', 'languages'),
+      meta: { ...meta('partners', 'languages'), refs: PARTNER_REF },
     },
     {
       path: '/institution/:id/monuments',
       name: 'institution-monuments',
       component: ExhibitionPartnerObjects,
       props: { variant: 'institution', texts },
-      meta: meta('partners'),
+      meta: { ...meta('partners'), refs: PARTNER_REF },
     },
     {
-      path: '/timeline-results',
+      path: '/timeline/results',
       name: 'timeline-results',
       component: ExhibitionTimelineResults,
       meta: meta('timeline', 'timelines', 'timeline_events'),
@@ -217,11 +235,12 @@ function exhibitionRoutes(config) {
     },
     { path: '/collection', name: 'collection', component: ExhibitionCollectionSearch, meta: meta('collection', 'tags', 'themes') },
     {
-      path: '/collection-results',
+      path: '/collection/results',
       name: 'collection-results',
       component: ExhibitionCollectionResults,
       meta: meta('collection', 'tags', 'timelines', 'themes'),
     },
+    ...RENAMED,
   ]
 }
 

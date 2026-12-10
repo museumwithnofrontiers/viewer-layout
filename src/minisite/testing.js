@@ -69,7 +69,8 @@ export function describeMinisiteSmoke({ config, exhibition, sharedTexts, ownText
     })
 
     it('declares the entities every route reads, and the section it belongs to', () => {
-      for (const route of config.extraViews) expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
+      // A redirect record (an address the 3.x mini-sites used) has no page.
+      for (const route of config.extraViews.filter((r) => !r.redirect)) expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
       expect(checkSectionMeta(config)).toEqual([])
     })
 
@@ -112,12 +113,12 @@ const PAGES = {
     }, 30000)
 
     it('draws an exhibition page: thumbnails, the item on show and its caption', async () => {
-      const { app, host } = await mountSite('#/exhibition/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-minisite-page__caption strong')?.textContent.trim()).toBeTruthy(), WAIT)
       expect(host.querySelectorAll('.mwnf-minisite-page__thumbs a').length).toBeGreaterThan(0)
       expect(host.querySelector('.mwnf-minisite-page__page-title').textContent.trim()).not.toBe('')
       // The first page's previous page is the introduction.
-      expect(host.querySelector('.mwnf-minisite-page__nav--end a').getAttribute('href')).toContain('#/introduction')
+      expect(host.querySelector('.mwnf-minisite-page__nav--end a').getAttribute('href')).toMatch(/^#\/[a-z]{2}\/introduction$/)
       app.unmount()
     }, 30000)
 
@@ -129,11 +130,11 @@ const PAGES = {
     }, 30000)
 
     it('declares every route by name, and leaves the catch-all to the router', () => {
-      expect(checkRoutes(config, { names: ['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom'] })).toEqual([])
+      expect(checkRoutes(config, { names: ['home', 'introduction', 'exhibition', 'credits', 'map', 'zoom', 'zoom-legacy'] })).toEqual([])
     })
 
     it('renders its own texts, none as a bare entry name', async () => {
-      const { app, host } = await mountSite('#/exhibition/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-minisite-page__caption')).not.toBeNull(), WAIT)
       expect(host.textContent).toContain('Exhibition homepage')
       expect(checkTextsRendered(host, { namespaces })).toEqual([])
@@ -154,7 +155,7 @@ const PAGES = {
     }, 30000)
 
     it("draws a theme's page: its pages, the item on show, its caption and the thumbnails", async () => {
-      const { app, host } = await mountSite('#/page/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-artintro-page__caption strong')?.textContent.trim()).toBeTruthy(), WAIT)
       expect(host.querySelector('.mwnf-artintro-page__title').textContent.trim()).not.toBe('')
       expect(host.querySelectorAll('.mwnf-artintro-page__pages a').length).toBeGreaterThan(0)
@@ -163,18 +164,18 @@ const PAGES = {
     }, 30000)
 
     it('draws the zoom window without the frame', async () => {
-      const { app, host } = await mountSite('#/zoom?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1/zoom?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-minisite-zoom')).not.toBeNull(), WAIT)
       expect(host.querySelector('.mwnf-minisite-header')).toBeNull()
       app.unmount()
     }, 30000)
 
     it('declares every route by name, and leaves the catch-all to the router', () => {
-      expect(checkRoutes(config, { names: ['home', 'page', 'zoom'] })).toEqual([])
+      expect(checkRoutes(config, { names: ['home', 'page', 'zoom', 'zoom-legacy'] })).toEqual([])
     })
 
     it('renders its own texts, none as a bare entry name', async () => {
-      const { app, host } = await mountSite('#/page/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-artintro-page__caption')).not.toBeNull(), WAIT)
       expect(host.textContent).toContain('More information')
       expect(checkTextsRendered(host, { namespaces })).toEqual([])
@@ -203,27 +204,27 @@ const PAGES = {
     }, 30000)
 
     it('draws an exhibition page: thumbnails, the item on show and its caption', async () => {
-      const { app, host } = await mountSite('#/exhibition/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-baroqueart-page__caption strong')?.textContent.trim()).toBeTruthy(), WAIT)
       expect(host.querySelectorAll('.mwnf-baroqueart-page__thumbs a').length).toBeGreaterThan(0)
       expect(host.querySelector('.mwnf-baroqueart-page__page-title').textContent.trim()).not.toBe('')
-      expect(host.querySelector('.mwnf-baroqueart-page__nav--end a').getAttribute('href')).toContain('#/introduction')
+      expect(host.querySelector('.mwnf-baroqueart-page__nav--end a').getAttribute('href')).toMatch(/^#\/[a-z]{2}\/introduction$/)
       app.unmount()
     }, 30000)
 
     it('draws the zoom window without the frame', async () => {
-      const { app, host } = await mountSite('#/zoom?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1/zoom?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-baroqueart-zoom')).not.toBeNull(), WAIT)
       expect(host.querySelector('.mwnf-baroqueart-header')).toBeNull()
       app.unmount()
     }, 30000)
 
     it('declares every route by name, and leaves the catch-all to the router', () => {
-      expect(checkRoutes(config, { names: ['home', 'introduction', 'exhibition', 'zoom'] })).toEqual([])
+      expect(checkRoutes(config, { names: ['home', 'introduction', 'exhibition', 'zoom', 'introduction-zoom', 'zoom-legacy'] })).toEqual([])
     })
 
     it('renders its own texts, none as a bare entry name', async () => {
-      const { app, host } = await mountSite('#/exhibition/1/1?lang=en')
+      const { app, host } = await mountSite('#/theme/1/1?lang=en')
       await vi.waitFor(() => expect(host.querySelector('.mwnf-baroqueart-page__caption')).not.toBeNull(), WAIT)
       expect(host.textContent).toContain('Exhibition homepage')
       expect(checkTextsRendered(host, { namespaces })).toEqual([])
@@ -268,7 +269,7 @@ const PAGES = {
 
     it('declares every route by name, and leaves the catch-all to the router', () => {
       expect(
-        checkRoutes(config, { names: ['home', 'introduction', 'theme', 'subtheme', 'further-reading', 'credits', 'cover-image', 'zoom'] }),
+        checkRoutes(config, { names: ['home', 'introduction', 'theme', 'subtheme', 'further-reading', 'credits', 'cover-image', 'zoom', 'introduction-zoom', 'zoom-legacy'] }),
       ).toEqual([])
     })
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { I18nText } from '@museumwnf/viewer-core'
+import { I18nText, routeRecordId } from '@museumwnf/viewer-core'
 import BackLink from '../../content/BackLink.vue'
 import CatalogueResultsView from '../../views/CatalogueResultsView.vue'
 import ObjectGrid from '../gallery/ObjectGrid.vue'
@@ -26,7 +26,8 @@ const props = defineProps({
 const isInstitutionView = computed(() => props.variant === 'institution')
 
 const route = useRoute()
-const partner = computed(() => visiblePartnerById(route.params.id))
+// The partner's full UUID: the address names it by reference (ADR 009).
+const partner = computed(() => visiblePartnerById(routeRecordId(route)))
 
 const spec = computed(() => ({
   entity: 'items',

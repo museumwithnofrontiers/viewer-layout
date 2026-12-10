@@ -140,12 +140,17 @@ describe("Sharing History's mini-sites", () => {
     const subtheme = sharinghistoryRelatedLinks({ parent: 'https://p', exhibitionId: 'x', themeId: 't', subthemeId: 's', furtherReading: {} })
     expect(subtheme.map((l) => l.key)).toEqual(['politicalTimeline', 'thematicTimeline', 'gallery', 'furtherReading'])
     expect(subtheme[2].href).toBe('https://p/#/permanent-collection/results?exhibition=x&theme=t&chapter=s')
+    // A record filter carries its short id (ADR 009).
+    const real = sharinghistoryRelatedLinks({ parent: 'https://p', exhibitionId: '9fd48483-773e-56ef-a4ac-80ac9b4f89d0', furtherReading: {} })
+    expect(real.find((l) => l.key === 'gallery').href).toBe('https://p/#/permanent-collection/results?exhibition=9b4f89d0')
   })
 
   it('declare their routes, legacy windows drawn bare, and their frame', () => {
     const routes = sharinghistoryRoutes((name) => ({ section: name }))
-    expect(routes.map((r) => r.name)).toEqual(['home', 'introduction', 'theme', 'subtheme', 'further-reading', 'credits', 'cover-image', 'zoom'])
-    expect(routes.filter((r) => r.meta.bare).map((r) => r.meta.bare)).toEqual(['credits', 'cover-image', 'zoom'])
+    expect(routes.map((r) => r.name)).toEqual(['home', 'introduction', 'theme', 'subtheme', 'further-reading', 'credits', 'cover-image', 'zoom', 'introduction-zoom', 'zoom-legacy'])
+    expect(routes.filter((r) => r.meta.bare).map((r) => r.meta.bare)).toEqual(['credits', 'cover-image', 'zoom', 'zoom', 'zoom'])
+    // A theme's overview is page 0: its zoom window is /theme/<n>/zoom/<m>.
+    expect(routes.find((r) => r.name === 'zoom').props({ params: { theme: '2', n: '3' } })).toEqual({ theme: 2, page: 0, n: 3 })
     const nav = sharinghistoryNavigation({ languages: [], parent: 'https://p', profiles: [{ text: 'Austria', href: 'https://p/#/x' }] })
     expect(nav.menu.find((m) => m.label === 'menu.historicalProfiles').links).toEqual([{ text: 'Austria', href: 'https://p/#/x' }])
     expect(nav.homeHref).toBe('https://p/#/')
@@ -158,7 +163,7 @@ describe("Sharing History's module stands on its own", () => {
   // Read from the package's root, where the tests run (jsdom gives import.meta.url no file scheme).
   const folder = 'src/minisite/sharinghistory'
   const sources = readdirSync(folder).map((name) => [name, readFileSync(`${folder}/${name}`, 'utf8')])
-  const SHARED = ['../exhibition.js', '../rules.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
+  const SHARED = ['../exhibition.js', '../zoom.js', '../parent.js', '../rules.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
 
   it('imports only what every mini-site shares', () => {
     for (const [name, source] of sources) {

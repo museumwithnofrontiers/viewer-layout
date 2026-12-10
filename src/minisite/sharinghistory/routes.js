@@ -7,7 +7,9 @@ import Introduction from './Introduction.vue'
 import Page from './Page.vue'
 import Window from './Window.vue'
 import Zoom from './Zoom.vue'
+import { zoomRoutes } from '../zoom.js'
 import { SHARINGHISTORY_LABELS } from './exhibition.js'
+import { parentHref, parentRecordHref } from '../parent.js'
 
 const ENTITIES = ['collections', 'items', 'countries', 'partners']
 
@@ -50,13 +52,7 @@ export function sharinghistoryRoutes(meta) {
       props: { kind: 'coverImage' },
       meta: { ...meta('cover-image', 'collections'), bare: 'cover-image' },
     },
-    {
-      path: '/zoom',
-      name: 'zoom',
-      component: Zoom,
-      props: (route) => ({ image: String(route.query.img ?? '') }),
-      meta: { ...meta('zoom', 'collections'), bare: 'zoom' },
-    },
+    ...zoomRoutes(Zoom, meta, { introduction: true, page: 0 }),
   ]
 }
 
@@ -71,23 +67,23 @@ const LANGUAGE_POLICY = 'https://www.museumwnf.org/about/language-policy'
  */
 export function sharinghistoryNavigation({ languages, parent, profiles = [], texts = SHARINGHISTORY_LABELS }) {
   const about = [
-    { label: 'header.project', href: `${parent}/#/about` },
-    { label: 'header.historicalBackground', href: `${parent}/#/historical-background` },
+    { label: 'header.project', href: parentHref(parent, '/about') },
+    { label: 'header.historicalBackground', href: parentHref(parent, '/historical-background') },
   ]
   return {
     languages,
     texts,
     portalHref: mwnfLinks.portal,
-    homeHref: `${parent}/#/`,
+    homeHref: parentHref(parent, '/'),
     aboutLinks: about,
     menu: [
-      { label: 'menu.about', href: `${parent}/#/about`, links: about },
-      { label: 'menu.exhibitions', tip: 'menu.exhibitionsTip', href: `${parent}/#/exhibitions` },
-      { label: 'menu.collections', tip: 'menu.collectionsTip', href: `${parent}/#/permanent-collection` },
-      { label: 'menu.database', tip: 'menu.databaseTip', href: `${parent}/#/database` },
-      { label: 'menu.timeline', tip: 'menu.timelineTip', href: `${parent}/#/timeline` },
+      { label: 'menu.about', href: parentHref(parent, '/about'), links: about },
+      { label: 'menu.exhibitions', tip: 'menu.exhibitionsTip', href: parentHref(parent, '/exhibitions') },
+      { label: 'menu.collections', tip: 'menu.collectionsTip', href: parentHref(parent, '/permanent-collection') },
+      { label: 'menu.database', tip: 'menu.databaseTip', href: parentHref(parent, '/database') },
+      { label: 'menu.timeline', tip: 'menu.timelineTip', href: parentHref(parent, '/timeline') },
       { label: 'menu.historicalProfiles', links: profiles },
-      { label: 'menu.partners', tip: 'menu.partnersTip', href: `${parent}/#/partners` },
+      { label: 'menu.partners', tip: 'menu.partnersTip', href: parentHref(parent, '/partners') },
       { label: 'menu.myCollection', tip: 'menu.myCollectionTip', href: mwnfLinks.myCollection },
     ],
     footerLinks: [

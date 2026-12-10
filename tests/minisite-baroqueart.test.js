@@ -109,12 +109,16 @@ describe("Discover Baroque Art's site declaration", () => {
     expect(routes.map((r) => [r.name, r.path])).toEqual([
       ['home', '/'],
       ['introduction', '/introduction'],
-      ['exhibition', '/exhibition/:theme(\\d+)/:page(\\d+)?'],
-      ['zoom', '/zoom'],
+      ['exhibition', '/theme/:theme(\\d+)/:page(\\d+)?'],
+      [undefined, '/exhibition/:theme(\\d+)/:page(\\d+)?'],
+      ['zoom', '/theme/:theme(\\d+)/:page(\\d+)?/zoom/:n(\\d+)?'],
+      ['introduction-zoom', '/introduction/zoom/:n(\\d+)?'],
+      ['zoom-legacy', '/zoom'],
     ])
-    expect(routes.map((r) => r.component)).toEqual([BaroqueartHome, BaroqueartIntroduction, BaroqueartPage, BaroqueartZoom])
+    expect(routes.map((r) => r.component)).toEqual([BaroqueartHome, BaroqueartIntroduction, BaroqueartPage, undefined, BaroqueartZoom, BaroqueartZoom, BaroqueartZoom])
     expect(routes[2].props({ params: { theme: '3' } })).toEqual({ theme: 3, page: 1 })
-    expect(routes[3].meta.bare).toBe('zoom')
+    expect(routes[5].props({ params: { n: '2' } })).toEqual({ introduction: true, n: 2 })
+    expect(routes.slice(4).every((r) => r.meta.bare === 'zoom')).toBe(true)
   })
 
   it('has its own menu and footer: no Artistic Introduction, the exhibition’s own home, the language policy', () => {
@@ -202,7 +206,7 @@ describe("Discover Baroque Art's module stands on its own", () => {
   // Read from the package's root, where the tests run (jsdom gives import.meta.url no file scheme).
   const folder = 'src/minisite/baroqueart'
   const sources = readdirSync(folder).map((name) => [name, readFileSync(`${folder}/${name}`, 'utf8')])
-  const SHARED = ['../exhibition.js', '../rules.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
+  const SHARED = ['../exhibition.js', '../zoom.js', '../parent.js', '../rules.js', '../tip.js', '../wordDocument.js', '../../chrome.js', '../../content/GlossaryPopover.vue']
 
   it('imports only what every mini-site shares', () => {
     for (const [name, source] of sources) {

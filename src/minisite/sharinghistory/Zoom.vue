@@ -1,20 +1,20 @@
 <script setup>
 // The zoom window (zoom.php), opened from an item panel's picture or the
-// introduction's: the picture alone. It shows only a picture the exhibition
-// itself places, on its pages or its introduction.
-import { computed } from 'vue'
-import { useSharingHistoryExhibition } from './exhibition.js'
+// introduction's: the picture alone. Its address is the page's, then the
+// picture's place on it (ADR 009, `zoom.js`).
+import { SHARINGHISTORY_ZOOM, useSharingHistoryExhibition } from './exhibition.js'
+import { useZoom, useZoomPicture } from '../zoom.js'
 
-const props = defineProps({ image: { type: String, default: '' } })
-const { pages, root, slots } = useSharingHistoryExhibition()
-
-const shown = computed(() => {
-  const known = [
-    ...(root.value?.items ?? []).map((entry) => entry.image_url),
-    ...pages.value.flatMap((p) => slots(p.node).flatMap((slot) => slot.variants.map((v) => v.image_url))),
-  ]
-  return props.image && known.includes(props.image) ? props.image : ''
+const props = defineProps({
+  theme: { type: Number, default: null },
+  page: { type: Number, default: null },
+  n: { type: Number, default: 1 },
+  introduction: { type: Boolean, default: false },
+  // Legacy's `/zoom?img=`, replaced by the new address.
+  image: { type: String, default: '' },
 })
+
+const shown = useZoomPicture(props, useZoom(useSharingHistoryExhibition(), SHARINGHISTORY_ZOOM))
 </script>
 
 <template>

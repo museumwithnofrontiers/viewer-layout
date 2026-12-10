@@ -1,3 +1,26 @@
+## 4.0.0 (2026-12-10)
+
+M19, readable addresses on every site (inventory-app ADR 009, milestone #27), on viewer-core 5.0.0. A major version: the family pages' addresses change, and 3.x's redirect.
+
+### Changed (breaking)
+
+- **Peer dependency**: `@museumwnf/viewer-core` ^5.0.0 (the language prefix, record references, `siteAddress`).
+- **DXA routes** (`standardRoutes`): `/search` → `/search/results`, `/how-to-search` → `/search/how-to`, `/partner/:id/objects` → `/partner/:id/items`, `/timeline-results` → `/timeline/results`, `/collection-results` → `/collection/results`, `/theme-gallery/:id/:subtheme?` → `/theme/:id/gallery/:subtheme?`. Names unchanged; every old path redirects with its parameters and query. The item, partner, partner-items, institution and institution-monuments routes declare `meta.refs`.
+- **The period is `from`/`to`** in the DXA timeline pages, their "See Gallery" and "search this period" links, the legacy timeline-gallery redirect and `TimelineResultsView`'s year controls (`key: 'from' | 'to'`; a site's spec with `'begin'`/`'end'` needs renaming). The router still reads the old names.
+- **Mini-site routes**: a page is `/theme/<theme>/<page>` (generic and Baroque Art: was `/exhibition/…`; Artistic Introduction: was `/page/…`), the old addresses redirecting. The zoom window's address is its page's, then the picture's place on it (`/theme/2/3/zoom/4`, `/introduction/zoom/2`, Sharing History's overview `/theme/2/zoom/1`); legacy's `/zoom?img=` (`zoom-legacy`) is replaced by it, or by the not-found page.
+- **The global search** (`parseDatabaseQuery`, `toDatabaseQuery`): the period is `from`/`to`, the site the visitor came from `source` (it was `since`/`until` and `from`).
+- **The smoke suites** (`dxa/testing`, `minisite/testing`) expect the new addresses: the language prefix on every link, a record by its reference.
+
+### Added
+
+- **`src/minisite/zoom.js`** (`zoomRoutes`, `useZoom`, `useZoomPicture`) and **`src/minisite/parent.js`** (`parentHref`, `parentRecordHref`, `recordSegment`): the mini-sites' zoom windows and their links to the parent site.
+- **`DATABASE_QUERY_REFS`**: the global database search's route keeps its record filters' full UUIDs, which its index filters on (`meta.queryRefs`, viewer-core 5.0.0).
+- A test that viewer-layout writes no address by hand (`findHandBuiltAddresses`).
+
+### Fixed
+
+- Every cross-site link goes through viewer-core's builder: the Galleries hub (`/galleries`), a record's home site (by short id), the mini-sites' parent site, the global search's "back to" link; the shells' own links carry the visitor's language (`localAddress`).
+
 ## 3.106.1 (2026-12-09)
 
 ### Fixed

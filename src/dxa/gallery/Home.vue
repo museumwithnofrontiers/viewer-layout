@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteAddress, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import FeaturedPartners from '../FeaturedPartners.vue'
 import SiblingGalleries from '../SiblingGalleries.vue'
 import { chromeAsset, chromePicture } from '../../chrome.js'
@@ -61,7 +61,8 @@ const homeLogos = computed(() =>
     .filter((logo) => logo.image),
 )
 
-const seeMoreGalleriesHref = computed(() => `${links.value.galleries}/#/list`)
+// The Galleries hub's list (ADR 009: `/galleries`, its page in the query).
+const seeMoreGalleriesHref = computed(() => siteAddress({ base: links.value.galleries, path: '/galleries' }, {}))
 </script>
 
 <template>

@@ -8,27 +8,50 @@ import { partnerDetail as exhibitionPartnerDetail } from '../../src/dxa/exhibiti
 // the factory must keep every existing deep link, so a change to either set
 // below is a breaking change for every DXA site, not a refactor.
 
+// The named routes; ADR 009's redirects from 3.x's addresses have no name.
 function nameAndPath(routes) {
-  return routes.map((r) => ({ name: r.name, path: r.path }))
+  return routes.filter((r) => r.name).map((r) => ({ name: r.name, path: r.path }))
 }
+
+// 3.x's addresses, shared and bookmarked, redirect to the renamed pages
+// with their parameters and query (ADR 009).
+function redirects(routes) {
+  return routes.filter((r) => r.redirect).map((r) => [r.path, r.redirect({ params: { id: 'p' }, query: { page: '2' }, hash: '' }).name])
+}
+
+const RENAMED = [
+  ['/search', 'search-results'],
+  ['/how-to-search', 'search-how-to'],
+  ['/partner/:id/objects', 'partner-objects'],
+  ['/timeline-results', 'timeline-results'],
+  ['/collection-results', 'collection-results'],
+]
 
 describe('standardRoutes("gallery", config)', () => {
   const routes = standardRoutes('gallery', { creditsBody: 'carpets.credits.body' })
 
   it('returns exactly the 11 pinned route name/path pairs', () => {
     expect(nameAndPath(routes)).toEqual([
-      { name: 'search-results', path: '/search' },
-      { name: 'search-how-to', path: '/how-to-search' },
+      { name: 'search-results', path: '/search/results' },
+      { name: 'search-how-to', path: '/search/how-to' },
       { name: 'partners', path: '/partners' },
       { name: 'partner', path: '/partner/:id' },
-      { name: 'partner-objects', path: '/partner/:id/objects' },
-      { name: 'timeline-results', path: '/timeline-results' },
+      { name: 'partner-objects', path: '/partner/:id/items' },
+      { name: 'timeline-results', path: '/timeline/results' },
       { name: 'timeline-gallery', path: '/timeline/gallery' },
       { name: 'about', path: '/about' },
       { name: 'credits', path: '/credits' },
       { name: 'collection', path: '/collection' },
-      { name: 'collection-results', path: '/collection-results' },
+      { name: 'collection-results', path: '/collection/results' },
     ])
+  })
+
+  it('redirects the 3.x addresses ADR 009 renamed', () => {
+    expect(redirects(routes)).toEqual(RENAMED)
+  })
+
+  it('names a partner by its reference', () => {
+    for (const name of ['partner', 'partner-objects']) expect(routes.find((r) => r.name === name).meta.refs).toEqual({ id: 'partners' })
   })
 
   it('threads config.creditsBody into the credits route as a prop', () => {
@@ -56,18 +79,19 @@ describe('standardRoutes("exhibition", config)', () => {
 
   it('returns exactly the 11 pinned route name/path pairs (9 pages + 2 institution variants)', () => {
     expect(nameAndPath(routes)).toEqual([
-      { name: 'search-results', path: '/search' },
-      { name: 'search-how-to', path: '/how-to-search' },
+      { name: 'search-results', path: '/search/results' },
+      { name: 'search-how-to', path: '/search/how-to' },
       { name: 'partners', path: '/partners' },
       { name: 'partner', path: '/partner/:id' },
-      { name: 'partner-objects', path: '/partner/:id/objects' },
+      { name: 'partner-objects', path: '/partner/:id/items' },
       { name: 'institution', path: '/institution/:id' },
       { name: 'institution-monuments', path: '/institution/:id/monuments' },
-      { name: 'timeline-results', path: '/timeline-results' },
+      { name: 'timeline-results', path: '/timeline/results' },
       { name: 'timeline-gallery', path: '/timeline/gallery' },
       { name: 'collection', path: '/collection' },
-      { name: 'collection-results', path: '/collection-results' },
+      { name: 'collection-results', path: '/collection/results' },
     ])
+    expect(redirects(routes)).toEqual(RENAMED)
   })
 
   it('reuses PartnerDetail/PartnerObjects for the institution routes, no separate component', () => {

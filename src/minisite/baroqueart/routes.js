@@ -1,12 +1,14 @@
 // What a Discover Baroque Art mini-site's `dataset.config.js` declares, built
 // once here: its routes, the frame's links and its exhibition settings.
-import { mwnfLinks } from '@museumwnf/viewer-core'
+import { localAddress, mwnfLinks } from '@museumwnf/viewer-core'
 import { EXHIBITION_ENTITIES } from '../exhibition.js'
 import { BAROQUEART_LABELS } from './exhibition.js'
 import Home from './Home.vue'
 import Introduction from './Introduction.vue'
 import Page from './Page.vue'
 import Zoom from './Zoom.vue'
+import { zoomRoutes } from '../zoom.js'
+import { parentHref, parentRecordHref } from '../parent.js'
 
 /**
  * The routes of a mini-site: the home page, the introduction, the exhibition
@@ -24,19 +26,15 @@ export function baroqueartRoutes(meta) {
       meta: meta('introduction', ...EXHIBITION_ENTITIES),
     },
     {
-      path: '/exhibition/:theme(\\d+)/:page(\\d+)?',
+      path: '/theme/:theme(\\d+)/:page(\\d+)?',
       name: 'exhibition',
       component: Page,
       props: (route) => ({ theme: Number(route.params.theme), page: Number(route.params.page || 1) }),
       meta: meta('exhibition', ...EXHIBITION_ENTITIES),
     },
-    {
-      path: '/zoom',
-      name: 'zoom',
-      component: Zoom,
-      props: (route) => ({ image: String(route.query.img ?? '') }),
-      meta: { ...meta('zoom', 'collections'), bare: 'zoom' },
-    },
+    // ADR 009: the 3.x address, shared and bookmarked, redirects.
+    { path: '/exhibition/:theme(\\d+)/:page(\\d+)?', redirect: (to) => ({ name: 'exhibition', params: to.params, query: to.query, hash: to.hash }) },
+    ...zoomRoutes(Zoom, meta, { introduction: true }),
   ]
 }
 
@@ -47,11 +45,11 @@ export function baroqueartRoutes(meta) {
  */
 export function baroqueartMenu(parent, texts = BAROQUEART_LABELS) {
   return [
-    { label: `${texts}.menu.permanentCollection`, href: `${parent}/#/permanent-collection` },
-    { label: `${texts}.menu.database`, href: `${parent}/#/database` },
-    { label: `${texts}.menu.exhibitions`, href: '#/' },
-    { label: `${texts}.menu.timeline`, href: `${parent}/#/timeline` },
-    { label: `${texts}.menu.partners`, href: `${parent}/#/partners` },
+    { label: `${texts}.menu.permanentCollection`, href: parentHref(parent, '/permanent-collection') },
+    { label: `${texts}.menu.database`, href: parentHref(parent, '/database') },
+    { label: `${texts}.menu.exhibitions`, href: localAddress({ path: '/' }) },
+    { label: `${texts}.menu.timeline`, href: parentHref(parent, '/timeline') },
+    { label: `${texts}.menu.partners`, href: parentHref(parent, '/partners') },
     { label: `${texts}.menu.myCollection`, href: mwnfLinks.myCollection },
   ]
 }
@@ -80,8 +78,8 @@ export function baroqueartNavigation({ languages, parent, texts = BAROQUEART_LAB
     logoHref: mwnfLinks.portal,
     logoTip: `${texts}.header.logoTip`,
     headerLinks: [
-      { label: `${texts}.header.exhibitionsList`, href: `${parent}/#/exhibitions` },
-      { label: `${texts}.header.home`, href: `${parent}/#/`, tip: `${texts}.header.homeTip` },
+      { label: `${texts}.header.exhibitionsList`, href: parentHref(parent, '/exhibitions') },
+      { label: `${texts}.header.home`, href: parentHref(parent, '/'), tip: `${texts}.header.homeTip` },
     ],
     menu: menu ?? baroqueartMenu(parent, texts),
     footerLinks: footer.map(([key, href]) => ({ label: `${texts}.footer.${key}`, href })),
@@ -112,9 +110,9 @@ export function baroqueartNavigation({ languages, parent, texts = BAROQUEART_LAB
 export function baroqueartSettings({ parent, ...settings }) {
   return {
     parent,
-    itemHref: (id) => `${parent}/#/item/${encodeURIComponent(id)}`,
-    partnerHref: (id) => `${parent}/#/partner/${encodeURIComponent(id)}`,
-    partnerListHref: `${parent}/#/partners`,
+    itemHref: (id) => parentRecordHref(parent, 'item', id),
+    partnerHref: (id) => parentRecordHref(parent, 'partner', id),
+    partnerListHref: parentHref(parent, '/partners'),
     texts: BAROQUEART_LABELS,
     family: 'BAR',
     ...settings,

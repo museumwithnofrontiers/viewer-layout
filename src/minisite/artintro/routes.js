@@ -2,13 +2,15 @@
 // here: its routes, the frame's links and its settings.
 import { mwnfLinks } from '@museumwnf/viewer-core'
 import Zoom from '../Zoom.vue'
+import { zoomRoutes } from '../zoom.js'
 import { EXHIBITION_ENTITIES, LABELS } from '../exhibition.js'
 import Home from './Home.vue'
 import Page from './Page.vue'
+import { parentHref, parentRecordHref } from '../parent.js'
 
 /**
  * The routes of the Artistic Introduction: the home page, a theme's pages
- * (`/page/<theme>/<page>`, 1-based like legacy's page.php?theme=&page=, the
+ * (`/theme/<theme>/<page>`, 1-based like legacy's page.php?theme=&page=, the
  * first page when none is given) and the zoom window, drawn without the frame
  * (`meta.bare`). `meta` is the site's `sectionMeta()`.
  */
@@ -16,19 +18,15 @@ export function artintroRoutes(meta) {
   return [
     { path: '/', name: 'home', component: Home, meta: meta('home', 'collections') },
     {
-      path: '/page/:theme(\\d+)/:page(\\d+)?',
+      path: '/theme/:theme(\\d+)/:page(\\d+)?',
       name: 'page',
       component: Page,
       props: (route) => ({ theme: Number(route.params.theme), page: Number(route.params.page || 1) }),
       meta: meta('page', ...EXHIBITION_ENTITIES),
     },
-    {
-      path: '/zoom',
-      name: 'zoom',
-      component: Zoom,
-      props: (route) => ({ image: String(route.query.img ?? '') }),
-      meta: { ...meta('zoom', 'collections'), bare: 'zoom' },
-    },
+    // ADR 009: the 3.x address, shared and bookmarked, redirects.
+    { path: '/page/:theme(\\d+)/:page(\\d+)?', redirect: (to) => ({ name: 'page', params: to.params, query: to.query, hash: to.hash }) },
+    ...zoomRoutes(Zoom, meta),
   ]
 }
 
@@ -48,11 +46,11 @@ export function artintroNavigation({ languages, parent, texts = LABELS.GAI }) {
   ]
   return {
     languages,
-    logoHref: `${parent}/#/`,
+    logoHref: parentHref(parent, '/'),
     logoTip: '',
     headerLinks: [
       { label: `${texts}.header.portal`, href: mwnfLinks.portal, tip: `${texts}.header.portalTip` },
-      { label: `${texts}.header.home`, href: `${parent}/#/`, tip: `${texts}.header.homeTip` },
+      { label: `${texts}.header.home`, href: parentHref(parent, '/'), tip: `${texts}.header.homeTip` },
     ],
     menu: [],
     footerLinks: footer.map(([key, href]) => ({ label: `${texts}.footer.${key}`, href })),
@@ -75,7 +73,7 @@ export function artintroSettings({ parent, ...settings }) {
   return {
     parent,
     family: 'GAI',
-    itemHref: (id) => `${parent}/#/item/${encodeURIComponent(id)}`,
+    itemHref: (id) => parentRecordHref(parent, 'item', id),
     ...settings,
   }
 }

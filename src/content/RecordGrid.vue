@@ -1,6 +1,7 @@
 <script setup>
 import { ref, useSlots } from 'vue'
 import SmartLink from './SmartLink.vue'
+import { withoutTags } from './withoutTags.js'
 
 // Records as tiles: a square image, and a card over it on hover with the
 // name and the metadata — the DXA websites' ObjectGrid, which four sites
@@ -55,7 +56,7 @@ function cut(line) {
             <p v-for="(line, index) in record.meta ?? []" :key="index" class="mwnf-grid__meta">{{ cut(line) }}</p>
             <p v-if="record.badge" class="mwnf-grid__badge">{{ record.badge }}</p>
             <SmartLink class="mwnf-grid__action" :to="record.to" :href="record.href">
-              {{ actionLabel || record.name.replace(/<[^>]+>/g, '') }} ›
+              {{ actionLabel || withoutTags(record.name) }} ›
             </SmartLink>
           </div>
         </div>

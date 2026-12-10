@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
-import { useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
+import { localAddress, useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
 import SiteShell from '../../components/SiteShell.vue'
 import PopupLogo from '../PopupLogo.vue'
 import { chromeAsset, chromePicture, chromeSource, withSitePictures } from '../../chrome.js'
@@ -103,8 +103,8 @@ const banner = computed(() => {
 // Legacy's BottomBanner: the exhibition's identity on the left and the two
 // ways into it on the right, under every page, Home included.
 const bottomLinks = computed(() => [
-  { label: t('core.nav.about'), description: t('exhibition.nav.introduction'), href: '#/about' },
-  { label: t('exhibition.nav.themes'), description: t('exhibition.nav.contentAtAGlance'), href: '#/themes' },
+  { label: t('core.nav.about'), description: t('exhibition.nav.introduction'), href: localAddress({ path: '/about' }) },
+  { label: t('exhibition.nav.themes'), description: t('exhibition.nav.contentAtAGlance'), href: localAddress({ path: '/themes' }) },
 ])
 
 // The exhibition's logo records, in the `logos` shape `config.logos.header`
@@ -186,18 +186,18 @@ const popupEnabled = computed(() => {
     language-style="select"
     :header-home="links.portal"
     :header-title="t('exhibition.identity.tagline')"
-    header-title-href="#/about"
+    :header-title-href="localAddress({ path: '/about' })"
     :banner-image="bannerImage"
     :banner-caption="banner"
     :banner-caption-label="t('layout.banner.detailFrom')"
     :banner-title="isHome ? exhibitionTitle(locale) : ''"
     :banner-subtitle="isHome ? exhibitionSubtitle(locale) : ''"
     :banner-headline="isHome ? exhibitionHeadline(locale) : ''"
-    :banner-enter="isHome ? { label: t('exhibition.action.enter'), href: '#/about' } : null"
+    :banner-enter="isHome ? { label: t('exhibition.action.enter'), href: localAddress({ path: '/about' }) } : null"
     :banner-strapline="isHome ? t('exhibition.identity.strapline') : ''"
     hyperlinks-variant="tiles"
     :hyperlinks-title="exhibitionTitle(locale)"
-    hyperlinks-title-href="#/"
+    :hyperlinks-title-href="localAddress({ path: '/' })"
     :hyperlinks-subtitle="exhibitionSubtitle(locale)"
     :hyperlinks="bottomLinks"
     :footer-text="`${t('core.footer.copyright')} 2004–${currentYear}`"

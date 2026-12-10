@@ -32,11 +32,11 @@ const byCountry = computed(() => timelineSpec.value.scope === 'country')
 // The form edits a draft of the address's filters; Go applies it, Reset is
 // the whole timeline again.
 const route = useRoute()
-const draft = reactive({ country: '', begin: '', end: '' })
+const draft = reactive({ country: '', from: '', to: '' })
 watch(() => route.query, (query) => {
   draft.country = String(query.country ?? '')
-  draft.begin = String(query.begin ?? '')
-  draft.end = String(query.end ?? '')
+  draft.from = String(query.from ?? '')
+  draft.to = String(query.to ?? '')
 }, { immediate: true })
 
 const label = (options, value) => (options ?? []).find((o) => String(o.value) === String(value))?.label ?? value
@@ -56,20 +56,20 @@ function eventYear(event, t) {
       <template #form="slot">
         <div class="mwnf-dxa-exhibition-timeline-results__band">
           <p class="mwnf-dxa-exhibition-timeline-results__current">
-            {{ slot.t('exhibition.timeline.heading') }} | {{ label(slot.options.begin, slot.filters.begin) }} {{ slot.t('exhibition.timeline.to') }} {{ label(slot.options.end, slot.filters.end) }} |
+            {{ slot.t('exhibition.timeline.heading') }} | {{ label(slot.options.from, slot.filters.from) }} {{ slot.t('exhibition.timeline.to') }} {{ label(slot.options.to, slot.filters.to) }} |
             <span v-if="byCountry && slot.filters.country">{{ label(slot.countries, slot.filters.country) }} | </span>
             <span>{{ slot.pageInfo?.total ?? 0 }} {{ slot.t('exhibition.timeline.results') }}</span>
           </p>
           <div class="mwnf-dxa-exhibition-timeline-results__fields">
             <span>{{ slot.t('exhibition.collection.startDate') }}</span>
-            <select v-model="draft.begin" :aria-label="slot.t('exhibition.collection.startDate')">
+            <select v-model="draft.from" :aria-label="slot.t('exhibition.collection.startDate')">
               <option disabled value="">{{ slot.t('exhibition.collection.startDate') }}</option>
-              <option v-for="option in slot.options.begin ?? []" :key="option.value" :value="String(option.value)">{{ option.label }}</option>
+              <option v-for="option in slot.options.from ?? []" :key="option.value" :value="String(option.value)">{{ option.label }}</option>
             </select>
             <span>{{ slot.t('exhibition.collection.endDate') }}</span>
-            <select v-model="draft.end" :aria-label="slot.t('exhibition.collection.endDate')">
+            <select v-model="draft.to" :aria-label="slot.t('exhibition.collection.endDate')">
               <option disabled value="">{{ slot.t('exhibition.collection.endDate') }}</option>
-              <option v-for="option in slot.options.end ?? []" :key="option.value" :value="String(option.value)">{{ option.label }}</option>
+              <option v-for="option in slot.options.to ?? []" :key="option.value" :value="String(option.value)">{{ option.label }}</option>
             </select>
             <template v-if="byCountry">
               <span>{{ slot.t('exhibition.timeline.country') }}</span>

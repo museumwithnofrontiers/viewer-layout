@@ -6,6 +6,7 @@
 // page and the next one.
 import { useRouter } from 'vue-router'
 import { useSharingHistoryExhibition } from './exhibition.js'
+import { parentHref } from '../parent.js'
 
 const props = defineProps({
   // "intro" (exh_introduction.php, bibliography.php) or "page" (theme_items.php, subtheme_items.php).
@@ -32,7 +33,7 @@ const background = picture(props.kind === 'intro' ? 'legacy/intro_bg.jpg' : 'leg
     <nav class="mwnf-sh-nav">
       <div class="mwnf-sh-nav__group">
         <div class="mwnf-sh-nav__first"><router-link :to="{ name: 'home' }">{{ label('nav.entrance') }}</router-link></div>
-        <div class="mwnf-sh-nav__second"><a :href="`${settings.parent}/#/exhibitions`">{{ label('nav.allExhibitions') }}</a></div>
+        <div class="mwnf-sh-nav__second"><a :href="parentHref(settings.parent, '/exhibitions')">{{ label('nav.allExhibitions') }}</a></div>
       </div>
       <div v-if="paging" class="mwnf-sh-nav__group">
         <div class="mwnf-sh-nav__first mwnf-sh-nav__previous">

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
+import { localAddress, useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
 import SiteShell from '../../components/SiteShell.vue'
 import { chromeSource } from '../../chrome.js'
 import { galleryBannerKey } from './chrome-table.js'
@@ -108,7 +108,7 @@ const hasLogo = computed(() => Boolean(chromeSource(siteConfig.chrome, siteConfi
     :header-home="links.portal"
     :header-eyebrow="headerEyebrow"
     :header-title="headerTitle"
-    header-title-href="#/"
+    :header-title-href="localAddress({ path: '/' })"
     :banner-image="bannerImage"
     :banner-caption="bannerCaption"
     :banner-eyebrow="bannerEyebrow"

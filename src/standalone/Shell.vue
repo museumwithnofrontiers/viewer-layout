@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
+import { localAddress, useI18n, useSection, useSiteConfig } from '@museumwnf/viewer-core'
 import SiteShell from '../components/SiteShell.vue'
 import { chromeSource } from '../chrome.js'
 import Banner from './Banner.vue'
@@ -124,7 +124,7 @@ const pageClass = computed(() => [
     :header-home="standalone.logo?.href ?? ''"
     :header-title="isHome ? '' : (standalone.heading ? t(standalone.heading) : '')"
     :header-subtitle="isHome ? '' : (standalone.subheading ? t(standalone.subheading) : '')"
-    header-title-href="#/"
+    :header-title-href="localAddress({ path: '/' })"
     :banner-image="isHome && !homeBanner ? bannerImage : ''"
     :footer-text="footerText || undefined"
     @update:language="emit('update:language', $event)"

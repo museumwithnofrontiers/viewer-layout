@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import SmartLink from '../content/SmartLink.vue'
+import { withoutTags } from '../content/withoutTags.js'
 
 // A carousel of featured partner records: one showing at a time, rotated on a
 // timer, with bullet controls. The site provides the records (filtered and
@@ -31,7 +32,7 @@ const props = defineProps({
 // references decoded, since the card prints it as text ("museum's", never
 // "museum&#39;s").
 function plainText(html) {
-  const source = String(html ?? '').replace(/<[^>]*>/g, ' ')
+  const source = withoutTags(html, ' ')
   const text = typeof DOMParser === 'undefined'
     ? source
     : new DOMParser().parseFromString(source, 'text/html').documentElement.textContent ?? ''

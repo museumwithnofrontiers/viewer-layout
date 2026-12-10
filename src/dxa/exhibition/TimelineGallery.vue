@@ -41,7 +41,7 @@ const byCountry = computed(() => timelineSpec.value.scope === 'country')
         <BackLink />
         <div class="mwnf-dxa-exhibition-partner-objects__header">
           <p>
-            {{ t('exhibition.timeline.heading') }} | {{ yearLabel(filters.begin) }} {{ t('exhibition.timeline.to') }} {{ yearLabel(filters.end) }} |
+            {{ t('exhibition.timeline.heading') }} | {{ yearLabel(filters.from) }} {{ t('exhibition.timeline.to') }} {{ yearLabel(filters.to) }} |
             <template v-if="byCountry && filters.country">{{ countryLabelFromCode(filters.country) }} | </template>{{ t('exhibition.timeline.gallery') }}
           </p>
         </div>
@@ -54,7 +54,7 @@ const byCountry = computed(() => timelineSpec.value.scope === 'country')
             <ObjectGrid v-if="rows.length" :rows="rows" family="exhibition" />
           </div>
           <div class="mwnf-dxa-exhibition-partner-objects__profile">
-            <RouterLink :to="{ name: 'timeline-results', query: { ...(filters.country ? { country: filters.country } : {}), begin: filters.begin, end: filters.end } }">
+            <RouterLink :to="{ name: 'timeline-results', query: { ...(filters.country ? { country: filters.country } : {}), from: filters.from, to: filters.to } }">
               <span aria-hidden="true">➦</span> {{ t('exhibition.timeline.seeTimeline') }}
             </RouterLink>
           </div>

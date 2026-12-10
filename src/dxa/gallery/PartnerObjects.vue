@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import { routeRecordId } from '@museumwnf/viewer-core'
 import LegacyPages from '../LegacyPages.vue'
 import CatalogueResultsView from '../../views/CatalogueResultsView.vue'
 import BackLink from '../../content/BackLink.vue'
@@ -15,11 +16,13 @@ import { legacyPaging, partnerById, partnerDetail, partnerRoute, tr, defaultLang
 // `partnerObjects` (dxa/gallery/data.js), `scope` added here over the
 // route's own id.
 const route = useRoute()
-const partner = computed(() => partnerById.value.get(route.params.id) ?? null)
+// The partner's full UUID: the address names it by reference (ADR 009).
+const partnerId = computed(() => routeRecordId(route))
+const partner = computed(() => partnerById.value.get(partnerId.value) ?? null)
 const spec = computed(() => ({
   ...partnerObjects,
   ...legacyPaging,
-  scope: (item) => item.partner_id === route.params.id,
+  scope: (item) => item.partner_id === partnerId.value,
 }))
 
 const view = computed(() => (partner.value ? partnerDetail.view(partner.value, tr('partners', partner.value.id, defaultLang)) : null))
