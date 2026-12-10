@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { mdInline, siteAddress, useI18n } from '@museumwnf/viewer-core'
+import { mdInline, siteAddress, siteLink, useI18n } from '@museumwnf/viewer-core'
 import {
   DATABASE_FIELDS, DATABASE_FIELD_LABELS, GLOBAL_SEARCH_API, GLOBAL_SEARCH_DATA_URL, ROW_COUNT, SEARCH_TYPES, TAG_CATEGORIES,
   isDatabaseSearch, labelOf, narrowToSite, parseDatabaseQuery, resultLinks, resultTexts, searchDataFile, searchDatabase,
@@ -201,7 +201,7 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
 
 <template>
   <section class="mwnf-gdb">
-    <p v-if="back" class="mwnf-gdb__back"><a :href="back.href">{{ t('search.results.backTo') }} {{ back.name }}</a></p>
+    <p v-if="back" class="mwnf-gdb__back"><a :href="siteLink(back.href)">{{ t('search.results.backTo') }} {{ back.name }}</a></p>
     <form class="mwnf-gdb__form" @submit.prevent="go">
       <fieldset class="mwnf-gdb__rows">
         <div v-for="(row, index) in form.rows.slice(0, ROW_COUNT)" :key="index" class="mwnf-gdb__row">
@@ -334,7 +334,7 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
             {{ t('catalogue.results.openIn') }}
             <template v-for="link in result.links.slice(1)" :key="link.site">
               <RouterLink v-if="link.route" :to="link.route">{{ link.name }}</RouterLink>
-              <a v-else :href="link.href">{{ link.name }}</a>
+              <a v-else :href="siteLink(link.href)">{{ link.name }}</a>
             </template>
           </span>
         </li>

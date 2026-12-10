@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, ref, useSlots } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
@@ -77,7 +78,7 @@ function fold(key) {
             <a
               class="mwnf-nav__link"
               :class="{ 'mwnf-nav__link--active': link.active }"
-              :href="link.href"
+              :href="siteLink(link.href)"
               :aria-current="link.active ? 'page' : undefined"
               :aria-haspopup="link.children?.length ? 'true' : undefined"
               :target="link.external ? '_blank' : undefined"
@@ -96,7 +97,7 @@ function fold(key) {
               <li v-for="child in link.children" :key="child.href ?? child.label">
                 <a
                   class="mwnf-nav__sublink"
-                  :href="child.href"
+                  :href="siteLink(child.href)"
                   :target="child.external ? '_blank' : undefined"
                   :rel="child.external ? 'noopener' : undefined"
                   @click="open = false"

@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { ref, watch } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
@@ -46,7 +47,7 @@ const isCustom = (row) => row.render === 'custom' || row.render === 'link'
             <th class="mwnf-sheet__label" scope="row">{{ row.label }}</th>
             <td class="mwnf-sheet__value">
               <slot v-if="isCustom(row)" :name="row.key" :row="row">
-                <a v-if="row.render === 'link'" :href="row.value" target="_blank" rel="noopener">{{ row.value }}</a>
+                <a v-if="row.render === 'link'" :href="siteLink(row.value)" target="_blank" rel="noopener">{{ row.value }}</a>
               </slot>
               <span v-else :class="`mwnf-sheet__${row.render}`" v-html="row.html"></span>
             </td>
@@ -66,7 +67,7 @@ const isCustom = (row) => row.render === 'custom' || row.render === 'link'
           <dt class="mwnf-sheet__label" :class="`mwnf-sheet__label--${row.key}`">{{ row.label }}</dt>
           <dd class="mwnf-sheet__value">
             <slot v-if="isCustom(row)" :name="row.key" :row="row">
-              <a v-if="row.render === 'link'" :href="row.value" target="_blank" rel="noopener">{{ row.value }}</a>
+              <a v-if="row.render === 'link'" :href="siteLink(row.value)" target="_blank" rel="noopener">{{ row.value }}</a>
             </slot>
             <span v-else :class="`mwnf-sheet__${row.render}`" v-html="row.html"></span>
           </dd>

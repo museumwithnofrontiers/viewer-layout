@@ -10,7 +10,7 @@
 // gave them.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '../../chrome.js'
 import { tip, vTip } from '../tip.js'
 
@@ -53,7 +53,7 @@ const strips = computed(() => {
     <div class="mwnf-baroqueart__column">
       <header class="mwnf-baroqueart-header">
         <div class="mwnf-baroqueart-header__logo">
-          <a v-tip="{ text: logoTip ? t(logoTip) : '' }" :href="logoHref">
+          <a v-tip="{ text: logoTip ? t(logoTip) : '' }" :href="siteLink(logoHref)">
             <img :src="asset(`legacy/logo_${language}.gif`)" alt="" height="60">
           </a>
         </div>
@@ -61,7 +61,7 @@ const strips = computed(() => {
           <div class="mwnf-baroqueart-header__back">
             <template v-for="(link, i) in headerLinks" :key="link.label">
               <template v-if="i > 0">&nbsp;|&nbsp;</template>
-              <a v-tip="{ text: link.tip ? t(link.tip) : '' }" class="mwnf-baroqueart-header__link" :href="link.href">{{ t(link.label) }}</a>
+              <a v-tip="{ text: link.tip ? t(link.tip) : '' }" class="mwnf-baroqueart-header__link" :href="siteLink(link.href)">{{ t(link.label) }}</a>
             </template>
           </div>
           <div>
@@ -83,13 +83,13 @@ const strips = computed(() => {
 
       <nav class="mwnf-baroqueart-menu">
         <ul class="mwnf-baroqueart-menu__list">
-          <li v-for="link in menu" :key="link.label"><a :href="link.href">{{ t(link.label) }}</a></li>
+          <li v-for="link in menu" :key="link.label"><a :href="siteLink(link.href)">{{ t(link.label) }}</a></li>
         </ul>
       </nav>
       <div class="mwnf-baroqueart-menu__line" />
       <footer class="mwnf-baroqueart-footer">
         <template v-for="link in footerLinks" :key="link.label">
-          <a :href="link.href">{{ t(link.label) }}</a>&nbsp;|&nbsp;
+          <a :href="siteLink(link.href)">{{ t(link.label) }}</a>&nbsp;|&nbsp;
         </template>{{ t(copyright) }} {{ year }}
       </footer>
     </div>

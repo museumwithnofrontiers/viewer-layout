@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 
@@ -70,7 +71,7 @@ const fullMap = computed(() =>
       class="mwnf-partner-map__embed"
     ></iframe>
     <p v-if="!google" class="mwnf-partner-map__link">
-      <a :href="fullMap" target="_blank" rel="noopener">↗ {{ $t(openMapLinkEntry) }}</a>
+      <a :href="siteLink(fullMap)" target="_blank" rel="noopener">↗ {{ $t(openMapLinkEntry) }}</a>
     </p>
   </div>
 </template>

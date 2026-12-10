@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { renderBlock, renderInline, useI18n } from '@museumwnf/viewer-core'
+import { renderBlock, renderInline, siteLink, useI18n } from '@museumwnf/viewer-core'
 import BackLink from '../../content/BackLink.vue'
 import { chromeImage, countryLabelFromCode, relatedContent } from './data.js'
 
@@ -82,10 +82,10 @@ const groups = computed(() => {
           <div v-if="entry.partner" v-html="entry.partner"></div>
           <div v-if="entry.place">{{ entry.place }}</div>
           <div v-if="entry.title">
-            <a v-if="entry.href" :href="entry.href" target="_blank" rel="noopener" v-html="entry.title"></a>
+            <a v-if="entry.href" :href="siteLink(entry.href)" target="_blank" rel="noopener" v-html="entry.title"></a>
             <span v-else v-html="entry.title"></span>
           </div>
-          <div v-else-if="entry.href"><a :href="entry.href" target="_blank" rel="noopener">{{ entry.href }}</a></div>
+          <div v-else-if="entry.href"><a :href="siteLink(entry.href)" target="_blank" rel="noopener">{{ entry.href }}</a></div>
           <div v-if="entry.byline" v-html="entry.byline"></div>
           <div v-if="entry.description" v-html="entry.description"></div>
         </div>

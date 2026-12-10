@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The links to legacy's two windows and to MWNF's support page
 // (_curator_and_image.php): the exhibition's curators, its cover image, and
 // Support. On the home page they lead the logo band; on the other pages they
@@ -23,7 +24,7 @@ const arrow = picture('legacy/arrow_curator.gif')
       </a>
     </div>
     <div>
-      <a :href="SUPPORT">{{ label('band.support') }} <img v-if="arrow" :src="arrow" alt="" width="12" height="7"></a>
+      <a :href="siteLink(SUPPORT)">{{ label('band.support') }} <img v-if="arrow" :src="arrow" alt="" width="12" height="7"></a>
     </div>
   </div>
 </template>

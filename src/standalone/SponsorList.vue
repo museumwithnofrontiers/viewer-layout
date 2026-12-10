@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { md } from '@museumwnf/viewer-core'
+import { md, siteLink } from '@museumwnf/viewer-core'
 import SmartLink from '../content/SmartLink.vue'
 
 // The standalone family's Sponsors page, legacy's atrium_sponsor_detail.php:
@@ -43,7 +43,7 @@ const sponsors = computed(() =>
       <div class="mwnf-standalone-sp__text">
         <p v-if="sponsor.region">{{ sponsor.region }}</p>
         <p v-if="sponsor.name">{{ sponsor.name }}</p>
-        <p v-if="sponsor.web"><a :href="`http://${sponsor.web}`" target="_blank" rel="noopener">{{ sponsor.web }}</a></p>
+        <p v-if="sponsor.web"><a :href="siteLink(`http://${sponsor.web}`)" target="_blank" rel="noopener">{{ sponsor.web }}</a></p>
         <div v-if="sponsor.remarksHtml" class="mwnf-standalone-sp__remarks" v-html="sponsor.remarksHtml"></div>
       </div>
       <div class="mwnf-standalone-sp__logo">

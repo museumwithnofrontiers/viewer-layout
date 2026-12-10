@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The Artistic Introduction's home page (gai/generic_index.php): its title,
 // its subtitle, its text and its credits over legacy's picture, the menu of
 // its themes — the later ones in a second column, from
@@ -49,7 +50,7 @@ watch([title, lang], () => {
     </div>
     <div v-if="social.length" class="mwnf-artintro-home__icons">
       <div class="mwnf-artintro-home__social">
-        <a v-for="link in social" :key="link.href" :href="link.href" target="_blank" rel="noopener">
+        <a v-for="link in social" :key="link.href" :href="siteLink(link.href)" target="_blank" rel="noopener">
           <span
             class="mwnf-artintro-home__icon"
             :style="{ maskImage: `url(&quot;${picture(link.icon)}&quot;)`, width: `${link.aspect ?? 1}em` }"

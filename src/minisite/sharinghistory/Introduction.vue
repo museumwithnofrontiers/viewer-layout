@@ -5,7 +5,7 @@
 // caption and the link to its record's sheet, the others as thumbnails; under
 // both, the exhibition's pages, Related Content and the windows.
 import { computed, ref } from 'vue'
-import { mdStrip } from '@museumwnf/viewer-core'
+import { mdStrip, siteLink } from '@museumwnf/viewer-core'
 import { openWindow } from '../exhibition.js'
 import { SHARINGHISTORY_WINDOWS, SHARINGHISTORY_ZOOM, useSharingHistoryExhibition } from './exhibition.js'
 import { vTip } from '../tip.js'
@@ -86,7 +86,7 @@ function zoom() {
           <!-- eslint-enable vue/no-v-html -->
           <br><br>
           <img :src="picture('legacy/arrow_inner_black.gif')" alt="" class="mwnf-sh-arrow" width="11" height="8">
-          <a :href="sheet">{{ label('item.moreInfo') }}</a>
+          <a :href="siteLink(sheet)">{{ label('item.moreInfo') }}</a>
         </div>
         <div v-if="pictures.length" class="mwnf-sh-intro__thumbs">
           <button v-for="(p, i) in pictures" :key="p.image_url" type="button" @click="shown = i">

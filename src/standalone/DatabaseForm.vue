@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, reactive, useSlots } from 'vue'
 
 // The standalone family's Database entrance, legacy's database.php: three
@@ -103,7 +104,7 @@ function go() {
     <p v-if="options" class="mwnf-standalone-db__options"><slot name="options" /></p>
     <p class="mwnf-standalone-db__go"><button type="submit">{{ labels.go }}</button></p>
     <p v-if="listingHref" class="mwnf-standalone-db__listing">
-      <a :href="listingHref" :title="labels.listingTooltip">{{ labels.listing }}</a>
+      <a :href="siteLink(listingHref)" :title="labels.listingTooltip">{{ labels.listing }}</a>
     </p>
   </form>
 </template>

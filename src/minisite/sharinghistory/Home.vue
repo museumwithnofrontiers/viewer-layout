@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The exhibition's home page (exh_items.php): its picture with the title and
 // the quote laid over its foot; the menu — About the Exhibition, then each
 // theme, which opens on its overview and subthemes — beside Related Content;
@@ -62,7 +63,7 @@ const open = ref(-1)
       <div class="mwnf-sh-band__logos">
         <template v-for="(logo, i) in logos" :key="logo.url">
           <span v-if="i > 0" class="mwnf-sh-band__gap" />
-          <a v-if="logo.link" v-tip="{ text: logo.tip, width: 280 }" :href="logo.link"><img :src="logo.url" alt=""></a>
+          <a v-if="logo.link" v-tip="{ text: logo.tip, width: 280 }" :href="siteLink(logo.link)"><img :src="logo.url" alt=""></a>
           <img v-else :src="logo.url" alt="">
         </template>
       </div>

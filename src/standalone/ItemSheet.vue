@@ -1,6 +1,6 @@
 <script setup>
 import { computed, useSlots } from 'vue'
-import { pictureCredits, picturesInLanguage, renderPlain, useI18n, useMyCollection } from '@museumwnf/viewer-core'
+import { pictureCredits, picturesInLanguage, renderPlain, siteLink, useI18n, useMyCollection } from '@museumwnf/viewer-core'
 import RecordView from '../views/RecordView.vue'
 import MediaGallery from '../content/MediaGallery.vue'
 import RecordLanguages from '../content/RecordLanguages.vue'
@@ -106,7 +106,7 @@ const byCodeDescending = (languages) => [...languages].sort((a, b) => b.code.loc
         </p>
         <MediaGallery :images="imagesOf(ctx)" :thumbs-from="1" />
         <p v-for="href in [myCollection.addUrl(ctx.record, ctx.language)].filter(Boolean)" :key="'my-collection'" class="mwnf-standalone-item__add">
-          <a class="mwnf-standalone-item__add-link" :href="href" target="_blank" rel="noopener">{{ t('record.action.addToCollection') }}</a>
+          <a class="mwnf-standalone-item__add-link" :href="siteLink(href)" target="_blank" rel="noopener">{{ t('record.action.addToCollection') }}</a>
         </p>
       </div>
       <slot name="before-sheet" v-bind="ctx" />

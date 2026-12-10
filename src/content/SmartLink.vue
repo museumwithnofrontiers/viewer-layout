@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed, getCurrentInstance } from 'vue'
 
 // The one place a content component makes a link. This package has no
@@ -31,7 +32,7 @@ const plainHref = computed(() => props.href || (typeof props.to === 'string' ? p
   <component :is="RouterLink" v-if="useRouter" :to="to" v-bind="$attrs"><slot /></component>
   <a
     v-else
-    :href="plainHref || undefined"
+    :href="siteLink(plainHref || undefined)"
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noopener' : undefined"
     v-bind="$attrs"

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { siteAddress, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteAddress, siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import FeaturedPartners from '../FeaturedPartners.vue'
 import SiblingGalleries from '../SiblingGalleries.vue'
 import { chromeAsset, chromePicture } from '../../chrome.js'
@@ -75,7 +75,7 @@ const seeMoreGalleriesHref = computed(() => siteAddress({ base: links.value.gall
           <component
             :is="logo.href ? 'a' : 'span'"
             class="mwnf-dxa-home-logos__logo"
-            :href="logo.href || undefined"
+            :href="siteLink(logo.href || undefined)"
             :title="logo.alt || undefined"
             :target="logo.href ? '_blank' : undefined"
             :rel="logo.href ? 'noopener' : undefined"

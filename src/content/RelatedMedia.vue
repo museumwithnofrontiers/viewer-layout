@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 import { computed } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
 import SheetSection from './SheetSection.vue'
@@ -29,7 +30,7 @@ const entries = computed(() => {
 <template>
   <SheetSection v-if="entries.length" :heading="heading ? t(heading) : ''" :dir="dir" class="mwnf-related-media">
     <div v-for="entry in entries" :key="entry.url" class="mwnf-related-media__entry">
-      <a :href="entry.url" target="_blank" rel="noopener" class="mwnf-related-media__link">↗ {{ entry.title || entry.url }}</a>
+      <a :href="siteLink(entry.url)" target="_blank" rel="noopener" class="mwnf-related-media__link">↗ {{ entry.title || entry.url }}</a>
       <p v-if="descriptions && entry.description" class="mwnf-related-media__description">{{ entry.description }}</p>
     </div>
   </SheetSection>

@@ -9,7 +9,7 @@
 // `legacy/`, the names legacy gave them.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '../chrome.js'
 import { tip, vTip } from './tip.js'
 
@@ -60,7 +60,7 @@ function openWindow(link) {
     <div class="mwnf-minisite__column">
       <header class="mwnf-minisite-header">
         <div class="mwnf-minisite-header__logo">
-          <a v-tip="{ text: logoTip ? t(logoTip) : '' }" :href="logoHref">
+          <a v-tip="{ text: logoTip ? t(logoTip) : '' }" :href="siteLink(logoHref)">
             <img :src="asset(`legacy/logo_${language}.gif`)" alt="" height="60">
           </a>
         </div>
@@ -68,7 +68,7 @@ function openWindow(link) {
           <div class="mwnf-minisite-header__back">
             <template v-for="(link, i) in headerLinks" :key="link.label">
               <template v-if="i > 0">&nbsp;|&nbsp;</template>
-              <a v-tip="{ text: link.tip ? t(link.tip) : '' }" class="mwnf-minisite-header__link" :href="link.href">{{ t(link.label) }}</a>
+              <a v-tip="{ text: link.tip ? t(link.tip) : '' }" class="mwnf-minisite-header__link" :href="siteLink(link.href)">{{ t(link.label) }}</a>
             </template>
           </div>
           <div>
@@ -95,8 +95,8 @@ function openWindow(link) {
             <template v-for="(link, i) in menu" :key="link.label">
               <template v-if="i > 0">|</template>
               <li>
-                <a v-if="link.window" :href="link.href" @click.prevent="openWindow(link)">{{ t(link.label) }}</a>
-                <a v-else :href="link.href">{{ t(link.label) }}</a>
+                <a v-if="link.window" :href="siteLink(link.href)" @click.prevent="openWindow(link)">{{ t(link.label) }}</a>
+                <a v-else :href="siteLink(link.href)">{{ t(link.label) }}</a>
               </li>
             </template>
           </ul>
@@ -105,7 +105,7 @@ function openWindow(link) {
       </template>
       <footer class="mwnf-minisite-footer">
         <template v-for="link in footerLinks" :key="link.label">
-          <a :href="link.href">{{ t(link.label) }}</a>&nbsp;|&nbsp;
+          <a :href="siteLink(link.href)">{{ t(link.label) }}</a>&nbsp;|&nbsp;
         </template>{{ t(copyright) }} {{ year }}
       </footer>
     </div>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { renderBlock, renderInline, useI18n } from '@museumwnf/viewer-core'
+import { renderBlock, renderInline, siteLink, useI18n } from '@museumwnf/viewer-core'
 import SmartLink from '../content/SmartLink.vue'
 import { useChromePicture } from './chrome.js'
 
@@ -61,7 +61,7 @@ const view = computed(() => props.columns.map((column, index) => ({
             <summary><img :src="logo.src" :alt="logo.alt" /></summary>
             <div class="mwnf-standalone-sponsors__note-body" v-html="logo.note"></div>
           </details>
-          <a v-else-if="logo.href" :href="logo.href" target="_blank" rel="noopener"><img :src="logo.src" :alt="logo.alt" /></a>
+          <a v-else-if="logo.href" :href="siteLink(logo.href)" target="_blank" rel="noopener"><img :src="logo.src" :alt="logo.alt" /></a>
           <img v-else :src="logo.src" :alt="logo.alt" />
         </li>
       </ul>

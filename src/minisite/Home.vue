@@ -1,4 +1,5 @@
 <script setup>
+import { siteLink } from '@museumwnf/viewer-core'
 // The exhibition's home page (generic_index.php, generic_homelogo.php): its
 // title and line over legacy's picture, the menu — the introduction and every
 // theme, the later ones in a second column (`minisite.menuSecondColumnFrom`) —
@@ -60,11 +61,11 @@ watch([title, lang], () => {
   </div>
   <div class="mwnf-minisite-partners">
     <div class="mwnf-minisite-partners__line">
-      <a :href="href({ name: 'credits' })" @click.prevent="openWindow(href({ name: 'credits' }), WINDOWS.credits)">{{ label('home.curatedBy') }}</a>
+      <a :href="siteLink(href({ name: 'credits' }))" @click.prevent="openWindow(href({ name: 'credits' }), WINDOWS.credits)">{{ label('home.curatedBy') }}</a>
     </div>
     <div class="mwnf-minisite-partners__logos">
       <template v-for="(curator, i) in curators" :key="curator.logo">
-        <a v-tip="{ text: curatorName(curator), width: 280 }" class="mwnf-minisite-partners__curator" :href="curatorHref(curator)">
+        <a v-tip="{ text: curatorName(curator), width: 280 }" class="mwnf-minisite-partners__curator" :href="siteLink(curatorHref(curator))">
           <img :src="picture(curator.logo)" alt="" height="74">
         </a>
         <!-- legacy wrote each logo and spacer on a line of its own: a space either side of the spacer -->

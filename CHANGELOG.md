@@ -1,3 +1,12 @@
+## 4.1.0 (2026-12-10)
+
+On viewer-core 5.1.0. Found by the address crawl of every site (inventory-app M19 R3, #3063).
+
+### Changed
+
+- **Every anchor viewer-layout renders takes its `href` through viewer-core's `siteLink`**: `SmartLink` for the content components, each other template for its own. A link to one of the sites gets the visitor's language and its record's short id. This covers a data package's `item_url` ("Also in", "On display in"), a publication's and a partner's link, a mini-site's header and footer links to its parent site, and the galleries hub link. Any other link is left as it is. A test (`tests/addresses.test.js`) fails on an anchor that doesn't.
+- `@museumwnf/viewer-core` peer dependency: `^5.1.0`.
+
 ## 4.0.0 (2026-12-10)
 
 M19, readable addresses on every site (inventory-app ADR 009, milestone #27), on viewer-core 5.0.0. A major version: the family pages' addresses change, and 3.x's redirect.

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, useSlots } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core/i18n'
-import { useGlobalSearch } from '@museumwnf/viewer-core'
+import { siteLink, useGlobalSearch } from '@museumwnf/viewer-core'
 import GlobalSearchBox from './GlobalSearchBox.vue'
 
 // The header every website needs, from props: a mark linking home, a title
@@ -86,7 +86,7 @@ const searchOpen = ref(false)
             :is="home ? 'a' : 'span'"
             v-if="slots.brand || brand || brandLogo?.src"
             class="mwnf-header__home"
-            :href="home || undefined"
+            :href="siteLink(home || undefined)"
           >
             <slot name="brand"><img v-if="brandLogo?.src" class="mwnf-header__brand-logo" :src="brandLogo.src" :alt="brandLogo.alt ?? ''" /><template v-else>{{ brand }}</template></slot>
           </component>
@@ -97,7 +97,7 @@ const searchOpen = ref(false)
                 <component
                   :is="logo.href ? 'a' : 'span'"
                   class="mwnf-header__logo"
-                  :href="logo.href || undefined"
+                  :href="siteLink(logo.href || undefined)"
                   :title="logo.alt"
                   :target="logo.href ? '_blank' : undefined"
                   :rel="logo.href ? 'noopener' : undefined"
@@ -113,7 +113,7 @@ const searchOpen = ref(false)
           :is="titleHref ? 'a' : 'div'"
           v-if="title || subtitle || eyebrow"
           class="mwnf-header__lockup"
-          :href="titleHref || undefined"
+          :href="siteLink(titleHref || undefined)"
         >
           <p v-if="eyebrow" class="mwnf-header__eyebrow">{{ eyebrow }}</p>
           <p v-if="title" class="mwnf-header__title">{{ title }}</p>
@@ -125,7 +125,7 @@ const searchOpen = ref(false)
             <li v-for="link in links" :key="link.href ?? link.label">
               <a
                 class="mwnf-header__link"
-                :href="link.href"
+                :href="siteLink(link.href)"
                 :target="link.external ? '_blank' : undefined"
                 :rel="link.external ? 'noopener' : undefined"
               >{{ link.label }}</a>

@@ -11,7 +11,7 @@
 // under `legacy/`, the names legacy gave them.
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '../../chrome.js'
 import { tip, vTip } from '../tip.js'
 
@@ -56,12 +56,12 @@ const frame = computed(() => ({
     <div class="mwnf-sh__column">
       <header class="mwnf-sh-header">
         <div class="mwnf-sh-header__logo">
-          <a v-tip="{ text: label('header.portalTip') }" :href="portalHref">
+          <a v-tip="{ text: label('header.portalTip') }" :href="siteLink(portalHref)">
             <img :src="asset(`legacy/mwnfLogoShExIn-${language}.png`) ?? asset('legacy/mwnfLogoShExIn-en.png')" alt="" width="101" height="45">
           </a>
         </div>
         <div class="mwnf-sh-header__space" />
-        <a v-tip="{ text: label('header.homeTip') }" class="mwnf-sh-header__name" :href="homeHref">
+        <a v-tip="{ text: label('header.homeTip') }" class="mwnf-sh-header__name" :href="siteLink(homeHref)">
           <h1>{{ label('header.heading') }}</h1>
           <h2>{{ label('header.subheading') }}</h2>
         </a>
@@ -70,13 +70,13 @@ const frame = computed(() => ({
         <div class="mwnf-sh-header__links">
           <ul class="mwnf-sh-header__list" :class="{ 'mwnf-sh-header__list--ruled': sizable }">
             <li>
-              <a :href="aboutLinks[0]?.href">{{ label('header.about') }}</a>
+              <a :href="siteLink(aboutLinks[0]?.href)">{{ label('header.about') }}</a>
               <ul class="mwnf-sh-drop">
-                <li v-for="link in aboutLinks" :key="link.label"><a :href="link.href">{{ label(link.label) }}</a></li>
+                <li v-for="link in aboutLinks" :key="link.label"><a :href="siteLink(link.href)">{{ label(link.label) }}</a></li>
               </ul>
             </li>
-            <li><a v-tip="{ text: label('header.homeTip') }" :href="homeHref">{{ label('header.home') }}</a></li>
-            <li><a v-tip="{ text: label('header.portalTip') }" :href="portalHref">{{ label('header.portal') }}</a></li>
+            <li><a v-tip="{ text: label('header.homeTip') }" :href="siteLink(homeHref)">{{ label('header.home') }}</a></li>
+            <li><a v-tip="{ text: label('header.portalTip') }" :href="siteLink(portalHref)">{{ label('header.portal') }}</a></li>
           </ul>
           <div v-if="sizable" class="mwnf-sh-header__sizes">
             <button v-tip="{ text: label('header.decreaseSize') }" type="button" style="font-size: 8px" @click="resize(-0.1)">A</button>
@@ -93,10 +93,10 @@ const frame = computed(() => ({
       <nav class="mwnf-sh-menu">
         <ul>
           <li v-for="item in menu" :key="item.label">
-            <a v-tip="{ text: item.tip ? label(item.tip) : '' }" :href="item.href ?? '#'">{{ label(item.label) }}</a>
+            <a v-tip="{ text: item.tip ? label(item.tip) : '' }" :href="siteLink(item.href ?? '#')">{{ label(item.label) }}</a>
             <ul v-if="item.links?.length" class="mwnf-sh-drop">
               <li v-for="link in item.links" :key="link.href">
-                <a :href="link.href">{{ link.text ?? label(link.label) }}</a>
+                <a :href="siteLink(link.href)">{{ link.text ?? label(link.label) }}</a>
               </li>
             </ul>
           </li>
@@ -104,7 +104,7 @@ const frame = computed(() => ({
       </nav>
       <footer class="mwnf-sh-footer">
         <template v-for="link in footerLinks" :key="link.label">
-          <a :href="link.href">{{ label(link.label) }}</a> |
+          <a :href="siteLink(link.href)">{{ label(link.label) }}</a> |
         </template>
         {{ label('footer.copyright') }} {{ year }}
       </footer>
