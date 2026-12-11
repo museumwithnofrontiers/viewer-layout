@@ -107,7 +107,10 @@ const {
 // A language the build does not declare (an exhibition built in English
 // only) is named in itself, from the package's languages, as legacy named
 // every language of the record; its code only when the package has no name.
+// The sheet loads those rows itself: a route need not list 'languages' for
+// its switcher to name them (a package without them keeps the codes).
 const languageRows = entityRef('languages')
+loadEntities(['languages']).catch(() => {})
 const languageEntries = computed(() => languageLabels(languages.value).map((entry) => {
   if (entry.label !== entry.code.toUpperCase()) return entry
   const own = (languageRows.value ?? []).find((row) => row.code === entry.code)?.names?.[entry.code]
