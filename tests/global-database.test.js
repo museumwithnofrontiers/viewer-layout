@@ -9,6 +9,11 @@ import {
 import { StandaloneGlobalDatabaseSearch } from '../src/standalone/index.js'
 import { layoutTexts } from './helpers.js'
 import { settle } from './dxa/helpers.js'
+// The visitor's language siteLink writes into a link. A website sets it
+// through its router (connectLanguageToRouter); viewer-core does not export
+// the setter, so the test reaches the module the component's siteLink reads
+// (viewer-core is inlined by Vitest, so it is the same instance).
+import { setAddressLanguage } from '../node_modules/@museumwnf/viewer-core/src/addresses.js'
 
 // The global database search (search pass 6, inventory-app ADR 005 point 12):
 // the query it reads from the address, the filter and requests it sends to the
@@ -189,6 +194,8 @@ describe('StandaloneGlobalDatabaseSearch', () => {
   // by default, so the whole lists are offered.
   const facetRequests = []
   let facetAnswer = {}
+  // The sites a result links to, when a test names its own.
+  let hitSites = null
 
   function stubFetch() {
     searches.length = 0
@@ -200,7 +207,7 @@ describe('StandaloneGlobalDatabaseSearch', () => {
       }
       if (init?.method === 'POST') {
         searches.push(JSON.parse(init.body))
-        return { ok: true, json: async () => ({ hits: [{ id: 'x', type: 'object', picture: 'https://img.example/x.jpg', languages: ['en'], texts: { en: { name: '*Bowl* with birds', dates: ['1300'], country: 'Palestine' } }, sites: [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
+        return { ok: true, json: async () => ({ hits: [{ id: 'x', type: 'object', picture: 'https://img.example/x.jpg', languages: ['en'], texts: { en: { name: '*Bowl* with birds', dates: ['1300'], country: 'Palestine' } }, sites: hitSites ?? [{ site: 'islamicart', path: '/objects/x' }, { site: 'search', path: '/item/x' }] }], estimatedTotalHits: 1 }) }
       }
       const file = Object.keys(files).find((f) => url.endsWith(`/${f}`))
       return file ? { ok: true, json: async () => files[file] } : { ok: false, status: 404 }
@@ -224,6 +231,8 @@ describe('StandaloneGlobalDatabaseSearch', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     facetAnswer = {}
+    hitSites = null
+    setAddressLanguage(null)
   })
 
   it("offers only the site's own countries, dynasties and tags, the whole lists once all of MWNF is ticked (pass 10, S13)", async () => {
@@ -324,6 +333,30 @@ describe('StandaloneGlobalDatabaseSearch', () => {
     await wrapper.find('form').trigger('submit')
     await settle(() => router.currentRoute.value.query.type)
     expect(router.currentRoute.value.query).toEqual({ q: 'bowl', site: 'islamicart', type: 'monument', source: 'islamicart' })
+  })
+
+  it("links a result's main link and its \"Open in\" links in the visitor's language, the record by short id (ADR 009, inventory-app#3079)", async () => {
+    const UUID = '5759d9cd-8272-5ef6-8d47-591a7af392bc'
+    const sitesFile = files['sites.json']
+    files['sites.json'] = { sites: [
+      { slug: 'islamicart', origin: 'https://museumwithnofrontiers.github.io/islamicart', name: 'Discover Islamic Art' },
+      { slug: 'baroqueart', origin: 'https://museumwithnofrontiers.github.io/baroqueart', name: 'Discover Baroque Art' },
+      { slug: 'other', origin: 'https://other.example', name: 'Other' },
+    ] }
+    hitSites = [{ site: 'islamicart', path: `/item/${UUID}` }, { site: 'baroqueart', path: `/item/${UUID}` }, { site: 'other', path: `/item/${UUID}` }]
+    setAddressLanguage('fr')
+    try {
+      const { wrapper } = await mountAt({ q: 'bowl' }, { scope: {} })
+      await settle(() => wrapper.find('.mwnf-gdb__result').exists())
+      expect(wrapper.find('.mwnf-gdb__name').attributes('href')).toBe('https://museumwithnofrontiers.github.io/islamicart/#/fr/item/7af392bc')
+      // A link to an address that is not one of the sites is left as written.
+      expect(wrapper.findAll('.mwnf-gdb__links a').map((a) => a.attributes('href'))).toEqual([
+        'https://museumwithnofrontiers.github.io/baroqueart/#/fr/item/7af392bc',
+        `https://other.example/#/item/${UUID}`,
+      ])
+    } finally {
+      files['sites.json'] = sitesFile
+    }
   })
 
   it('offers the partners and the tags of a category as a type-ahead', async () => {
