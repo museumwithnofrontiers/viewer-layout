@@ -1,3 +1,9 @@
+## 4.1.1 (2026-12-11)
+
+### Fixed
+
+- **The record's language switcher names every language in itself.** `RecordView` now loads the package's `languages` entity on its own. Before, it read that entity without loading it, so on a route whose `meta.entities` didn't list `languages`, a language the site doesn't declare showed as its code: Baroque Art's item sheets showed "English · DE", and Sharing History's partner pages showed "DE · English · Français". A package without `languages` keeps the codes. Test: `tests/record-languages.test.js`.
+
 ## 4.1.0 (2026-12-10)
 
 On viewer-core 5.1.0. Found by the address crawl of every site (inventory-app M19 R3, #3063).
