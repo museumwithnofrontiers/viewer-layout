@@ -29,6 +29,12 @@ describe('the anchors viewer-layout renders', () => {
         if (tag === 'SmartLink' || tag === 'RouterLink') continue
         if (!match[1].startsWith('siteLink(')) bare.push(`${file}: ${match[0]}`)
       }
+      // An href in a bound object (`v-bind="{ href: … }"`) is held to the same rule.
+      for (const bound of template.matchAll(/v-bind="([^"]*)"/g)) {
+        for (const match of bound[1].matchAll(/\bhref:\s*([^,}]*)/g)) {
+          if (!match[1].trim().startsWith('siteLink(')) bare.push(`${file}: v-bind ${match[0]}`)
+        }
+      }
     }
     expect(bare).toEqual([])
   })

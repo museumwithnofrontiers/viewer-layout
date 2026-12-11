@@ -1,3 +1,9 @@
+## 4.1.2 (2026-12-11)
+
+### Fixed
+
+- **A global search result's main link carries the visitor's language and the record's short id.** `GlobalDatabaseSearch` now takes the `href` of a result's name, when it links to another site, through viewer-core's `siteLink`, as it already did for the "Open in" links. Before, it used the address as written: on a `/fr/` page a result opened `…/islamicart/#/item/<uuid>` instead of `…/islamicart/#/fr/item/<short id>` (inventory-app#3079). Tests: `tests/global-database.test.js` covers both links; `tests/addresses.test.js` now also checks an `href` in a bound object (`v-bind="{ href: … }"`), which it missed.
+
 ## 4.1.1 (2026-12-11)
 
 ### Fixed

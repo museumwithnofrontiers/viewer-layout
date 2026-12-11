@@ -323,7 +323,7 @@ const more = computed(() => status.value === 'done' && hits.value.length < total
           <component
             :is="result.links[0]?.route ? 'RouterLink' : result.links[0] ? 'a' : 'span'"
             class="mwnf-gdb__name"
-            v-bind="result.links[0]?.route ? { to: result.links[0].route } : result.links[0] ? { href: result.links[0].href } : {}"
+            v-bind="result.links[0]?.route ? { to: result.links[0].route } : result.links[0] ? { href: siteLink(result.links[0].href) } : {}"
             v-html="mdInline(result.texts.name)"
           ></component>
           <span v-if="unscoped && result.type" class="mwnf-gdb__type-name">{{ t(result.type) }}</span>
