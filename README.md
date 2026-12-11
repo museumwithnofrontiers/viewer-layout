@@ -1103,4 +1103,9 @@ notice text also ships in this package as `LICENSE.md`.
 
 1. PR to `main` (direct pushes are blocked); CI must be green.
 2. Bump `version` in `package.json` + `CHANGELOG.md` entry (strict semver).
-3. Create a GitHub release with tag `vX.Y.Z` — CI publishes to npmjs.
+3. In the Actions tab, "Run workflow" on **Release** with the version `X.Y.Z`
+   that `package.json` and `CHANGELOG.md` on `main` hold. It checks both, creates
+   the tag `vX.Y.Z` and the GitHub Release (with that CHANGELOG section as its
+   notes), publishes to npmjs through trusted publishing, then propagates the
+   version to the websites. Publishing a GitHub Release by hand does the same.
+   Never publish from a laptop.
